@@ -91,151 +91,188 @@ CLUMPY ensemble,4858,520,0.02
 CLUMPY ensemble,5710,554,0.01
 CLUMPY ensemble,6687,573,0
 uPAM ensemble,0,0,Inf
-uPAM ensemble,1,1,0.77
-uPAM ensemble,3,3,0.73
-uPAM ensemble,6,6,0.71
-uPAM ensemble,7,7,0.7
-uPAM ensemble,9,9,0.68
-uPAM ensemble,10,10,0.67
-uPAM ensemble,12,12,0.64
-uPAM ensemble,13,13,0.63
-uPAM ensemble,14,13,0.62
-uPAM ensemble,15,13,0.61
-uPAM ensemble,16,14,0.6
-uPAM ensemble,18,16,0.59
-uPAM ensemble,20,17,0.58
-uPAM ensemble,21,17,0.57
-uPAM ensemble,25,20,0.56
-uPAM ensemble,27,22,0.55
-uPAM ensemble,32,25,0.54
-uPAM ensemble,39,29,0.53
-uPAM ensemble,45,31,0.52
-uPAM ensemble,53,34,0.51
-uPAM ensemble,60,40,0.5
-uPAM ensemble,68,41,0.49
-uPAM ensemble,75,46,0.48
-uPAM ensemble,83,51,0.47
-uPAM ensemble,90,57,0.46
-uPAM ensemble,103,64,0.45
-uPAM ensemble,117,71,0.44
-uPAM ensemble,127,75,0.43
-uPAM ensemble,139,79,0.42
-uPAM ensemble,161,89,0.41
-uPAM ensemble,174,96,0.4
-uPAM ensemble,190,104,0.39
-uPAM ensemble,212,113,0.38
-uPAM ensemble,228,124,0.37
-uPAM ensemble,251,130,0.36
-uPAM ensemble,276,140,0.35
-uPAM ensemble,299,146,0.34
-uPAM ensemble,323,155,0.33
-uPAM ensemble,357,164,0.32
-uPAM ensemble,391,179,0.31
-uPAM ensemble,424,188,0.3
-uPAM ensemble,456,196,0.29
-uPAM ensemble,487,206,0.28
-uPAM ensemble,519,217,0.27
-uPAM ensemble,548,222,0.26
-uPAM ensemble,592,230,0.25
-uPAM ensemble,633,235,0.24
-uPAM ensemble,677,240,0.23
-uPAM ensemble,736,257,0.22
-uPAM ensemble,785,266,0.21
-uPAM ensemble,833,273,0.2
-uPAM ensemble,887,282,0.19
-uPAM ensemble,958,296,0.18
-uPAM ensemble,1016,304,0.17
-uPAM ensemble,1080,308,0.16
-uPAM ensemble,1162,316,0.15
-uPAM ensemble,1279,327,0.14
-uPAM ensemble,1382,338,0.13
-uPAM ensemble,1514,353,0.12
-uPAM ensemble,1686,370,0.11
-uPAM ensemble,1887,385,0.1
-uPAM ensemble,2095,397,0.09
-uPAM ensemble,2381,406,0.08
-uPAM ensemble,2695,420,0.07
-uPAM ensemble,3067,436,0.0600000000000001
-uPAM ensemble,3492,457,0.05
-uPAM ensemble,3998,474,0.04
-uPAM ensemble,4620,506,0.03
-uPAM ensemble,5291,531,0.02
-uPAM ensemble,5999,552,0.01
+uPAM ensemble,1,1,1
+uPAM ensemble,5,5,0.99
+uPAM ensemble,9,9,0.98
+uPAM ensemble,10,10,0.97
+uPAM ensemble,11,11,0.96
+uPAM ensemble,12,12,0.91
+uPAM ensemble,14,13,0.9
+uPAM ensemble,15,13,0.89
+uPAM ensemble,17,15,0.87
+uPAM ensemble,18,15,0.86
+uPAM ensemble,20,17,0.85
+uPAM ensemble,22,18,0.84
+uPAM ensemble,24,19,0.83
+uPAM ensemble,26,19,0.82
+uPAM ensemble,28,20,0.81
+uPAM ensemble,29,20,0.8
+uPAM ensemble,32,22,0.78
+uPAM ensemble,33,22,0.77
+uPAM ensemble,37,25,0.76
+uPAM ensemble,38,25,0.75
+uPAM ensemble,39,25,0.74
+uPAM ensemble,41,26,0.73
+uPAM ensemble,42,26,0.72
+uPAM ensemble,44,27,0.71
+uPAM ensemble,45,28,0.7
+uPAM ensemble,47,30,0.68
+uPAM ensemble,49,31,0.67
+uPAM ensemble,51,33,0.66
+uPAM ensemble,53,34,0.65
+uPAM ensemble,57,37,0.64
+uPAM ensemble,65,42,0.63
+uPAM ensemble,69,43,0.62
+uPAM ensemble,72,45,0.61
+uPAM ensemble,80,50,0.6
+uPAM ensemble,87,51,0.59
+uPAM ensemble,91,52,0.58
+uPAM ensemble,97,53,0.57
+uPAM ensemble,101,55,0.56
+uPAM ensemble,108,59,0.55
+uPAM ensemble,117,64,0.54
+uPAM ensemble,126,71,0.53
+uPAM ensemble,133,74,0.52
+uPAM ensemble,142,81,0.51
+uPAM ensemble,154,89,0.5
+uPAM ensemble,167,91,0.49
+uPAM ensemble,179,95,0.48
+uPAM ensemble,191,101,0.47
+uPAM ensemble,202,109,0.46
+uPAM ensemble,218,119,0.45
+uPAM ensemble,227,122,0.44
+uPAM ensemble,236,129,0.43
+uPAM ensemble,253,135,0.42
+uPAM ensemble,265,139,0.41
+uPAM ensemble,285,146,0.4
+uPAM ensemble,300,152,0.39
+uPAM ensemble,321,161,0.38
+uPAM ensemble,343,168,0.37
+uPAM ensemble,362,171,0.36
+uPAM ensemble,379,177,0.35
+uPAM ensemble,397,181,0.34
+uPAM ensemble,413,187,0.33
+uPAM ensemble,429,189,0.32
+uPAM ensemble,449,196,0.31
+uPAM ensemble,464,198,0.3
+uPAM ensemble,488,205,0.29
+uPAM ensemble,522,212,0.28
+uPAM ensemble,546,219,0.27
+uPAM ensemble,581,228,0.26
+uPAM ensemble,603,234,0.25
+uPAM ensemble,633,242,0.24
+uPAM ensemble,666,245,0.23
+uPAM ensemble,701,252,0.22
+uPAM ensemble,735,261,0.21
+uPAM ensemble,777,261,0.2
+uPAM ensemble,826,271,0.19
+uPAM ensemble,879,279,0.18
+uPAM ensemble,927,287,0.17
+uPAM ensemble,975,292,0.16
+uPAM ensemble,1060,304,0.15
+uPAM ensemble,1141,314,0.14
+uPAM ensemble,1242,325,0.13
+uPAM ensemble,1351,341,0.12
+uPAM ensemble,1474,353,0.11
+uPAM ensemble,1629,367,0.1
+uPAM ensemble,1829,379,0.09
+uPAM ensemble,2061,395,0.08
+uPAM ensemble,2344,409,0.07
+uPAM ensemble,2684,428,0.0600000000000001
+uPAM ensemble,3117,450,0.05
+uPAM ensemble,3652,467,0.04
+uPAM ensemble,4244,488,0.03
+uPAM ensemble,4971,516,0.02
+uPAM ensemble,5767,545,0.01
 uPAM ensemble,6687,573,0
 uPAM merging ensemble,0,0,Inf
-uPAM merging ensemble,1,1,0.77
-uPAM merging ensemble,2,2,0.76
-uPAM merging ensemble,4,4,0.71
-uPAM merging ensemble,5,4,0.7
-uPAM merging ensemble,6,5,0.69
-uPAM merging ensemble,9,8,0.68
-uPAM merging ensemble,12,11,0.67
-uPAM merging ensemble,17,16,0.66
-uPAM merging ensemble,21,20,0.65
-uPAM merging ensemble,24,21,0.64
-uPAM merging ensemble,27,24,0.63
-uPAM merging ensemble,32,26,0.62
-uPAM merging ensemble,36,28,0.61
-uPAM merging ensemble,42,30,0.6
-uPAM merging ensemble,51,33,0.59
-uPAM merging ensemble,56,35,0.58
-uPAM merging ensemble,66,39,0.57
-uPAM merging ensemble,78,45,0.56
-uPAM merging ensemble,89,52,0.55
-uPAM merging ensemble,101,60,0.54
-uPAM merging ensemble,108,65,0.53
-uPAM merging ensemble,119,70,0.52
-uPAM merging ensemble,126,73,0.51
-uPAM merging ensemble,141,79,0.5
-uPAM merging ensemble,159,86,0.49
-uPAM merging ensemble,169,92,0.48
-uPAM merging ensemble,184,100,0.47
-uPAM merging ensemble,197,105,0.46
-uPAM merging ensemble,209,111,0.45
-uPAM merging ensemble,223,116,0.44
-uPAM merging ensemble,239,120,0.43
-uPAM merging ensemble,258,125,0.42
-uPAM merging ensemble,273,131,0.41
-uPAM merging ensemble,288,135,0.4
-uPAM merging ensemble,300,144,0.39
-uPAM merging ensemble,318,150,0.38
-uPAM merging ensemble,326,150,0.37
-uPAM merging ensemble,346,160,0.36
-uPAM merging ensemble,364,167,0.35
-uPAM merging ensemble,381,173,0.34
-uPAM merging ensemble,406,184,0.33
-uPAM merging ensemble,428,194,0.32
-uPAM merging ensemble,447,201,0.31
-uPAM merging ensemble,475,206,0.3
-uPAM merging ensemble,497,211,0.29
-uPAM merging ensemble,535,218,0.28
-uPAM merging ensemble,562,225,0.27
-uPAM merging ensemble,585,232,0.26
-uPAM merging ensemble,613,237,0.25
-uPAM merging ensemble,659,248,0.24
-uPAM merging ensemble,691,261,0.23
-uPAM merging ensemble,723,266,0.22
-uPAM merging ensemble,765,271,0.21
-uPAM merging ensemble,808,276,0.2
-uPAM merging ensemble,866,285,0.19
-uPAM merging ensemble,919,294,0.18
-uPAM merging ensemble,990,300,0.17
-uPAM merging ensemble,1066,312,0.16
-uPAM merging ensemble,1148,322,0.15
-uPAM merging ensemble,1224,332,0.14
-uPAM merging ensemble,1314,339,0.13
-uPAM merging ensemble,1422,344,0.12
-uPAM merging ensemble,1556,361,0.11
-uPAM merging ensemble,1698,368,0.1
-uPAM merging ensemble,1902,383,0.09
-uPAM merging ensemble,2149,397,0.08
-uPAM merging ensemble,2418,418,0.07
-uPAM merging ensemble,2777,434,0.0600000000000001
-uPAM merging ensemble,3226,453,0.05
-uPAM merging ensemble,3731,477,0.04
-uPAM merging ensemble,4382,497,0.03
-uPAM merging ensemble,5071,527,0.02
-uPAM merging ensemble,5856,554,0.01
+uPAM merging ensemble,1,1,0.9
+uPAM merging ensemble,2,2,0.87
+uPAM merging ensemble,4,4,0.86
+uPAM merging ensemble,7,7,0.85
+uPAM merging ensemble,8,8,0.83
+uPAM merging ensemble,10,10,0.82
+uPAM merging ensemble,14,14,0.81
+uPAM merging ensemble,17,17,0.8
+uPAM merging ensemble,20,19,0.79
+uPAM merging ensemble,23,21,0.78
+uPAM merging ensemble,25,23,0.77
+uPAM merging ensemble,27,25,0.76
+uPAM merging ensemble,30,27,0.75
+uPAM merging ensemble,32,29,0.74
+uPAM merging ensemble,39,34,0.73
+uPAM merging ensemble,44,38,0.72
+uPAM merging ensemble,49,41,0.71
+uPAM merging ensemble,54,42,0.7
+uPAM merging ensemble,60,47,0.69
+uPAM merging ensemble,65,51,0.68
+uPAM merging ensemble,71,53,0.67
+uPAM merging ensemble,79,58,0.66
+uPAM merging ensemble,85,60,0.65
+uPAM merging ensemble,94,63,0.64
+uPAM merging ensemble,99,68,0.63
+uPAM merging ensemble,102,68,0.62
+uPAM merging ensemble,109,73,0.61
+uPAM merging ensemble,119,77,0.6
+uPAM merging ensemble,128,81,0.59
+uPAM merging ensemble,130,81,0.58
+uPAM merging ensemble,141,88,0.57
+uPAM merging ensemble,155,95,0.56
+uPAM merging ensemble,164,98,0.55
+uPAM merging ensemble,174,104,0.54
+uPAM merging ensemble,182,107,0.53
+uPAM merging ensemble,191,108,0.52
+uPAM merging ensemble,202,110,0.51
+uPAM merging ensemble,207,110,0.5
+uPAM merging ensemble,212,113,0.49
+uPAM merging ensemble,228,118,0.48
+uPAM merging ensemble,234,120,0.47
+uPAM merging ensemble,243,123,0.46
+uPAM merging ensemble,255,127,0.45
+uPAM merging ensemble,263,132,0.44
+uPAM merging ensemble,276,137,0.43
+uPAM merging ensemble,289,143,0.42
+uPAM merging ensemble,294,146,0.41
+uPAM merging ensemble,303,148,0.4
+uPAM merging ensemble,322,157,0.39
+uPAM merging ensemble,337,162,0.38
+uPAM merging ensemble,349,168,0.37
+uPAM merging ensemble,367,175,0.36
+uPAM merging ensemble,385,179,0.35
+uPAM merging ensemble,399,185,0.34
+uPAM merging ensemble,419,191,0.33
+uPAM merging ensemble,435,198,0.32
+uPAM merging ensemble,454,203,0.31
+uPAM merging ensemble,475,207,0.3
+uPAM merging ensemble,488,209,0.29
+uPAM merging ensemble,510,215,0.28
+uPAM merging ensemble,537,223,0.27
+uPAM merging ensemble,565,229,0.26
+uPAM merging ensemble,591,239,0.25
+uPAM merging ensemble,629,245,0.24
+uPAM merging ensemble,660,256,0.23
+uPAM merging ensemble,697,261,0.22
+uPAM merging ensemble,737,269,0.21
+uPAM merging ensemble,783,278,0.2
+uPAM merging ensemble,832,283,0.19
+uPAM merging ensemble,882,287,0.18
+uPAM merging ensemble,938,293,0.17
+uPAM merging ensemble,1000,301,0.16
+uPAM merging ensemble,1064,311,0.15
+uPAM merging ensemble,1142,316,0.14
+uPAM merging ensemble,1230,324,0.13
+uPAM merging ensemble,1337,338,0.12
+uPAM merging ensemble,1447,346,0.11
+uPAM merging ensemble,1612,361,0.1
+uPAM merging ensemble,1780,375,0.09
+uPAM merging ensemble,2011,392,0.08
+uPAM merging ensemble,2287,404,0.07
+uPAM merging ensemble,2610,424,0.0600000000000001
+uPAM merging ensemble,3048,447,0.05
+uPAM merging ensemble,3558,469,0.04
+uPAM merging ensemble,4201,502,0.03
+uPAM merging ensemble,4926,520,0.02
+uPAM merging ensemble,5713,547,0.01
 uPAM merging ensemble,6687,573,0
 Dinamica ensemble,0,0,Inf
 Dinamica ensemble,1,1,0.96
@@ -384,9 +421,9 @@ adjusted potentials,1310,340,0.110014810475274
 adjusted potentials,1344,346,0.107233437485419
 adjusted potentials,1378,349,0.103791767067075
 adjusted potentials,1411,351,0.101306821842635
-adjusted potentials,1445,355,0.0983773351532139
+adjusted potentials,1445,355,0.0983773351532138
 adjusted potentials,1478,358,0.0959667078234532
-adjusted potentials,1512,362,0.0937898206579736
+adjusted potentials,1512,362,0.0937898206579735
 adjusted potentials,1546,365,0.0915082978228559
 adjusted potentials,1579,368,0.0896957718351454
 adjusted potentials,1613,372,0.0873956596393474
@@ -419,7 +456,7 @@ adjusted potentials,2486,419,0.0550599802841292
 adjusted potentials,2520,421,0.0541745595992645
 adjusted potentials,2553,422,0.0534822457688891
 adjusted potentials,2587,425,0.0529478288381886
-adjusted potentials,2621,428,0.0519706925333025
+adjusted potentials,2621,428,0.0519706925333023
 adjusted potentials,2654,431,0.0513204181050405
 adjusted potentials,2688,433,0.0506343097207214
 adjusted potentials,2721,436,0.0498801570499014
@@ -472,7 +509,7 @@ adjusted potentials,4267,495,0.025990803341516
 adjusted potentials,4301,495,0.0254505041814829
 adjusted potentials,4334,497,0.025106803969877
 adjusted potentials,4368,497,0.0246633870389676
-adjusted potentials,4401,498,0.0243867997577876
+adjusted potentials,4401,498,0.0243867997577875
 adjusted potentials,4435,499,0.024021518444954
 adjusted potentials,4469,501,0.0235492796794931
 adjusted potentials,4502,502,0.0230676458599827
@@ -493,7 +530,7 @@ adjusted potentials,4973,523,0.0173447464545488
 adjusted potentials,5006,526,0.0168677165517526
 adjusted potentials,5040,529,0.0164768493276853
 adjusted potentials,5073,529,0.0161778181802208
-adjusted potentials,5107,531,0.0158180076675613
+adjusted potentials,5107,531,0.0158180076675611
 adjusted potentials,5140,534,0.0154979677453572
 adjusted potentials,5174,535,0.0151556938656718
 adjusted potentials,5208,535,0.0148133419986147
