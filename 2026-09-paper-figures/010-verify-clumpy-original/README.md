@@ -17,10 +17,10 @@ patcher are the same code in both. The quantity drift (below) is in the original
 
 | part | version | source |
 | --- | --- | --- |
-| clumpy (original) | `d398ffd5…` "20220924 1321" (2022-09-24) | Mazy's history, grafted under [mmyrte/clumpy](https://github.com/mmyrte/clumpy) (`grafted/main`); also `gitlab.inria.fr/fmazy/clumpy` |
+| clumpy (original) | `d398ffd5…` "20220924 1321" (2022-09-24) | Mazy's history, grafted under [mmyrte/clumpy](https://github.com/mmyrte/clumpy) (`main`); also `gitlab.inria.fr/fmazy/clumpy` |
 | ekde | `23827e0` "up bounds" (2022-11-28) | Mazy's ekde history, grafted the same way |
 | hyperclip | `b538fa4` "fix side on borders" (2022-01-21, version 0.2.4) | Mazy's hyperclip history, grafted the same way |
-| clumpy (repaired) | monorepo `fef9dd5` (`grafted/main`) + the REPAIR commit (branch `repaired-unbiased`) | mmyrte/clumpy |
+| clumpy (repaired) | monorepo `fef9dd5` (an ancestor of `main`) + the REPAIR changes; published as `649ea8a` on branch `repaired-unbiased` | mmyrte/clumpy |
 | evoland.plus | `08bc07f` (uPAM avoid ON, uSAM), `1067810` (uPAM avoid OFF) | branch `upam-urn-update`, for context only |
 
 Environment of the original: Python 3.8.20, numpy 1.22.3, scipy 1.8.0, pandas 1.4.2,
@@ -175,7 +175,7 @@ and −0.010, with the quota met exactly.
 
 ```bash
 # 0. the grafted clumpy history (holds the original clumpy, ekde and hyperclip commits)
-git clone https://github.com/mmyrte/clumpy && git -C clumpy fetch origin grafted/main
+git clone https://github.com/mmyrte/clumpy
 export CLUMPY_GIT=$PWD/clumpy WORK=$PWD/clumpy-orig-work \
        CMP_DATA=$PWD/2026-09-paper-figures/010-verify-clumpy-original/data
 cd 2026-09-paper-figures/010-verify-clumpy-original
