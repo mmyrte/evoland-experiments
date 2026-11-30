@@ -268,13 +268,19 @@ What it shows:
 ## Figure 2: ensembles vs. single maps
 
 **uPAM in Fig. 2b** is CLUMPY's patch allocator on the patch sizes estimated in period 1 -> 2,
-with merging allowed (`avoid_aggregation = FALSE`). With clumpy's default (`TRUE`), a patch that
-would merge with an existing patch fails and is drawn elsewhere, which keeps change away from the
-target class, exactly where this neighbourhood-driven process makes it most likely: Brier skill
-+0.149 instead of +0.154 (uSAM +0.165), 26 % of change in the top 5 % of true probabilities
-instead of 30 % (uSAM 34 %, observed 36 %). `010` still computes both ensembles; the plot shows
-the one with merging allowed. The remaining gap to uSAM comes from growing patches into less
-probable neighbours.
+shown twice: with aggregation avoided (`avoid_aggregation = TRUE`, the default and clumpy's
+`GaussianPatcher` semantics: a patch that would touch another patch of its transition fails) and
+with aggregation allowed (`FALSE`). Most patches are single cells and the quotas are high, so
+the cells of high potential are dense relative to the quota: avoidance cannot keep patches apart
+without displacing change to cells of lower potential. Against uSAM on the same potentials
+(evoland.plus PR 158 at `e51d105`), the share of change in the top 5 % of true probabilities is
+−0.024 lower with aggregation avoided and −0.005 with it allowed; the largest gap between the
+median CDFs of panel (a) and uSAM's is 0.032 and 0.007. The original clumpy (2022) loses as much
+or more under avoidance against its own uSAM on these potentials (−0.07; −0.16 on its own eKDE
+potentials; `010-verify-clumpy-original/README.md` on branch `clumpy-original-comparison`), so
+the displacement is the cost of avoidance on this landscape, not of evoland's implementation.
+Allowing aggregation gives up only the assumption that patch sizes and elongations are
+independent draws from their calibrated distributions, since adjacent patches merge.
 
 The domain is a synthetic 90 × 90 grid (map panels: the 30 × 30 block with the most observed
 change), set up like the evoland-plus vignette
@@ -344,6 +350,12 @@ cells, arable -> forest 1.07 -> 1.04); its skill rises by 0.003 with aggregation
 falls by 0.001 with merging allowed. The ensemble and realisation Brier scores come from
 `db$brier_score_v()`; the local code it replaced agrees to 2e-16.
 
+**Rerun on evoland.plus PR 158 at `e51d105` (2026-11-30)**, which reinstates
+`avoid_aggregation` on top of the urn update (`08bc07f`). Dinamica maps reused as before
+(`FIG2_REUSE_DINAMICA=true`). Only the uPAM ensemble with aggregation avoided changes (top 5 %
+0.319 -> 0.314, skill 0.148 -> 0.150); with aggregation allowed the maps are those of `1067810`.
+Fig. 2b now shows both uPAM variants.
+
 ### What the numbers say (last render)
 
 All four transitions are viable; none of the 573 observed changes on the 6687 forest and arable
@@ -354,6 +366,8 @@ Random-forest potentials, 100 realisations per allocator:
 | allocator | FoM median (5–95 %) | FoM ensemble | Brier skill, ensemble (fair) | Brier skill, single map (median) | change in top 5 % |
 | --- | --- | --- | --- | --- | --- |
 | CLUMPY | 0.139 (0.123–0.152) | 0.137 | 0.165 | −0.62 | 0.338 |
+| uPAM, aggregation avoided | 0.128 (0.117–0.139) | 0.128 | 0.150 | −0.66 | 0.314 |
+| uPAM, aggregation allowed | 0.135 (0.122–0.150) | 0.136 | 0.160 | −0.63 | 0.333 |
 | Dinamica | 0.163 (0.149–0.179) | 0.163 | 0.138 | −0.54 | 0.425 |
 | CLUE-S | 0.161 (no spread) | 0.161 | −0.034 | −0.034 | 0.957 |
 | CLUMondo | 0.165 (no spread) | 0.165 | −0.180 | −0.181 | 0.706 |
@@ -381,6 +395,8 @@ the cells that could make the same transition:
 | expected under the true probabilities | 0.361 | — |
 | observed | 0.361 | 0.909 |
 | CLUMPY realisations (median) | 0.338 | 0.901 |
+| uPAM realisations, aggregation avoided (median) | 0.314 | 0.889 |
+| uPAM realisations, aggregation allowed (median) | 0.333 | 0.902 |
 | Dinamica realisations (median) | 0.425 | 0.936 |
 | CLUMondo realisations (median) | 0.706 | 0.974 |
 | CLUE-S realisations (median) | 0.957 | 0.984 |

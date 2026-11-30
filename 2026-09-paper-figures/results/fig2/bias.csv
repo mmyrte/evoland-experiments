@@ -1,7 +1,7 @@
 changed_cells,allocator,share_in_top_5_pct,median_percentile
 observed,,0.361256544502618,0.909466082022182
 realisations (median),CLUMPY,0.338016615578184,0.901342367663298
-realisations (median),uPAM,0.318984902023771,0.890508124838793
+realisations (median),uPAM,0.31413612565445,0.889206672804393
 realisations (median),uPAM merging,0.333333333333333,0.901599174619551
 realisations (median),Dinamica,0.424561403508772,0.936294939496272
 realisations (median),CLUMondo,0.705539358600583,0.973665480427046

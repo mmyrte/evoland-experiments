@@ -38,15 +38,17 @@ n_realisations <- scalars$n_realisations
 n_window <- scalars$n_window
 fom_null <- scalars$fom_null
 
-# the figures name the allocator, not the package: CLUMPY's single-cell allocator is uSAM
-# the figures name the allocator, not the package: CLUMPY's single-cell allocator is uSAM. Of the
-# two uPAM ensembles of 010, the figure shows the one with merging allowed
-# (avoid_aggregation = FALSE) as "uPAM"; with clumpy's default it placed change further from where
-# the neighbourhood-driven process puts it (see the README).
+# the figures name the allocator, not the package: CLUMPY's single-cell allocator is uSAM. Both
+# uPAM ensembles of 010 are shown: with clumpy's default (avoid_aggregation = TRUE), patches of a
+# transition may not touch, which on this landscape displaces change from cells of high potential;
+# with aggregation allowed, placement is not displaced, but merged patches are no longer
+# independent draws of size and elongation (see the README)
+upam_avoided <- "uPAM, aggregation avoided"
+upam_allowed <- "uPAM, aggregation allowed"
 relabel_dt <- function(d, col) {
-  d <- d[get(col) != "uPAM"]
   d[get(col) == "CLUMPY", (col) := "uSAM"]
-  d[get(col) == "uPAM merging", (col) := "uPAM"]
+  d[get(col) == "uPAM", (col) := upam_avoided]
+  d[get(col) == "uPAM merging", (col) := upam_allowed]
   d[]
 }
 runs <- relabel_dt(runs, "allocator")
@@ -307,12 +309,14 @@ p_fom <-
 # change-frequency map of an earlier version is gone: the argument does not need it.
 #
 # Okabe-Ito, in the same order as the metric figures (030-metric-relations-plot.r), so each
-# allocator keeps its colour across the paper; uPAM in the light blue of uSAM's family. CLUE-S and
-# CLUMondo are only 7.6 apart under deuteranopia (validator floor 6-8): (a) names its rows, (b)
-# adds linetypes.
+# allocator keeps its colour across the paper; uPAM with aggregation allowed in the light blue of
+# uSAM's family, with aggregation avoided in Tol's wine, which passes the palette validator against
+# all the others. CLUE-S and CLUMondo are only 7.6 apart under deuteranopia (validator floor 6-8):
+# (b) names its markers, (a) adds linetypes.
 allocator_cols <- c(
   "uSAM" = "#0072B2",
-  "uPAM" = "#56B4E9",
+  "uPAM, aggregation allowed" = "#56B4E9",
+  "uPAM, aggregation avoided" = "#882255",
   "Dinamica" = "#E69F00",
   "CLUE-S" = "#009E73",
   "CLUMondo" = "#CC79A7",
@@ -320,12 +324,14 @@ allocator_cols <- c(
 )
 # allocators implemented in evoland.plus, marked with an asterisk (Overleaf C035); Dinamica EGO is
 # driven through evoland.plus but not implemented in it
-evoland_allocators <- c("uSAM", "uPAM", "rank-and-fill")
-display_name <- function(x) ifelse(x %in% evoland_allocators, paste0(x, "*"), x)
+evoland_allocators <- c("uSAM", upam_allowed, upam_avoided, "rank-and-fill")
+# the asterisk goes on the allocator's name, before a variant ("uPAM*, aggregation avoided")
+display_name <- function(x) ifelse(x %in% evoland_allocators, sub("^([^,]+)", "\\1*", x), x)
 allocator_linetypes <- c(
   "observed change" = "22",
   "uSAM" = "solid",
-  "uPAM" = "solid",
+  "uPAM, aggregation allowed" = "solid",
+  "uPAM, aggregation avoided" = "44",
   "Dinamica" = "42",
   "CLUE-S" = "11",
   "CLUMondo" = "2212",
@@ -335,7 +341,8 @@ allocator_linetypes <- c(
 # (names(row_y) also selects which allocators the scatter shows)
 row_y <- c(
   "uSAM" = 5.0,
-  "uPAM" = 4.3,
+  "uPAM, aggregation allowed" = 4.5,
+  "uPAM, aggregation avoided" = 4.1,
   "Dinamica" = 3.6,
   "CLUE-S" = 2.5,
   "CLUMondo" = 2.0,

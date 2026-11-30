@@ -1,8 +1,8 @@
 learner,forecast,brier,skill
 CLUMPY,ensemble frequency (fair),0.132405073616379,0.164896724145701
 CLUMPY,single realisation (median),0.256168685509197,-0.61570325514744
-uPAM,ensemble frequency (fair),0.135098313779337,0.147909960562421
-uPAM,single realisation (median),0.261552265589951,-0.649658489931625
+uPAM,ensemble frequency (fair),0.134802277296669,0.149777117384252
+uPAM,single realisation (median),0.262449528936743,-0.655317695728989
 uPAM merging,ensemble frequency (fair),0.133115603470022,0.160415281009398
 uPAM merging,single realisation (median),0.258860475549574,-0.632680872539533
 Dinamica,ensemble frequency (fair),0.13674568324187,0.13751969682759

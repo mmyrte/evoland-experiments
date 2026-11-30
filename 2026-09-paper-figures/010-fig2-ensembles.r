@@ -485,10 +485,12 @@ if (reuse_dinamica) {
 #' **uPAM**, CLUMPY's patch allocator, with the patch sizes estimated on period 1 -> 2 (1.0-1.1
 #' cells on average) instead of single cells: what a modeller gets with the default patch
 #' estimates. The parameters are switched for these runs only and restored afterwards.
-#' "uPAM merging" is the same with `avoid_aggregation = FALSE`: by default (clumpy's
-#' `GaussianPatcher` semantics) a patch that would merge with an existing patch fails and is
-#' drawn elsewhere, which keeps change away from the target class where a neighbourhood-driven
-#' process makes it most likely.
+#' Two variants: "uPAM" with aggregation avoided (`avoid_aggregation = TRUE`, the default and
+#' clumpy's `GaussianPatcher` semantics: a patch that would touch another patch of its
+#' transition fails), and "uPAM merging" with aggregation allowed (`FALSE`). On this landscape
+#' the cells of high potential are dense relative to the quota, so avoidance cannot keep patches
+#' apart without displacing change to cells of lower potential; allowing aggregation keeps the
+#' placement and gives up only the independence of the realised patch sizes and elongations.
 
 #| label: alloc-upam
 #| output: false
