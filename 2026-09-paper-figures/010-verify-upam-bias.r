@@ -188,8 +188,23 @@ frequency <- function(method, batch_size) {
   counts <- integer(n)
   for (m in seq_len(300L)) {
     x <- allocate_clumpy_cpp(
-      rep(1L, n), n_side, n_side, 1L, 2L, list(seq_len(n)), list(p), 1, 0, 0.3, mean(p),
-      method, batch_size, TRUE, TRUE, FALSE, 1L
+      landscape = rep(1L, n),
+      nrow = n_side,
+      ncol = n_side,
+      trans_from = 1L,
+      trans_to = 2L,
+      prob_cell = list(seq_len(n)),
+      prob_value = list(p),
+      area_mean = 1,
+      area_var = 0,
+      elongation = 0.3,
+      target_rate = mean(p),
+      method = method,
+      batch_size = batch_size,
+      rarefy = TRUE,
+      shuffle = TRUE,
+      avoid_aggregation = FALSE,
+      area_dist = 1L
     )
     counts <- counts + (x == 2L)
   }
