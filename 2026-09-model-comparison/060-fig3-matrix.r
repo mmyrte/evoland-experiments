@@ -17,6 +17,9 @@ library(ggplot2)
 library(patchwork)
 source("2026-09-model-comparison/common.r")
 forecasts <- fread(file.path(RESULTS_DIR, "metrics-forecast.csv"), encoding = "UTF-8")
+# the skill of the ensembles over every cell: metrics-forecast.csv leaves out the cells without a
+# viable transition, which CLUE-S as shipped changes too
+ensemble_skill <- fread(file.path(FIGURES_DIR, "pie-ensemble-brier.csv"), encoding = "UTF-8")
 shares <- fread(file.path(RESULTS_DIR, "metrics-variance-shares.csv"))
 
 COL_TEXT <- "#0b0b0b"
@@ -41,6 +44,10 @@ SHARE_COLORS <- c(
 #| label: skill
 skill <- rbind(
   forecasts[
+    ensemble_skill,
+    on = c(forecast = "ensemble"),
+    brier_skill := i.brier_fair_skill
+  ][
     kind == "ensemble",
     .(estimator_label, allocator = allocator_key(allocator_label), as_shipped, brier_skill)
   ],
@@ -161,7 +168,7 @@ p_shares <-
     colour = "white"
   ) +
   scale_fill_manual(values = SHARE_COLORS, breaks = names(SHARE_COLORS), name = NULL) +
-  scale_y_continuous(labels = scales::percent, expand = expansion(0)) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1 + 1e-6), expand = expansion(0)) +
   labs(title = "(b) Variance of the\nBrier score due to", x = NULL, y = NULL) +
   theme_panel +
   theme(legend.direction = "vertical", legend.key.size = unit(7, "pt"))
