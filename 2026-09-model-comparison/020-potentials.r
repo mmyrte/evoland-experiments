@@ -9,6 +9,8 @@
 #' 1. Transition potentials in evoland's `trans_pot_t`, under the run of the estimator. Those of
 #'    `010` and `015-clumpy-kde.r` are there already; this step adds Dinamica's Weights of Evidence
 #'    probabilities (`015-dinamica-woe.r`) as run 3000.
+#'    Potentials that `trans_pot_v()` cannot scale to the demand, because it caps them at a sum of
+#'    1 per cell, are replaced by ones that meet it.
 #' 2. Class probabilities (`?class_probability_raster`) for the allocators of class totals (`040`),
 #'    from the potentials scaled to the demand: `outputs/suitability/<estimator>.tif`, one band per
 #'    class.
@@ -54,6 +56,46 @@ if ("woe" %in% ESTIMATORS[["estimator"]]) {
     db$commit("trans_pot_t", method = "upsert")
   print(woe[, .(n = .N, min = min(value), mean = mean(value), max = max(value)), by = id_trans])
 }
+
+#' # Potentials that meet the demand
+#'
+#' `trans_pot_v()` scales the potentials of a transition to its demand once, then caps the sum of
+#' each cell at 1. An estimator that puts many cells at the cap falls short of the demand, and
+#' `allocate()` refuses its potentials. Scaling and capping in turn until both hold lets the other
+#' cells make up for it. The table gives the cells an estimator fell short by.
+
+#| label: meet-demand
+demand <-
+  db$fetch("trans_rates_t", id_run = 0L, where = "id_period = 3")[
+    viable,
+    on = "id_trans"
+  ][
+    cells[, .N, by = .(id_lulc_anterior = anterior)],
+    on = "id_lulc_anterior",
+    nomatch = NULL
+  ][,
+    .(id_trans, cells = rate * N)
+  ]
+meet_demand <- function(id_run) {
+  potentials <- trans_pot_v(db, 3L, id_run = id_run)
+  shortfall <-
+    potentials[, .(reachable = sum(value)), by = id_trans][
+      demand,
+      on = "id_trans",
+      .(id_trans, demanded = cells, short_by = cells - reachable)
+    ]
+  if (shortfall[, any(short_by > 0.01)]) {
+    scale_to_demand(potentials, demand)[,
+      .(id_run = ..id_run, id_trans, id_period_post = 3L, id_coord, value)
+    ] |>
+      as_trans_pot_t() |>
+      db$commit("trans_pot_t", method = "upsert")
+  }
+  shortfall
+}
+ESTIMATORS[, meet_demand(id_run), by = .(estimator, id_run)] |>
+  dcast(estimator ~ id_trans, value.var = "short_by") |>
+  knitr::kable(digits = 2)
 
 #' # Class probability maps
 #'

@@ -165,6 +165,20 @@ allocate_crossing <- function(name, allocator) {
   ]
 }
 
+# Scales the potentials of each transition to its demanded `cells` while no cell's potentials sum
+# to more than 1
+scale_to_demand <- function(potentials, demand, tolerance = 0.01, max_iter = 1000L) {
+  scaled <- as.data.table(potentials)[demand, on = "id_trans"]
+  for (i in seq_len(max_iter)) {
+    scaled[, value := value * cells / sum(value), by = id_trans]
+    scaled[, value := value / pmax(1, sum(value)), by = id_coord]
+    if (scaled[, abs(sum(value) - cells[1]), by = id_trans][, max(V1) < tolerance]) {
+      return(scaled[, !"cells"])
+    }
+  }
+  stop("the potentials cannot meet the demand", call. = FALSE)
+}
+
 # --- Benchmark data ---------------------------------------------------------------------------
 
 read_lu <- function(year) terra::rast(file.path(DATA_DIR, paste0("lu_", year, ".tif")))

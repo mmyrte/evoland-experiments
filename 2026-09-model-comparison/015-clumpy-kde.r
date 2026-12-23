@@ -97,37 +97,10 @@ potentials <-
   rbindlist(idcol = "id_lulc_anterior") |>
   _[, id_lulc_anterior := as.integer(id_lulc_anterior)] |>
   _[viable, on = .(id_lulc_anterior, id_lulc_posterior), nomatch = NULL]
-
-# trans_pot_v() scales the potentials of a transition to its demand once and caps each cell's sum
-# at 1. Bayes-eKDE puts many cells at that cap, so they would fall short of the demand; scaling
-# and capping in turn until both hold leaves the other cells to make up for it.
-demand <-
-  db$fetch("trans_rates_t", id_run = 0L, where = "id_period = 3")[
-    viable,
-    on = "id_trans"
-  ][
-    cells_1991[, .N, by = id_lulc_anterior],
-    on = "id_lulc_anterior",
-    nomatch = NULL
-  ][,
-    .(id_trans, cells = rate * N)
-  ]
-scale_to_demand <- function(potentials, demand, tolerance = 0.01, max_iter = 1000L) {
-  scaled <- potentials[demand, on = "id_trans"]
-  for (i in seq_len(max_iter)) {
-    scaled[, value := value * cells / sum(value), by = id_trans]
-    scaled[, value := value / pmax(1, sum(value)), by = id_coord]
-    if (scaled[, abs(sum(value) - cells[1]), by = id_trans][, max(V1) < tolerance]) {
-      return(scaled[, !"cells"])
-    }
-  }
-  stop("the potentials cannot meet the demand", call. = FALSE)
-}
-scaled <- scale_to_demand(potentials[value > 0], demand)
-scaled[, .(id_run = ID_RUN_KDE, id_trans, id_period_post = 3L, id_coord, value)] |>
+potentials[, .(id_run = ID_RUN_KDE, id_trans, id_period_post = 3L, id_coord, value)] |>
   as_trans_pot_t() |>
   db$commit("trans_pot_t", method = "upsert")
-scaled[,
+potentials[,
   .(n = .N, min = min(value), mean = mean(value), max = max(value), expected = sum(value)),
   by = id_trans
 ]
