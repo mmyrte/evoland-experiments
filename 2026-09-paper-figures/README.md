@@ -10,7 +10,7 @@ Run with `./execute-all.sh --workers 3 '2026-09-paper-figures/0*.r'`; see the re
 
 | Step | Output | Question |
 | --- | --- | --- |
-| [`000-synthetic-process.r`](000-synthetic-process.r) | | Shows the synthetic process that the `010` steps simulate (`?synthetic_process`) |
+| [`000-synthetic-process.r`](000-synthetic-process.r) | | Shows the synthetic process of evoland.plus that the `010` steps simulate (`?synthetic_process`) |
 | [`010-fig2-ensembles.r`](010-fig2-ensembles.r) | `results/fig2/` | Allocates the ensembles of Fig. 2 on a backcast and scores them |
 | [`010-skill-attribution.r`](010-skill-attribution.r) | `figures/skill-attribution.csv` | Is skill lost in the potentials or in the allocation? |
 | [`010-learner-comparison.r`](010-learner-comparison.r) | `figures/learner-comparison.*` | Which learner and how much data recover the true probabilities? |

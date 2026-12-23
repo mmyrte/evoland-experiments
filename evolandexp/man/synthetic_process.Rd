@@ -24,7 +24,7 @@ true_probs(map, drivers)
 
 neighbor_share(map, class)
 
-smooth_field(template, sd = 1, w = 7)
+smooth_field(template, w)
 
 plot_synthetic_maps(maps)
 }
@@ -39,8 +39,6 @@ plot_synthetic_maps(maps)
 
 \item{class}{Class code.}
 
-\item{sd}{Standard deviation of the noise that is smoothed.}
-
 \item{w}{Side of the moving window in cells.}
 
 \item{maps}{List of SpatRasters of class codes, one per period.}
@@ -51,24 +49,18 @@ plot_synthetic_maps(maps)
 \code{id_lulc_anterior}, \code{class} (posterior) and probability \code{q}. The others: a SpatRaster.
 }
 \description{
-A landscape of the classes forest (1), arable (2), urban (3) and a fixed lake (4), with four
-transitions whose probability per period depends on two drivers and on the share of each class
-in the 5 x 5 neighborhood:
+The process of \code{\link[evoland.plus:synthetic_landscape]{evoland.plus::synthetic_landscape()}}, step by step. That function returns the
+simulated maps; the experiments also need the probabilities the change was drawn from, the
+next period of a given map, and grids that are not square.
 }
 \details{
-\tabular{ll}{
-   transition \tab logit of its probability \cr
-   arable -> urban \tab -5.5 + 7 share_urban + 3 accessibility \cr
-   forest -> urban \tab -7 + 6 share_urban + 3 accessibility \cr
-   forest -> arable \tab -5 + 4 (1 - site_quality) + 3 share_arable \cr
-   arable -> forest \tab -6 + 4 site_quality (1 - accessibility) + 3 share_forest \cr
-}
-
-
 \code{synthetic_template()} makes the square grid of 100 m cells, \code{make_drivers()} the drivers and
-\code{make_landscape()} the initial map, with urban land where it is accessible and forest on the
-better sites. \code{step_process()} draws the map of the next period. \code{true_probs()} returns the
-exact probability of each transition in that draw. The two transitions of a class are drawn one
-after the other in the order of the table, so the second one gets at most what the first leaves.
-\code{plot_synthetic_maps()} plots the maps of consecutive periods.
+\code{make_landscape()} the initial map. \code{step_process()} draws the map of the next period.
+\code{true_probs()} returns the exact probability of each transition in that draw. The two transitions
+of a class are drawn one after the other, so the second one gets at most what the first leaves.
+\code{neighbor_share()} is the share of a class in the 5 x 5 neighborhood, \code{smooth_field()} a random
+field in [0, 1]. \code{plot_synthetic_maps()} plots the maps of consecutive periods.
+
+All but the probabilities call internal functions of \code{evoland.plus}, so they hold for the version
+pinned in \code{rproject.toml}.
 }

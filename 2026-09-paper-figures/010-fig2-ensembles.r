@@ -145,6 +145,12 @@ rbind(
     rng_seed = seed,
     id_period_eval_start = 3L
   )],
+  data.table(
+    id_run = ID_RUN_DETERMINISTIC,
+    parent_id_run = 0L,
+    description = "rank-and-fill",
+    id_period_eval_start = 3L
+  ),
   fill = TRUE
 ) |>
   as_runs_t() |>
@@ -159,14 +165,14 @@ db$lulc_data_t <-
 #| label: allocate-functions
 runs_of <- \(name) members[allocator == name, id_run]
 
-allocate_runs <- function(name, allocator) {
+allocate_runs <- function(name, allocator, id_run = runs_of(name)) {
   evoland.plus::allocate(
     db,
     id_periods = 3L,
     allocator = allocator,
     select_score = "no.crossval",
     select_maximize = TRUE,
-    id_run = runs_of(name)
+    id_run = id_run
   )
 }
 
@@ -368,35 +374,23 @@ members[
 
 #' # Rank-and-fill
 #'
-#' The deterministic comparator: transitions in the order of their potential, at most one per
-#' cell, until each demand is met.
+#' The deterministic comparator is evoland's greedy allocator, one map.
 
 #| label: deterministic
-rank_and_fill <- function(adjusted, rates) {
-  candidates <- adjusted[
-    rates,
-    on = "id_trans",
-    .(id_coord, id_trans, id_lulc_posterior, value)
-  ][
-    order(-value)
-  ]
-  cell <- candidates[, match(id_coord, unique(id_coord))]
-  transition <- match(candidates[["id_trans"]], rates[["id_trans"]])
-  remaining <- rates[["count"]]
-  is_free <- rep(TRUE, max(cell))
-  is_taken <- logical(nrow(candidates))
-  for (i in seq_len(nrow(candidates))) {
-    if (is_free[cell[i]] && remaining[transition[i]] > 0L) {
-      is_taken[i] <- TRUE
-      is_free[cell[i]] <- FALSE
-      remaining[transition[i]] <- remaining[transition[i]] - 1L
-    }
-  }
-  candidates[is_taken, .(id_coord, simulated = id_lulc_posterior)]
-}
-changes_deterministic <- rank_and_fill(adjusted, rates)
-cells[, deterministic := anterior]
-cells[changes_deterministic, on = "id_coord", deterministic := i.simulated]
+#| output: false
+allocate_runs("rank-and-fill", alloc_greedy_spec(), id_run = ID_RUN_DETERMINISTIC)
+cells[
+  db$fetch(
+    "lulc_data_t",
+    where = db$interpolate_sql("id_run = {ID_RUN_DETERMINISTIC} and id_period = 3")
+  ),
+  on = "id_coord",
+  deterministic := i.id_lulc
+]
+changes_deterministic <- cells[
+  deterministic != anterior,
+  .(id_coord, simulated = deterministic)
+]
 
 #' # Figure of merit
 

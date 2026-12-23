@@ -1,22 +1,18 @@
 #' Synthetic Land Use Change Process
 #'
-#' A landscape of the classes forest (1), arable (2), urban (3) and a fixed lake (4), with four
-#' transitions whose probability per period depends on two drivers and on the share of each class
-#' in the 5 x 5 neighborhood:
-#'
-#' | transition | logit of its probability |
-#' | --- | --- |
-#' | arable -> urban | -5.5 + 7 share_urban + 3 accessibility |
-#' | forest -> urban | -7 + 6 share_urban + 3 accessibility |
-#' | forest -> arable | -5 + 4 (1 - site_quality) + 3 share_arable |
-#' | arable -> forest | -6 + 4 site_quality (1 - accessibility) + 3 share_forest |
+#' The process of [evoland.plus::synthetic_landscape()], step by step. That function returns the
+#' simulated maps; the experiments also need the probabilities the change was drawn from, the
+#' next period of a given map, and grids that are not square.
 #'
 #' `synthetic_template()` makes the square grid of 100 m cells, `make_drivers()` the drivers and
-#' `make_landscape()` the initial map, with urban land where it is accessible and forest on the
-#' better sites. `step_process()` draws the map of the next period. `true_probs()` returns the
-#' exact probability of each transition in that draw. The two transitions of a class are drawn one
-#' after the other in the order of the table, so the second one gets at most what the first leaves.
-#' `plot_synthetic_maps()` plots the maps of consecutive periods.
+#' `make_landscape()` the initial map. `step_process()` draws the map of the next period.
+#' `true_probs()` returns the exact probability of each transition in that draw. The two transitions
+#' of a class are drawn one after the other, so the second one gets at most what the first leaves.
+#' `neighbor_share()` is the share of a class in the 5 x 5 neighborhood, `smooth_field()` a random
+#' field in \[0, 1\]. `plot_synthetic_maps()` plots the maps of consecutive periods.
+#'
+#' All but the probabilities call internal functions of `evoland.plus`, so they hold for the version
+#' pinned in `rproject.toml`.
 #'
 #' @param n_grid Cells per side.
 #' @param template SpatRaster that defines the grid.
@@ -25,7 +21,6 @@
 #' @param maps List of SpatRasters of class codes, one per period.
 #' @param class Class code.
 #' @param w Side of the moving window in cells.
-#' @param sd Standard deviation of the noise that is smoothed.
 #' @return `make_drivers()`: a list of the SpatRasters `accessibility`, `site_quality` and
 #'   `random_nuisance`, each scaled to \[0, 1\]. `true_probs()`: a data.table of the raster `cell`,
 #'   `id_lulc_anterior`, `class` (posterior) and probability `q`. The others: a SpatRaster.
@@ -49,57 +44,36 @@ synthetic_template <- function(n_grid) {
 
 #' @rdname synthetic_process
 #' @export
-make_drivers <- function(template) {
-  xy <- terra::crds(template, df = TRUE)
-  gradient <- function(x) terra::setValues(template, (x - min(x)) / (max(x) - min(x)))
-  eastness <- gradient(xy[["x"]])
-  northness <- gradient(xy[["y"]])
-  # the elements are evaluated, and so draw their noise, in this order
-  list(
-    accessibility = scale01(
-      0.55 * (1 - eastness) + 0.25 * (1 - northness) + 0.20 * smooth_field(template, w = 9)
-    ),
-    site_quality = scale01(
-      0.50 * northness + 0.35 * smooth_field(template, w = 5) + 0.15 * eastness
-    ),
-    random_nuisance = smooth_field(template, w = 3)
-  )
-}
+make_drivers <- function(template) evoland.plus:::synthetic_drivers(template)
 
 #' @rdname synthetic_process
 #' @export
 make_landscape <- function(template, drivers) {
-  urban_score <- scale01(
-    0.7 * drivers[["accessibility"]] + 0.3 * smooth_field(template, w = 3)
-  )
-  lake_score <- smooth_field(template, w = 7)
-  forest_score <- scale01(
-    0.6 * smooth_field(template, w = 5) + 0.4 * drivers[["site_quality"]]
-  )
-  is_above <- \(x, p) x > stats::quantile(terra::values(x), p, na.rm = TRUE)
-  terra::ifel(
-    is_above(urban_score, 0.88),
-    3,
-    terra::ifel(is_above(lake_score, 0.97), 4, terra::ifel(is_above(forest_score, 0.45), 1, 2))
-  )
+  evoland.plus:::synthetic_initial_map(template, drivers)
 }
 
 #' @rdname synthetic_process
 #' @export
-step_process <- function(map, drivers) {
-  posterior <- terra::values(map, mat = FALSE)
-  draw <- stats::runif(length(posterior))
-  drawn <- transition_intervals(map, drivers)[draw[cell] >= lower & draw[cell] < lower + p]
-  posterior[drawn[["cell"]]] <- drawn[["class"]]
-  terra::setValues(map, posterior)
-}
+step_process <- function(map, drivers) evoland.plus:::synthetic_step(map, drivers)
 
 #' @rdname synthetic_process
 #' @export
 true_probs <- function(map, drivers) {
-  transition_intervals(map, drivers)[,
-    .(cell, id_lulc_anterior, class, q = pmin(p, pmax(0, 1 - lower)))
-  ]
+  anterior <- terra::values(map, mat = FALSE)
+  # in the order the transitions are drawn
+  evoland.plus:::synthetic_transitions(map, drivers) |>
+    lapply(function(transition) {
+      at_risk <- which(anterior == transition[["from"]])
+      data.table(
+        cell = at_risk,
+        id_lulc_anterior = transition[["from"]],
+        class = transition[["to"]],
+        p = terra::values(transition[["p"]], mat = FALSE)[at_risk]
+      )
+    }) |>
+    data.table::rbindlist() |>
+    _[, lower := cumsum(c(0, p[-.N])), by = cell] |>
+    _[, .(cell, id_lulc_anterior, class, q = pmin(p, pmax(0, 1 - lower)))]
 }
 
 #' @rdname synthetic_process
@@ -110,11 +84,7 @@ neighbor_share <- function(map, class) {
 
 #' @rdname synthetic_process
 #' @export
-smooth_field <- function(template, sd = 1, w = 7) {
-  terra::setValues(template, stats::rnorm(terra::ncell(template), sd = sd)) |>
-    terra::focal(w = w, fun = mean, na.rm = TRUE) |>
-    scale01()
-}
+smooth_field <- function(template, w) evoland.plus:::smooth_field(template, w)
 
 #' @rdname synthetic_process
 #' @export
@@ -125,41 +95,6 @@ plot_synthetic_maps <- function(maps) {
       nc = length(maps),
       col = data.frame(value = 1:4, color = c("#91B690", "#EB9486", "#F3DE8A", "#CBC6D2"))
     )
-}
-
-scale01 <- function(x) {
-  range <- terra::global(x, c("min", "max"), na.rm = TRUE)
-  (x - range[["min"]]) / (range[["max"]] - range[["min"]])
-}
-
-# Each cell draws one uniform number. A transition takes place if that number falls into the
-# interval [lower, lower + p), where `lower` sums the probabilities of the class's transitions
-# drawn before it.
-transition_intervals <- function(map, drivers) {
-  anterior <- terra::values(map, mat = FALSE)
-  accessibility <- drivers[["accessibility"]]
-  site_quality <- drivers[["site_quality"]]
-  share_forest <- neighbor_share(map, 1)
-  share_arable <- neighbor_share(map, 2)
-  share_urban <- neighbor_share(map, 3)
-  transition <- function(from, to, logit) {
-    at_risk <- which(anterior == from)
-    data.table(
-      cell = at_risk,
-      id_lulc_anterior = from,
-      class = to,
-      p = terra::values(1 / (1 + exp(-logit)), mat = FALSE)[at_risk]
-    )
-  }
-  data.table::rbindlist(list(
-    transition(2, 3, -5.5 + 7 * share_urban + 3 * accessibility),
-    transition(1, 3, -7 + 6 * share_urban + 3 * accessibility),
-    transition(1, 2, -5 + 4 * (1 - site_quality) + 3 * share_arable),
-    transition(2, 1, -6 + 4 * site_quality * (1 - accessibility) + 3 * share_forest)
-  ))[,
-    lower := cumsum(c(0, p[-.N])),
-    by = cell
-  ][]
 }
 
 #' Backcast Database on a Synthetic Landscape
