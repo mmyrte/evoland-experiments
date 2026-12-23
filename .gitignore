@@ -65,7 +65,7 @@ dinamica_rundir/*
 __pycache__/
 .venv/
 
-# CLUinPy, cloned on first use (python-env.r)
+# CLUinPy, cloned on first use (evolandexp::cluinpy_repo())
 .cache/
 
 # stray default graphics device output
@@ -73,3 +73,7 @@ Rplots.pdf
 
 # quarto render intermediates of .r scripts
 *.rmarkdown
+
+# compiled code of evolandexp
+evolandexp/src/*.o
+evolandexp/src/*.so

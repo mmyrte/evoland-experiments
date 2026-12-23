@@ -25,8 +25,9 @@
     }
   ],
   // the R packages are in the image (r2u); rv is not used in the container. The Python
-  // environment is in the image too (/opt/venv); `uv sync` only catches up with a changed lock.
-  "postCreateCommand": "git config --global --add safe.directory /workspaces/evoland-experiments && uv sync --frozen",
+  // environment is in the image too (/opt/venv); `uv sync` only catches up with a changed lock,
+  // and installing evolandexp with changes since the image was built.
+  "postCreateCommand": "git config --global --add safe.directory /workspaces/evoland-experiments && uv sync --frozen && R CMD INSTALL evolandexp",
   "customizations": {
     "vscode": {
       "settings": {
