@@ -91,7 +91,7 @@ marked "written" may have been executed without leaving a trace. Rendered report
 | `052-ingest-glacier-projections.qmd` | GloGEM glacier indices → `det_change_t` on the climate runs | written; needs the NCCS data deposit |
 | `060-transition-modelling.qmd` | Transition models, selected on AUC; run `0` and a calibration hold-out run | written (hold-out new) |
 | `060d-transition-modelling.qmd` | _diag:_ held-out ROC + AUC ranking per transition | run |
-| `070-transition-rates-solver.qmd` | SSP demand → LP solver → `trans_rates_t` | written |
+| `070-transition-rates-solver.qmd` | SSP demand → LP solver → `trans_demand_t` | written |
 | `080-validate-backcasting.qmd` | Hold-out allocation params → parallel backcast of the last observed period → fuzzy similarity + figure of merit → promote params to run `0` | written; smoke-tested |
 | `090-extrapolate.qmd` | Stochastic extrapolation per SSP × climate, parallel realisations, interventions | written; smoke-tested |
 | `091-stochastic-alloc-2030.qmd` | One period × 20 members × 5 SSPs, one worker per SSP, interventions → change-intensity maps, one map per transition | run (before rework); smoke-tested |

@@ -109,7 +109,7 @@ that period (it inner-joins potentials to rates) and the transition simply does 
 ```{r}
 #| label: extrapolate-periods
 rates_available <- db$fetch( # without an id_run, the rows of every run as stored
-  "trans_rates_t",
+  "trans_demand_t",
   where = glue::glue("id_run in ({toString(scenario_runs$id_run)})")
 )
 

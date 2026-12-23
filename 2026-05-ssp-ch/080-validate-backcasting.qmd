@@ -19,7 +19,7 @@ one-step allocation skill. The models (`060`'s hold-out run) and the allocation 
 have not seen the 2009 → 2018 change; the predictor *selection* in `050` has, which is the one
 remaining leak.
 
-The rates fed to the backcast are the **observed** ones (`derive_trans_rates_t()`), so the
+The rates fed to the backcast are the **observed** ones (`derive_trans_demand_t()`), so the
 *quantity* of change per transition is prescribed, not predicted. What is on trial is therefore
 only the **allocation** — whether the model puts the right changes in the right places — plus the
 allocator's ability to deliver the prescribed quantity at all.
@@ -116,18 +116,18 @@ glacier_trans <- db$trans_meta_t[
   id_lulc_anterior %in% id_lulc_glacier | id_lulc_posterior %in% id_lulc_glacier,
   id_trans
 ]
-obs_rates <- derive_trans_rates_t(db)[id_period == id_period_final]
-db$trans_rates_t <-
-  copy(obs_rates)[id_trans %in% glacier_trans, `:=`(rate = 0, count = 0L)] |>
-  as_trans_rates_t()
+obs_rates <- derive_trans_demand_t(db)[id_period == id_period_final]
+db$trans_demand_t <-
+  copy(obs_rates)[id_trans %in% glacier_trans, rate := 0] |>
+  as_trans_demand_t()
 
 viable_trans <- trans_meta_v(db)[is_viable == TRUE]
 lulc_names <- db$lulc_meta_t[, .(id_lulc, name)]
 trans_names <- name_transitions(db)
 
-unmodellable <- as.data.table(obs_rates)[trans_names, on = "id_trans", nomatch = NULL][
+unmodellable <- trans_rates_v(db, id_run = 0L)[id_period == id_period_final][trans_names, on = "id_trans", nomatch = NULL][
   ,
-  .(cells = sum(count), cells_viable = sum(count[is_viable])),
+  .(cells = sum(count_realized), cells_viable = sum(count_realized[is_viable])),
   by = .(id_trans, name_anterior, name_posterior, is_viable)
 ][, unmodellable_pct := round(100 * (1 - cells_viable / cells), 2)][]
 unmodellable[is_viable == FALSE & cells > 1000][order(-cells)]
@@ -378,7 +378,7 @@ quantity <- trans_rates_v(db, id_run = member_runs$id_run)[
   id_period == id_period_final & id_trans %in% setdiff(viable_trans$id_trans, glacier_trans),
   .(id_run, id_trans, count_prescribed = count_demanded, count_realised = count_realized)
 ][
-  !is.na(count_prescribed)
+  count_prescribed > 0
 ][,
   shortfall_pct := 100 * (count_prescribed - count_realised) / count_prescribed
 ]

@@ -206,9 +206,9 @@ run_experiment <- function(n_grid) {
     on = .(id_lulc_anterior, id_lulc_posterior),
     nomatch = NULL
   ]
-  db$trans_rates_t <-
-    rates[, .(id_run = 0L, id_period = 3L, id_trans, count, rate)] |>
-    as_trans_rates_t()
+  db$trans_demand_t <-
+    rates[, .(id_run = 0L, id_period = 3L, id_trans, rate)] |>
+    as_trans_demand_t()
 
   truth <- true_probs(lulc_2, drivers)[raster_cells(db, template), on = "cell", nomatch = NULL]
 

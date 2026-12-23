@@ -202,7 +202,7 @@ reach_by_ssp_2060[
 
 ```{r}
 #| label: trans-rates-solve
-# trans_rate_lp rather than derive_trans_rates_t(method = "demand"): the bounds count
+# trans_rate_lp rather than derive_trans_demand_t(method = "targets"): the bounds count
 # deglaciation as viable, and the horizon ends with the 2060 targets, not with periods_t
 solve_ssp <- function(targets) {
   message("Solving ", targets$ssp[1L], " ...")
@@ -269,10 +269,10 @@ for (s in ssp_list) {
     next
   }
   for (run in run_ids) {
-    db$trans_rates_t <- solutions[[s]]$trans_rates_t(run)[id_trans != deglaciation_id]
+    db$trans_demand_t <- solutions[[s]]$trans_demand_t(run)[id_trans != deglaciation_id]
   }
 }
-db$trans_rates_t
+db$trans_demand_t
 ```
 
 ## Verify the trajectory round-trips

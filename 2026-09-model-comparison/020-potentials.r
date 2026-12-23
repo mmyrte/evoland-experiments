@@ -66,7 +66,7 @@ if ("woe" %in% ESTIMATORS[["estimator"]]) {
 
 #| label: meet-demand
 demand <-
-  db$fetch("trans_rates_t", id_run = 0L, where = "id_period = 3")[
+  db$fetch("trans_demand_t", id_run = 0L, where = "id_period = 3")[
     viable,
     on = "id_trans"
   ][

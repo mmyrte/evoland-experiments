@@ -140,7 +140,7 @@ simply does not happen. `070` writes these.
 ```{r}
 #| label: alloc2030-rates
 rates <- db$fetch( # without an id_run, the rows of every run as stored
-  "trans_rates_t",
+  "trans_demand_t",
   where = glue::glue(
     "id_run in ({toString(scenario_runs$id_run)}) and id_period = {target_period}"
   )
@@ -148,7 +148,7 @@ rates <- db$fetch( # without an id_run, the rows of every run as stored
 
 viable_trans <- trans_meta_v(db)[is_viable == TRUE]
 
-# allocate_one_period() demands `rate` x size of the anterior class; `count` is for reporting
+# allocate_one_period() demands `rate` x size of the anterior class
 anchor_class_sizes <- db$get_query(glue::glue(
   "select id_lulc as id_lulc_anterior, count(*) as n_ant
      from {db$get_read_expr('lulc_data_t', id_run = 0L)}

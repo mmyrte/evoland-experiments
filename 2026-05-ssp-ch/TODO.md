@@ -204,7 +204,7 @@ period, on the exported single-period functions:
 rate, so a masked adjustment relocates change rather than adding it. That is the right
 behaviour, not a loss: the fitted models' base rates are artefacts of the training data, and
 rescaling re-estimates the intercept against the scenario demand (a prior-shift correction; CLUE-S
-does the same with its per-class iteration variables). It keeps quantity (`trans_rates_t`) and
+does the same with its per-class iteration variables). It keeps quantity (`trans_demand_t`) and
 location (`trans_pot_t`) separate. The original's non-rescaled "Absolute" values were not
 meaningful: "set to 0.1" is a 100× boost for a transition whose potentials sit near 0.001 and
 almost nothing for one near 0.2. Under Dinamica this left quantity intact (the transition

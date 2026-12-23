@@ -169,15 +169,15 @@ run_case <- function(n_grid, landscape_seed, n_calib) {
     on = "id_coord"
   ]
   rates <- observed_transitions(cells)
-  db$trans_rates_t <-
+  db$trans_demand_t <-
     viable[
       rates,
       on = .(id_lulc_anterior, id_lulc_posterior),
       nomatch = NULL
     ][,
-      .(id_run = 0L, id_period = target, id_trans, count, rate)
+      .(id_run = 0L, id_period = target, id_trans, rate)
     ] |>
-    as_trans_rates_t()
+    as_trans_demand_t()
 
   # scored on all forest and arable cells, whichever transitions are viable
   truth <-

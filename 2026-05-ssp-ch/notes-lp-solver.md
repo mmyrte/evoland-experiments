@@ -62,8 +62,7 @@ one layer.
 | scenario target, as supplied | **share of landscape** or cells | a share is grid-independent; cells are only meaningful on the grid they were elicited on |
 | program internals | **share of landscape** | as in the docx; identical to the absolute program up to a scalar, but spans six fewer orders of magnitude |
 | everything reported | **cells** | "a shortfall of 112,880 cells" is actionable, its share-space equivalent is not |
-| `trans_rates_t.rate` | **rate of the anterior class** | what `adjusted_trans_pot_v()` and the allocators consume |
-| `trans_rates_t.count` | **cells** | the actual flow, not `total_cells × rate` |
+| `trans_demand_t.rate` | **rate of the anterior class** | what `adjusted_trans_pot_v()` and the allocators consume |
 
 Two consequences worth stating plainly.
 
@@ -109,7 +108,7 @@ why any quantity that may take either sign is split into two variables.
 
 Time is indexed by `id_period`, not by a step counter: the flows of period `p` take the
 landscape from its state at `p−1` to its state at `p`, which is already the convention in
-`trans_rates_t`. Period lengths come from `periods_t`, one per period, never a scalar.
+`trans_demand_t`. Period lengths come from `periods_t`, one per period, never a scalar.
 
 ### 2.2 Constraint blocks
 
@@ -406,7 +405,7 @@ and the realised curvature slack. A solver that does not report how far outside 
 went is actively misleading.
 
 **The trajectory is recoverable from the rate table.** `trans_rate_areas()` replays a
-`trans_rates_t` forward from an observed state. Round-tripping the solved rates through it
+`trans_demand_t` forward from an observed state. Round-tripping the solved rates through it
 reproduces the program's own area trajectory to within a thousandth of a cell on the
 4.1-Mcell SSP-CH grid, which is what makes realised-versus-predicted comparison possible
 after allocation.
@@ -494,8 +493,7 @@ solver <- trans_rate_lp$new(
 solver$reachability                # answers without targets, too
 solver$solve()
 solver$diagnostics
-solver$id_run <- 11L
-db$trans_rates_t <- solver$trans_rates_t
+db$trans_demand_t <- solver$trans_demand_t(id_run = 11L)
 ```
 
 `trans_rate_reachability()` and `solve_trans_rates()` are one-call wrappers over the same

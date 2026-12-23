@@ -102,9 +102,9 @@ db$alloc_params_t <- alloc_params_single
 #| label: demand
 observed_rates <- observed_transitions(cells)
 rates <- viable[observed_rates, on = .(id_lulc_anterior, id_lulc_posterior), nomatch = NULL]
-db$trans_rates_t <-
-  rates[, .(id_run = 0L, id_period = 3L, id_trans, count, rate)] |>
-  as_trans_rates_t()
+db$trans_demand_t <-
+  rates[, .(id_run = 0L, id_period = 3L, id_trans, rate)] |>
+  as_trans_demand_t()
 rates
 
 # change the model cannot produce, because its transition is not viable
