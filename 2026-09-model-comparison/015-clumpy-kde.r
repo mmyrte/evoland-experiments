@@ -4,128 +4,117 @@
 #' number-sections: true
 #' ---
 #'
-#' The fifth estimator of the crossing: the transition probability estimator of clumpy
-#' (Mazy & Longaretti; the fork mmyrte/clumpy, pinned in the repository's `pyproject.toml`).
-#' For each anterior class u it estimates the density of the predictors among the cells that
-#' went to each final class v, P(Z | u, v), by kernel density estimation (`ekde`), and turns
-#' these into P(v | u, Z) by Bayes' rule with the calibration frequencies P(v | u). Unlike the
-#' learners of `010`, it fits no discriminative model: the transition probability is a ratio of
-#' densities.
+#' Estimates the transition potentials with [clumpy](https://github.com/mmyrte/clumpy): the
+#' density of the predictors among the cells that made each transition from 1985 to 1991, by kernel
+#' density estimation (`ekde`), turned into transition probabilities by Bayes' rule.
 #'
-#' - **Predictors**: the same nine as the evoland learners (the three factors and the six
-#'   neighbourhood counts), read from evoland's database, so that the estimator alone differs.
-#'   Every predictor is non-negative and bounded on the left, as clumpy bounds its distances.
-#' - **Calibration** on 1985 → 1991 (the cells of each class in 1985, with their class in 1991),
-#'   **prediction** on the 1991 predictors of the cells of each class in 1991, as in `010`.
-#' - clumpy fits each density on at most 10⁵ cells (none of PIE's classes reaches that) and
-#'   draws that subsample with NumPy's global random state, seeded here.
-#'
-#' The potentials go into `trans_pot_t` under run 5000, like Weights of Evidence under 3000
-#' (`020`), so that every allocator reads them. Needs the repository's uv environment
-#' (`uv sync`), which installs clumpy from its pinned commit (`python-env.r`).
+#' Reads the predictors of evoland's learners from the database of `010` and writes the potentials
+#' for 1991 into its `trans_pot_t`, under run 5000. The Python side is
+#' `015-clumpy-kde/fit_predict.py`, which needs the repository's uv environment
+#' (`?project_python`).
 
 #| label: setup
 #| output: false
 library(evoland.plus)
-library(data.table)
+library(evolandexp)
 source("2026-09-model-comparison/common.r")
-stopifnot("kde is not among PIE_ESTIMATORS" = "kde" %in% estimators$estimator)
-db <- evoland_db$new(path = db_path)
+stopifnot("kde is not among PIE_ESTIMATORS" = "kde" %in% ESTIMATORS[["estimator"]])
+ID_RUN_KDE <- ESTIMATORS[estimator == "kde", id_run]
+
+db <- evoland_db$new(path = DB_PATH)
 reset_timings("clumpy-kde")
-work_dir <- file.path(outputs_dir, "clumpy-kde-work")
+work_dir <- file.path(OUTPUTS_DIR, "clumpy-kde-work")
 unlink(work_dir, recursive = TRUE)
 dir.create(work_dir, recursive = TRUE)
-source("python-env.r")
-python <- project_python()
-
-viable <- db$trans_meta_t[is_viable == TRUE]
-trans_preds <- db$trans_preds_t[id_run == 0L & is_selected == TRUE]
+viable <- viable_transitions(db)
 
 #' # Calibration and prediction data
 #'
-#' Per anterior class, the training table has one row per cell of that class in 1985, its
-#' predictors and its class in 1991; the prediction table the 1991 predictors of the cells of
-#' that class in 1991.
+#' Per anterior class: its cells in 1985 with their predictors and their class in 1991, and its
+#' cells in 1991 with their predictors.
 
 #| label: data
-for (u in sort(unique(viable$id_lulc_anterior))) {
-  from_u <- viable[id_lulc_anterior == u]
-  train <- NULL
-  for (i in seq_len(nrow(from_u))) {
-    x <- db$pred_wide_train_v(
-      id_trans = from_u$id_trans[i],
-      id_pred = sort(trans_preds[id_trans == from_u$id_trans[i], id_pred])
-    )
-    if (is.null(train)) {
-      train <- x[, !c("did_transition", "id_period_anterior")]
-      train[, final := u]
-    }
-    train[
-      x[did_transition == TRUE],
-      on = "id_coord",
-      final := from_u$id_lulc_posterior[i]
-    ]
-  }
-  fwrite(train, file.path(work_dir, sprintf("train_%d.csv", u)))
-  fwrite(
-    db$pred_wide_predict_v(id_trans = from_u$id_trans[1], id_period_anterior = 2L)[,
-      !c("id_lulc")
-    ],
-    file.path(work_dir, sprintf("pred_%d.csv", u))
+id_preds <-
+  db$trans_preds_t[id_run == 0L & is_selected == TRUE] |>
+  with(split(id_pred, id_trans))
+training_table <- function(id_trans) {
+  db$pred_wide_train_v(
+    id_trans = id_trans,
+    id_pred = sort(id_preds[[as.character(id_trans)]])
   )
-  print(train[, .(anterior = u, n = .N), by = final])
 }
+
+write_class_data <- function(anterior, transitions) {
+  # the tables of the transitions of a class have the same cells and predictors
+  tables <- lapply(transitions[["id_trans"]], training_table)
+  made_transition <-
+    setNames(tables, transitions[["id_lulc_posterior"]]) |>
+    lapply(\(x) x[did_transition == TRUE, .(id_coord)]) |>
+    rbindlist(idcol = "final")
+  train <- tables[[1]][, !c("did_transition", "id_period_anterior")][,
+    final := anterior
+  ][
+    made_transition,
+    on = "id_coord",
+    final := as.integer(i.final)
+  ]
+  fwrite(train, file.path(work_dir, sprintf("train_%d.csv", anterior)))
+  db$pred_wide_predict_v(
+    id_trans = transitions[["id_trans"]][1],
+    id_period_anterior = 2L
+  )[, !"id_lulc"] |>
+    fwrite(file.path(work_dir, sprintf("pred_%d.csv", anterior)))
+  train[, .(cells = .N), by = final]
+}
+viable[, write_class_data(id_lulc_anterior, .SD), keyby = .(id_lulc_anterior)]
 
 #' # Fit and predict
 
 #| label: fit
-id_run_kde <- estimators[estimator == "kde", id_run]
-res <- processx::run(
-  python,
-  c(file.path(pie_dir, "015-clumpy-kde", "fit_predict.py"), work_dir, id_run_kde),
-  echo = FALSE,
-  error_on_status = TRUE
+fit <- processx::run(
+  project_python(),
+  c(file.path(PIE_DIR, "015-clumpy-kde", "fit_predict.py"), work_dir, ID_RUN_KDE)
 )
-stdout_lines <- strsplit(res$stdout, "\n")[[1]]
-class_times <- fread(
-  text = sub("^TIMING,", "", grep("^TIMING,", stdout_lines, value = TRUE)),
-  header = FALSE,
-  col.names = c("id_lulc_anterior", "seconds", "n_train", "n_pred")
+class_times <-
+  strsplit(fit[["stdout"]], "\n")[[1]] |>
+  grep("^TIMING,", x = _, value = TRUE) |>
+  sub("^TIMING,", "", x = _) |>
+  fread(
+    text = _,
+    header = FALSE,
+    col.names = c("id_lulc_anterior", "seconds", "n_train", "n_pred")
+  )
+stopifnot(
+  "clumpy did not predict every anterior class" = {
+    setequal(class_times[["id_lulc_anterior"]], viable[["id_lulc_anterior"]])
+  }
 )
-stopifnot(setequal(class_times$id_lulc_anterior, viable$id_lulc_anterior))
 class_times
-for (i in seq_len(nrow(class_times))) {
+class_times[,
   record_timing(
     "clumpy-kde",
     "fit_predict",
-    class_times$seconds[i],
-    paste0("id_lulc_anterior=", class_times$id_lulc_anterior[i])
-  )
-}
+    seconds,
+    paste0("id_lulc_anterior=", id_lulc_anterior)
+  ),
+  by = id_lulc_anterior
+] |>
+  invisible()
 
 #' # Into `trans_pot_t`
 
 #| label: commit
-kde_pot <-
-  rbindlist(lapply(class_times$id_lulc_anterior, function(u) {
-    fread(file.path(work_dir, sprintf("potentials_%d.csv", u)))[, id_lulc_anterior := u]
-  }))[
-    viable[, .(id_trans, id_lulc_anterior, id_lulc_posterior)],
-    on = .(id_lulc_anterior, id_lulc_posterior),
-    nomatch = NULL
-  ]
-db$commit(
-  as_trans_pot_t(kde_pot[, .(
-    id_run = id_run_kde,
-    id_trans,
-    id_period_post = 3L,
-    id_coord,
-    value
-  )]),
-  "trans_pot_t",
-  method = "upsert"
-)
-kde_pot[,
+potentials <-
+  class_times[["id_lulc_anterior"]] |>
+  setNames(nm = _) |>
+  lapply(\(class) fread(file.path(work_dir, sprintf("potentials_%d.csv", class)))) |>
+  rbindlist(idcol = "id_lulc_anterior") |>
+  _[, id_lulc_anterior := as.integer(id_lulc_anterior)] |>
+  _[viable, on = .(id_lulc_anterior, id_lulc_posterior), nomatch = NULL]
+potentials[, .(id_run = ID_RUN_KDE, id_trans, id_period_post = 3L, id_coord, value)] |>
+  as_trans_pot_t() |>
+  db$commit("trans_pot_t", method = "upsert")
+potentials[,
   .(n = .N, min = min(value), mean = mean(value), max = max(value), expected = sum(value)),
   by = id_trans
 ]

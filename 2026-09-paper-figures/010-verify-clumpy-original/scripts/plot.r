@@ -1,61 +1,153 @@
-# p_e-style plot: cumulative share of change against the percentile of the probability among the
-# candidate cells (left) and the gap of each median curve to its own mono-pixel / uSAM reference
-# (right). Original clumpy (2022 commit) solid, repaired clumpy (monorepo HEAD + REPAIR) dotted,
-# evoland.plus dashed. Threshold 0.01 runs (the 100-realisation sets).
-# Environment: CMP_ORIG (reads cdfs.rds from analyse.r, writes p_e-clumpy-orig-cmp.png there).
-suppressMessages({library(data.table); library(ggplot2); library(patchwork)})
-O <- Sys.getenv("CMP_ORIG"); stopifnot(nzchar(O))
-x <- readRDS(file.path(O, "cdfs.rds")); cdfs <- x$cdfs
-lab <- function(impl, what) paste(impl, what)
-v_r <- c(
-  "original mono-rangerpot" = "uSAM / mono-pixel", "original upam-avoid-t0.01-rangerpot" = "uPAM, avoid ON",
-  "original upam-merge-t0.01-rangerpot" = "uPAM, avoid OFF",
-  "repaired mono-rangerpot" = "uSAM / mono-pixel", "repaired upam-avoid-t0.01-rangerpot" = "uPAM, avoid ON",
-  "repaired upam-merge-t0.01-rangerpot" = "uPAM, avoid OFF",
-  "evo08-usam-ranger" = "uSAM / mono-pixel", "evo08-upam-ranger" = "uPAM, avoid ON", "evo1067-merge-ranger" = "uPAM, avoid OFF")
-v_c <- c(
-  "original mono" = "uSAM / mono-pixel", "original upam-avoid-t0.01" = "uPAM, avoid ON", "original upam-merge-t0.01" = "uPAM, avoid OFF",
-  "repaired mono" = "uSAM / mono-pixel", "repaired upam-avoid-t0.01" = "uPAM, avoid ON", "repaired upam-merge-t0.01" = "uPAM, avoid OFF",
-  "evo08-usam-clumpy" = "uSAM / mono-pixel", "evo08-upam-clumpy" = "uPAM, avoid ON", "evo1067-merge-clumpy" = "uPAM, avoid OFF")
-impl_of <- function(v) ifelse(grepl("^original", v), "clumpy original (d398ffd)",
-  ifelse(grepl("^repaired", v), "clumpy repaired (HEAD + REPAIR)", ifelse(grepl("^evo08", v), "evoland 08bc07f", "evoland 1067810")))
-impl_lv <- c("clumpy original (d398ffd)", "clumpy repaired (HEAD + REPAIR)", "evoland 08bc07f", "evoland 1067810")
-cols <- c("uSAM / mono-pixel" = "#1a1a1a", "uPAM, avoid ON" = "#c0392b", "uPAM, avoid OFF" = "#2471a3")
-lts <- setNames(c("solid", "11", "42", "4212"), impl_lv)
-lws <- setNames(c(0.9, 0.6, 0.5, 0.5), impl_lv)
-prep <- function(vs) {
-  vs <- vs[names(vs) %in% unique(cdfs$variant)]
-  d <- cdfs[variant %in% names(vs)][, .(true = median(cdf_true), pot = median(cdf_pot)), by = .(variant, x)]
-  d[, `:=`(method = factor(vs[variant], levels = names(cols)), impl = factor(impl_of(variant), levels = impl_lv))]
-  ref <- d[method == "uSAM / mono-pixel", .(impl2 = ifelse(impl == "evoland 1067810", "evoland 08bc07f", as.character(impl)), x, rt = true, rp = pot)]
-  d[, impl2 := ifelse(impl == "evoland 1067810", "evoland 08bc07f", as.character(impl))]
-  d[ref, on = .(impl2, x), `:=`(d_true = true - i.rt, d_pot = pot - i.rp)]
-  d
+# Draws the curves of analyse.r: the cumulative share of change against the percentile of the
+# probability among the candidate cells (left), and the gap of each median curve to the single-cell
+# reference of the same implementation (right).
+#
+# CMP_ORIG  output directory of analyse.r: reads cdfs.rds, writes p_e-clumpy-orig-cmp.png
+
+suppressMessages({
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+
+orig_dir <- Sys.getenv("CMP_ORIG")
+stopifnot("CMP_ORIG is not set" = nzchar(orig_dir))
+cdfs <- readRDS(file.path(orig_dir, "cdfs.rds"))[["cdfs"]]
+
+METHOD_COLORS <- c(
+  "uSAM / mono-pixel" = "#1a1a1a",
+  "uPAM, avoid ON" = "#c0392b",
+  "uPAM, avoid OFF" = "#2471a3"
+)
+IMPL_LINETYPES <- c(
+  "clumpy original (d398ffd)" = "solid",
+  "clumpy repaired (HEAD + REPAIR)" = "11",
+  "evoland 08bc07f" = "42",
+  "evoland 1067810" = "4212"
+)
+IMPL_LINEWIDTHS <- c(0.9, 0.6, 0.5, 0.5) |> setNames(names(IMPL_LINETYPES))
+
+# the variants drawn, on the ranger potentials and on clumpy's own; `reference` is the
+# implementation whose uSAM the gap is taken to
+VARIANTS <- rowwiseDT(
+  ranger=                               , own=                         , method= , impl= , reference= ,
+  "original mono-rangerpot"             , "original mono"              ,      1L ,    1L ,         1L ,
+  "original upam-avoid-t0.01-rangerpot" , "original upam-avoid-t0.01"  ,      2L ,    1L ,         1L ,
+  "original upam-merge-t0.01-rangerpot" , "original upam-merge-t0.01"  ,      3L ,    1L ,         1L ,
+  "repaired mono-rangerpot"             , "repaired mono"              ,      1L ,    2L ,         2L ,
+  "repaired upam-avoid-t0.01-rangerpot" , "repaired upam-avoid-t0.01"  ,      2L ,    2L ,         2L ,
+  "repaired upam-merge-t0.01-rangerpot" , "repaired upam-merge-t0.01"  ,      3L ,    2L ,         2L ,
+  "evo08-usam-ranger"                   , "evo08-usam-clumpy"          ,      1L ,    3L ,         3L ,
+  "evo08-upam-ranger"                   , "evo08-upam-clumpy"          ,      2L ,    3L ,         3L ,
+  "evo1067-merge-ranger"                , "evo1067-merge-clumpy"       ,      3L ,    4L ,         3L
+)
+
+# median curves of the variants on one set of potentials, and their gap to the reference
+median_curves <- function(potentials) {
+  curves <- cdfs[
+    VARIANTS,
+    on = c(variant = potentials),
+    nomatch = NULL
+  ][,
+    .(true = median(cdf_true), pot = median(cdf_pot)),
+    by = .(variant, x, method, impl, reference)
+  ]
+  curves[
+    curves[method == 1L],
+    on = .(reference, x),
+    `:=`(gap_true = true - i.true, gap_pot = pot - i.pot)
+  ][,
+    `:=`(
+      method = factor(names(METHOD_COLORS)[method], levels = names(METHOD_COLORS)),
+      impl = factor(names(IMPL_LINETYPES)[impl], levels = names(IMPL_LINETYPES))
+    )
+  ][]
 }
-d_r <- prep(v_r); d_c <- prep(v_c)
-th <- function(p, title, xl, yl) p + theme_minimal(base_size = 11) +
-  scale_colour_manual(values = cols, name = NULL, drop = FALSE) +
-  scale_linetype_manual(values = lts, name = NULL, drop = FALSE) + scale_linewidth_manual(values = lws, name = NULL, drop = FALSE) +
-  scale_x_continuous(labels = function(v) paste0(v * 100, " %"), expand = c(0, 0)) +
-  labs(title = title, x = xl, y = yl) + theme(panel.grid.minor = element_blank(), plot.title = element_text(size = 10))
-curve <- function(d, col, title, xl) th(ggplot(d, aes(x, .data[[col]], colour = method, linetype = impl, linewidth = impl, group = variant)) +
-  geom_abline(slope = 1, intercept = 0, colour = "#bbbbbb", linetype = "22") + geom_line() +
-  coord_cartesian(xlim = c(0.5, 1), ylim = c(0, 1)), title, xl, "cumulative share of change")
-diffp <- function(d, col, title, xl) th(ggplot(d, aes(x, .data[[col]], colour = method, linetype = impl, linewidth = impl, group = variant)) +
-  geom_hline(yintercept = 0, colour = "#888888") + geom_line(), title, xl, "median CDF minus own uSAM")
-xt <- "percentile of the TRUE probability"; xp <- "percentile of the potential used"
-p <- (curve(d_r, "true", "(a) ranger potentials: by true probability", xt) |
-  diffp(d_r, "d_true", "(b) ranger potentials: gap to own uSAM / mono-pixel, true probability", xt)) /
-  (curve(d_r, "pot", "(c) ranger potentials: by the potentials used", xp) |
-    diffp(d_r, "d_pot", "(d) ranger potentials: gap to own uSAM / mono-pixel, potentials used", xp)) /
-  (curve(d_c, "pot", "(e) clumpy's own Bayes-eKDE potentials: by the potentials used", xp) |
-    diffp(d_c, "d_pot", "(f) clumpy's own Bayes-eKDE potentials: gap to own uSAM / mono-pixel", xp)) +
-  plot_layout(guides = "collect") +
+
+plot_curves <- function(curves, column, title, xlab, ylab, background) {
+  ggplot(
+    curves,
+    aes(
+      x,
+      .data[[column]],
+      colour = method,
+      linetype = impl,
+      linewidth = impl,
+      group = variant
+    )
+  ) +
+    background +
+    geom_line() +
+    scale_colour_manual(values = METHOD_COLORS, name = NULL, drop = FALSE) +
+    scale_linetype_manual(values = IMPL_LINETYPES, name = NULL, drop = FALSE) +
+    scale_linewidth_manual(values = IMPL_LINEWIDTHS, name = NULL, drop = FALSE) +
+    scale_x_continuous(labels = \(share) paste0(share * 100, " %"), expand = c(0, 0)) +
+    labs(title = title, x = xlab, y = ylab) +
+    theme_minimal(base_size = 11) +
+    theme(panel.grid.minor = element_blank(), plot.title = element_text(size = 10))
+}
+plot_shares <- function(curves, column, title, xlab) {
+  diagonal <- geom_abline(slope = 1, intercept = 0, colour = "#bbbbbb", linetype = "22")
+  plot_curves(curves, column, title, xlab, "cumulative share of change", diagonal) +
+    coord_cartesian(xlim = c(0.5, 1), ylim = c(0, 1))
+}
+plot_gaps <- function(curves, column, title, xlab) {
+  zero <- geom_hline(yintercept = 0, colour = "#888888")
+  plot_curves(curves, column, title, xlab, "median CDF minus own uSAM", zero)
+}
+
+on_ranger <- median_curves("ranger")
+on_own <- median_curves("own")
+BY_TRUTH <- "percentile of the TRUE probability"
+BY_POTENTIAL <- "percentile of the potential used"
+panels <- list(
+  plot_shares(on_ranger, "true", "(a) ranger potentials: by true probability", BY_TRUTH),
+  plot_gaps(
+    on_ranger,
+    "gap_true",
+    "(b) ranger potentials: gap to own uSAM / mono-pixel, true probability",
+    BY_TRUTH
+  ),
+  plot_shares(on_ranger, "pot", "(c) ranger potentials: by the potentials used", BY_POTENTIAL),
+  plot_gaps(
+    on_ranger,
+    "gap_pot",
+    "(d) ranger potentials: gap to own uSAM / mono-pixel, potentials used",
+    BY_POTENTIAL
+  ),
+  plot_shares(
+    on_own,
+    "pot",
+    "(e) clumpy's own Bayes-eKDE potentials: by the potentials used",
+    BY_POTENTIAL
+  ),
+  plot_gaps(
+    on_own,
+    "gap_pot",
+    "(f) clumpy's own Bayes-eKDE potentials: gap to own uSAM / mono-pixel",
+    BY_POTENTIAL
+  )
+)
+figure <-
+  wrap_plots(panels, ncol = 2, guides = "collect") +
   plot_annotation(
     title = "Fig. 2 landscape: original clumpy (2022, d398ffd, unedited) vs repaired clumpy vs evoland.plus",
-    subtitle = paste0("medians over 100 realisations; clumpy runs with threshold_update_P_Y = 0.01. Right: curve above 0 = less change in the\n",
-      "top percentiles than the mono-pixel/uSAM run of the same implementation on the same potentials")) &
+    subtitle = paste0(
+      "medians over 100 realisations; clumpy runs with threshold_update_P_Y = 0.01. Right: curve above 0 = less change in the\n",
+      "top percentiles than the mono-pixel/uSAM run of the same implementation on the same potentials"
+    )
+  ) &
   theme(legend.position = "bottom", legend.box = "vertical") &
-  guides(colour = guide_legend(order = 1, override.aes = list(linewidth = 0.8)), linetype = guide_legend(order = 2, keywidth = unit(1.4, "cm")), linewidth = guide_legend(order = 2))
-ggsave(file.path(O, "p_e-clumpy-orig-cmp.png"), p, width = 12, height = 15, dpi = 200, bg = "white")
-cat("written\n")
+  guides(
+    colour = guide_legend(order = 1, override.aes = list(linewidth = 0.8)),
+    linetype = guide_legend(order = 2, keywidth = unit(1.4, "cm")),
+    linewidth = guide_legend(order = 2)
+  )
+ggsave(
+  file.path(orig_dir, "p_e-clumpy-orig-cmp.png"),
+  figure,
+  width = 12,
+  height = 15,
+  dpi = 200,
+  bg = "white"
+)

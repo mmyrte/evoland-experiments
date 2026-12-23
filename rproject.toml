@@ -51,4 +51,6 @@ dependencies = [
     # 2026-09-paper-figures: allocator labels in Fig. 2b
     "ggrepel",
     "arrow",
+    # functions the experiments share, in this repository
+    { name = "evolandexp", path = "evolandexp" },
 ]
