@@ -1,5 +1,9 @@
 linters: linters_with_defaults(
-  line_length_linter = NULL,
-  object_name_linter = NULL
-  ) # see vignette("lintr")
+    line_length_linter = NULL, # air wraps code; comments and strings may be longer
+    object_name_linter = NULL, # package-prefixed and column names
+    indentation_linter = NULL, # air decides
+    commented_code_linter = NULL, # knitr chunk options and header lines in .r scripts
+    object_usage_linter = NULL, # data.table columns
+    commas_linter = NULL # data.table chains broken as `][,`
+  ) # see devdocs/style.md
 encoding: "UTF-8"
