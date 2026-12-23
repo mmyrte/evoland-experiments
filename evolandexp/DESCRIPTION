@@ -5,7 +5,7 @@ Authors@R:
     person("Jan", "Hartman", email = "jhartman@ethz.ch", role = c("aut", "cre"))
 Description: Functions that several experiments with evoland.plus share: mlr3
     learners that are out of scope for that package, metrics that score simulated
-    land use maps, plotting helpers, and access to the Python environment of
+    land use maps, a synthetic process of land use change, plotting helpers, and access to the Python environment of
     the repository. Contains a port of the ekde and hyperclip Python packages
     by François-Rémi Mazy.
 License: GPL (>= 3)
@@ -30,9 +30,12 @@ Suggests:
     evoland.plus,
     jsonlite,
     lgr,
+    lulcc,
     mirai,
     mlr3filters,
+    pkgload,
     qs2,
+    raster,
     tinytest
 LinkingTo:
     Rcpp

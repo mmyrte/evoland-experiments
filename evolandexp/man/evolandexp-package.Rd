@@ -6,7 +6,7 @@
 \alias{evolandexp-package}
 \title{evolandexp: Shared Code of the evoland.plus Experiments}
 \description{
-Functions that several experiments with evoland.plus share: mlr3 learners that are out of scope for that package, metrics that score simulated land use maps, plotting helpers, and access to the Python environment of the repository. Contains a port of the ekde and hyperclip Python packages by François-Rémi Mazy.
+Functions that several experiments with evoland.plus share: mlr3 learners that are out of scope for that package, metrics that score simulated land use maps, a synthetic process of land use change, plotting helpers, and access to the Python environment of the repository. Contains a port of the ekde and hyperclip Python packages by François-Rémi Mazy.
 }
 \author{
 \strong{Maintainer}: Jan Hartman \email{jhartman@ethz.ch}
