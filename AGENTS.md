@@ -14,7 +14,7 @@ Each experiment is a dated directory (`<year>-<month>-<name>/`) with a `README.m
 | What a step reads, does and writes; why a line is as it is        | header and comments of the step |
 | Open work                                                        | the experiment's `TODO.md`      |
 | Functions used by two or more steps or experiments               | the R package in `evolandexp/`  |
-| Settings shared by the steps of one experiment                   | its `common.r`                  |
+| Settings of one experiment, and functions that depend on them | its `common.r`                  |
 | The history of a script or a result                              | commit messages                 |
 
 - Don't `source()` functions from another step; move them into `evolandexp`.

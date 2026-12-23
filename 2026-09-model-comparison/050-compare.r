@@ -4,100 +4,79 @@
 #' number-sections: true
 #' ---
 #'
-#' Imports every simulated 1999 map made outside the evoland database (lulcc, CLUinPy, the
-#' standalone Dinamica run) as runs, and scores all of them against the held-out observation
-#' with the same code. The ensembles are the estimator × allocator crossing (`common.r`) plus
-#' each tool as shipped, for reference:
+#' Imports the maps made outside the evoland database (lulcc, CLUinPy, standalone Dinamica) and
+#' scores every map of the estimator × allocator crossing and of the tools as shipped against the
+#' observed 1999: figure of merit (Pontius et al. 2008), quantity and allocation disagreement
+#' (Pontius & Millones 2011), gross change, and fuzzy similarity of the built-land gains (Hagen
+#' 2003). Also tabulates the variance of the figure of merit by estimator and allocator, and the
+#' wall times.
 #'
-#' - **Figure of merit** (Pontius et al. 2008) and its components, against the value expected
-#'   from random allocation of the same quantities (`figure_of_merit_null`); persistence scores 0.
-#' - **Quantity and allocation disagreement** (Pontius & Millones 2011) of the 1999 maps.
-#' - **Gross change**: cells changed between 1991 and the simulated 1999, against the 4 702
-#'   observed. Tools that allocate class totals (CLUE family) need not reproduce it.
-#' - **Fuzzy similarity of differences** for the built-land gains (Hagen 2003, as in Dinamica).
-#' - **Variance decomposition** of the figure of merit over the estimator × allocator crossing
-#'   (stochastic allocators): estimator, allocator, interaction, and replicate variance.
-#' - **Wall time** per stage, from the `timings-*.csv` every step writes.
-#'
-#' Besides the tables in `figures/`, it writes every map and the estimators' potentials to
-#' `results/` (last section), so that the validation metrics (`051-validation-metrics.r`) and
-#' the figures (`060-*`) can be recomputed and redrawn without the database or the allocators.
+#' Writes tables to `figures/` and every map and potential to `results/` (described in the last
+#' section), from which `051-validation-metrics.r` and the `060-` steps work without the database.
 
 #| label: setup
 #| output: false
 library(evoland.plus)
-library(data.table)
-library(terra)
+library(evolandexp)
 source("2026-09-model-comparison/common.r")
-db <- evoland_db$new(path = db_path)
-maps_dir <- file.path(outputs_dir, "maps")
-dir.create(figures_dir, showWarnings = FALSE)
+db <- evoland_db$new(path = DB_PATH)
+write_table <- \(x, file) fwrite(x, file.path(FIGURES_DIR, file))
 
 #' # Ensembles
 
 #| label: ensembles
-crossing <-
-  crossing_members()[,
-    .(
-      estimator,
-      allocator,
+as_shipped_members <- NATIVE_PIPELINES[,
+  .(member = seq_len(n_members)),
+  by = .(native, id_run_parent = id_run, offset, estimator_label, allocator_label)
+][, .(
+  estimator = native,
+  allocator = native,
+  estimator_label,
+  allocator_label,
+  member,
+  id_run = id_run_parent + offset + member,
+  id_run_parent,
+  as_shipped = TRUE,
+  maps = file.path(OUTPUTS_DIR, "maps", native)
+)]
+members <-
+  crossing_members()[, .(
+    estimator,
+    allocator,
+    estimator_label,
+    allocator_label,
+    member,
+    id_run,
+    id_run_parent,
+    as_shipped = FALSE,
+    # evoland's own allocators wrote into the database
+    maps = fifelse(
+      allocator %in% c("clue-s", "ordered", "clumondo"),
+      external_maps_dir(allocator, estimator),
+      NA_character_
+    )
+  )] |>
+  rbind(as_shipped_members) |>
+  _[,
+    ensemble := paste0(
       estimator_label,
+      " × ",
       allocator_label,
-      member,
-      id_run,
-      id_run_parent,
-      as_shipped = FALSE,
-      # maps made outside evoland's database, imported below
-      maps = fifelse(
-        allocator %in% c("clue-s", "ordered", "clumondo"),
-        external_maps_dir(allocator, estimator),
-        NA_character_
-      )
+      fifelse(as_shipped, " (as shipped)", "")
     )
   ]
-as_shipped <-
-  native_pipelines[,
-    .(member = seq_len(n_members)),
-    by = .(native, id_run_parent = id_run, offset, estimator_label, allocator_label)
-  ][,
-    .(
-      estimator = native,
-      allocator = native,
-      estimator_label,
-      allocator_label,
-      member,
-      id_run = id_run_parent + offset + member,
-      id_run_parent,
-      as_shipped = TRUE,
-      maps = file.path(outputs_dir, "maps", native)
-    )
-  ]
-members <- rbind(crossing, as_shipped)
-members[, ensemble := paste(estimator_label, "×", allocator_label)]
-members[as_shipped == TRUE, ensemble := paste(ensemble, "(as shipped)")]
-ensembles <-
-  members[,
-    .(
-      estimator_label = estimator_label[1],
-      allocator_label = allocator_label[1],
-      as_shipped = as_shipped[1],
-      n_members = .N
-    ),
-    by = ensemble
-  ]
-ensembles
+members[, .(n_members = .N), by = .(ensemble, estimator_label, allocator_label, as_shipped)]
+labels <- members[, .(id_run, ensemble)]
 
 #' # Import the maps made outside the database
-#'
-#' Runs `parent + offset + i`, children of their estimator's run (the as-shipped lulcc and
-#' CLUinPy parents are registered here), so every map is read through the same lineage machinery.
 
 #| label: import
-runs <- db$runs_t
 imported <- members[!is.na(maps)]
-parents_missing <- setdiff(imported$id_run_parent, runs$id_run)
-runs <- rbind(
-  runs[!id_run %in% imported$id_run],
+runs <- db$runs_t
+# the parents of the tools as shipped, which have no run yet
+parents_missing <- setdiff(imported[["id_run_parent"]], runs[["id_run"]])
+rbind(
+  runs[!id_run %in% imported[["id_run"]]],
   data.table(
     id_run = parents_missing,
     parent_id_run = 0L,
@@ -109,102 +88,124 @@ runs <- rbind(
     description = paste(ensemble, "realisation", member)
   )],
   fill = TRUE
-)
-db$commit(as_runs_t(runs), "runs_t", method = "overwrite")
+) |>
+  as_runs_t() |>
+  db$commit("runs_t", method = "overwrite")
 
-# The maps share the grid of the input rasters, so their values are read by cell index rather
-# than through extract_using_coords_t()'s point geometries (ethzplus/evoland-plus#86), and each
-# ensemble is committed at once: one snapshot per ensemble instead of one per map.
 coords <- as_coords_t(db$fetch("coords_t"))
-cells <- terra::cellFromXY(read_lu(1991), as.matrix(coords[, .(lon, lat)]))
-for (dir_maps in unique(imported$maps)) {
-  ensemble_maps <- imported[maps == dir_maps]
-  db$commit(
-    as_lulc_data_t(rbindlist(lapply(seq_len(nrow(ensemble_maps)), function(i) {
-      map <- terra::rast(file.path(dir_maps, sprintf("r%02d.tif", ensemble_maps$member[i])))
-      data.table(
-        id_run = ensemble_maps$id_run[i],
-        id_coord = coords$id_coord,
-        id_period = 3L,
-        id_lulc = as.integer(map[cells][[1]])
-      )[!is.na(id_lulc)]
-    }))),
-    "lulc_data_t",
-    method = "upsert"
-  )
+template <- read_lu(1991)
+# one commit per ensemble
+for (dir in unique(imported[["maps"]])) {
+  imported[maps == dir, .(id_run, path = file.path(dir, sprintf("r%02d.tif", member)))] |>
+    read_lulc_maps(coords, template) |>
+    _[!is.na(id_lulc), .(id_run, id_coord, id_period = 3L, id_lulc)] |>
+    as_lulc_data_t() |>
+    db$commit("lulc_data_t", method = "upsert")
 }
 
+#| label: maps
+# all maps side by side, one column per run
+maps_1999 <-
+  db$fetch(
+    "lulc_data_t",
+    where = db$interpolate_sql(
+      "id_period = 3 and id_run in ({c(ID_RUN_OBSERVED, members$id_run)*})"
+    )
+  ) |>
+  dcast(id_coord ~ id_run, value.var = "id_lulc")
+stopifnot(
+  "maps are missing from the database" = {
+    all(members[["id_run"]] %in% names(maps_1999))
+  }
+)
+cells <-
+  coords[, .(id_coord, x = lon, y = lat)][
+    db$fetch("lulc_data_t", where = "id_run = 0 and id_period = 2")[,
+      .(id_coord, anterior = id_lulc)
+    ][
+      maps_1999[, .(id_coord, observed = get(as.character(ID_RUN_OBSERVED)))],
+      on = "id_coord"
+    ],
+    on = "id_coord"
+  ][,
+    c("row", "col") := grid_position(x, y, resolution = terra::res(template)[1])
+  ] |>
+  setcolorder(c("id_coord", "x", "y", "row", "col", "anterior", "observed"))
+changes <- lapply(
+  members[, setNames(as.character(id_run), id_run)],
+  \(run) {
+    cells[, .(id_coord, anterior, simulated = maps_1999[[run]])][
+      anterior != simulated,
+      .(id_coord, simulated)
+    ]
+  }
+) |>
+  rbindlist(idcol = "id_run") |>
+  _[, id_run := as.integer(id_run)]
+
 #' # Figure of merit
+#'
+#' Of the mean counts of an ensemble, against the value expected from random allocation of the same
+#' quantities.
 
 #| label: fom
-fom <-
+figure_of_merit_of <- function(by_transition = FALSE) {
   db$figure_of_merit_v(
     id_period_anterior = 2L,
     id_period_post = 3L,
-    id_run_reference = id_run_observed,
-    id_run_simulated = members$id_run
-  )[
-    members,
-    on = "id_run"
-  ]
-
-# ensemble expectation: ratio of the mean counts, not the mean of the ratios
-fom_ensemble <-
-  fom[,
-    c(
-      lapply(.SD, mean),
-      .(
-        fom_sd = sd(figure_of_merit),
-        fom_min = min(figure_of_merit),
-        fom_max = max(figure_of_merit),
-        figure_of_merit_null = mean(figure_of_merit_null)
-      )
-    ),
-    by = .(ensemble, estimator_label, allocator_label, as_shipped),
-    .SDcols = c("hits", "wrong_hits", "misses", "false_alarms")
-  ][,
-    `:=`(
-      figure_of_merit = hits / (hits + wrong_hits + misses + false_alarms),
-      producers_accuracy = hits / (hits + wrong_hits + misses),
-      users_accuracy = hits / (hits + wrong_hits + false_alarms)
-    )
-  ][,
-    skill_over_null := figure_of_merit / figure_of_merit_null
-  ][
-    order(-figure_of_merit)
-  ]
-fom_ensemble[,
-  .(
-    ensemble,
-    figure_of_merit = round(figure_of_merit, 4),
-    fom_sd = round(fom_sd, 4),
-    null = round(figure_of_merit_null, 4),
-    skill_over_null = round(skill_over_null, 2),
-    producers_accuracy = round(producers_accuracy, 3),
-    users_accuracy = round(users_accuracy, 3)
+    id_run_reference = ID_RUN_OBSERVED,
+    id_run_simulated = members[["id_run"]],
+    by_transition = by_transition
   )
+}
+fom <- figure_of_merit_of()[members, on = "id_run"]
+fom_ensemble <- fom[,
+  .(
+    hits = mean(hits),
+    wrong_hits = mean(wrong_hits),
+    misses = mean(misses),
+    false_alarms = mean(false_alarms),
+    fom_sd = sd(figure_of_merit),
+    fom_min = min(figure_of_merit),
+    fom_max = max(figure_of_merit),
+    figure_of_merit_null = mean(figure_of_merit_null)
+  ),
+  by = .(ensemble, estimator_label, allocator_label, as_shipped)
+][,
+  `:=`(
+    figure_of_merit = hits / (hits + wrong_hits + misses + false_alarms),
+    producers_accuracy = hits / (hits + wrong_hits + misses),
+    users_accuracy = hits / (hits + wrong_hits + false_alarms)
+  )
+][,
+  skill_over_null := figure_of_merit / figure_of_merit_null
+][
+  order(-figure_of_merit)
 ]
+fom_ensemble[, .(
+  ensemble,
+  figure_of_merit,
+  fom_sd,
+  null = figure_of_merit_null,
+  skill_over_null,
+  producers_accuracy,
+  users_accuracy
+)] |>
+  knitr::kable(digits = c(0, 4, 4, 4, 2, 3, 3))
 
-fom_by_transition <-
-  db$figure_of_merit_v(
-    id_period_anterior = 2L,
-    id_period_post = 3L,
-    id_run_reference = id_run_observed,
-    id_run_simulated = members$id_run,
-    by_transition = TRUE
-  )[
-    members[, .(id_run, ensemble)],
-    on = "id_run"
-  ][,
-    .(
-      observed = mean(observed),
-      simulated = mean(simulated),
-      hits = mean(hits),
-      figure_of_merit = mean(hits) / (mean(observed) + mean(simulated) - mean(hits)),
-      figure_of_merit_null = mean(figure_of_merit_null)
-    ),
-    by = .(ensemble, id_lulc_anterior, id_lulc_posterior)
-  ]
+fom_by_transition <- figure_of_merit_of(by_transition = TRUE)[
+  labels,
+  on = "id_run"
+][,
+  .(
+    observed = mean(observed),
+    simulated = mean(simulated),
+    hits = mean(hits),
+    figure_of_merit = mean(hits) / (mean(observed) + mean(simulated) - mean(hits)),
+    figure_of_merit_null = mean(figure_of_merit_null)
+  ),
+  by = .(ensemble, id_lulc_anterior, id_lulc_posterior)
+]
 dcast(
   fom_by_transition,
   id_lulc_anterior + id_lulc_posterior ~ ensemble,
@@ -212,300 +213,167 @@ dcast(
 )
 
 #' # Quantity and allocation disagreement, gross change
-#'
-#' Each simulated 1999 map against the observed one (Pontius & Millones 2011), and against the
-#' 1991 map for the gross change and the simulated transition counts. One DuckDB query counts
-#' the cells of every run by their 1991, observed and simulated class; `lulc_crosstab_v()`
-#' does the same for one pair of runs at a time, but calling it twice per run costs two
-#' catalog round trips each (ethzplus/evoland-plus#85), five minutes over the ~500 runs here.
-#' Every run stores its complete 1999 map, so the query reads the runs' own rows.
 
 #| label: disagreement
-crosstab <- function(id_run_anterior, id_run_post, id_period_anterior) {
-  db$lulc_crosstab_v(
-    id_period_anterior = id_period_anterior,
-    id_period_post = 3L,
-    id_run_anterior = id_run_anterior,
-    id_run_post = id_run_post
-  )
+disagreement_of <- function(simulated, observed) {
+  n_cells <- length(observed)
+  quantity <- sum(abs(tabulate(simulated, 3L) - tabulate(observed, 3L)) / n_cells) / 2
+  total <- mean(simulated != observed)
+  list(quantity = quantity, allocation = total - quantity, total = total)
 }
-pontius <- function(ct) {
-  # rows: observed class, columns: simulated class, as shares of all cells
-  share <- ct[, .(id_lulc_anterior, id_lulc_posterior, p = n_cells / sum(n_cells))]
-  quantity <- sum(abs(
-    share[, .(p = sum(p)), keyby = .(k = id_lulc_anterior)]$p -
-      share[, .(p = sum(p)), keyby = .(k = id_lulc_posterior)][J(lulc_classes), on = "k"][
-        is.na(p),
-        p := 0
-      ]$p
-  )) /
-    2
-  total <- share[id_lulc_anterior != id_lulc_posterior, sum(p)]
-  c(quantity = quantity, allocation = total - quantity, total = total)
-}
-run_cells <-
-  db$get_query(glue::glue(
-    "
-    select
-      s.id_run,
-      a.id_lulc as id_lulc_1991,
-      o.id_lulc as id_lulc_observed,
-      s.id_lulc as id_lulc_simulated,
-      count(*)::integer as n_cells
-    from
-      dl_db.lulc_data_t s
-      inner join dl_db.lulc_data_t a
-        on a.id_coord = s.id_coord and a.id_run = 0 and a.id_period = 2
-      inner join dl_db.lulc_data_t o
-        on o.id_coord = s.id_coord and o.id_run = {id_run_observed} and o.id_period = 3
-    where
-      s.id_period = 3
-      and s.id_run in ({paste(members$id_run, collapse = ', ')})
-    group by all
-    "
-  ))
-stopifnot(setequal(run_cells$id_run, members$id_run))
-simulated_transitions <-
-  run_cells[,
-    .(n_cells = sum(n_cells)),
-    by = .(id_run, id_lulc_anterior = id_lulc_1991, id_lulc_posterior = id_lulc_simulated)
-  ]
-disagreement <-
-  run_cells[,
-    as.list(c(
-      pontius(.SD[,
-        .(n_cells = sum(n_cells)),
-        by = .(id_lulc_anterior = id_lulc_observed, id_lulc_posterior = id_lulc_simulated)
-      ]),
-      gross_change = sum(n_cells[id_lulc_1991 != id_lulc_simulated])
-    )),
-    by = id_run
-  ][
-    members[, .(id_run, ensemble)],
-    on = "id_run"
-  ]
-disagreement_ensemble <-
-  disagreement[,
-    .(
-      quantity = mean(quantity),
-      allocation = mean(allocation),
-      total = mean(total),
-      gross_change = mean(gross_change)
-    ),
-    by = ensemble
-  ]
-observed_transitions <- crosstab(id_run_observed, id_run_observed, 2L)
-observed_gross_change <- observed_transitions[id_lulc_anterior != id_lulc_posterior, sum(n_cells)]
-observed_gross_change
+disagreement_ensemble <- members[,
+  c(
+    disagreement_of(maps_1999[[as.character(id_run)]], cells[["observed"]]),
+    gross_change = sum(maps_1999[[as.character(id_run)]] != cells[["anterior"]])
+  ),
+  by = .(ensemble, id_run)
+][,
+  lapply(.SD, mean),
+  by = ensemble,
+  .SDcols = !"id_run"
+]
 disagreement_ensemble[order(total)]
 
-#' Simulated transitions, ensemble means, against the observed counts; the class-total
-#' allocators need not reproduce them.
+#' The observed gross change:
+cells[, sum(observed != anterior)]
+
+#' Mean number of simulated transitions per map, and the observed. The allocators of class totals
+#' need not reproduce the latter.
 
 #| label: transitions
-transitions_ensemble <-
-  simulated_transitions[
-    members[, .(id_run, ensemble)],
-    on = "id_run"
-  ][
-    id_lulc_anterior != id_lulc_posterior,
-    .(n_cells = sum(n_cells) / uniqueN(id_run)),
-    by = .(ensemble, transition = paste0(id_lulc_anterior, "->", id_lulc_posterior))
-  ]
-dcast(
-  rbind(
-    transitions_ensemble,
-    observed_transitions[
-      id_lulc_anterior != id_lulc_posterior,
-      .(
-        ensemble = "observed",
-        transition = paste0(id_lulc_anterior, "->", id_lulc_posterior),
-        n_cells
-      )
-    ]
-  ),
-  ensemble ~ transition,
-  value.var = "n_cells",
-  fill = 0
-)
-
-# maps for the fuzzy similarity and the outcome figure
-lulc_wide <- dcast(
-  db$fetch(
-    "lulc_data_t",
-    where = glue::glue(
-      "id_period = 3 and id_run in ({paste(c(id_run_observed, members$id_run), collapse = ',')})"
-    )
-  ),
-  id_coord ~ id_run,
-  value.var = "id_lulc"
-)
-anterior_1991 <-
-  db$fetch("lulc_data_t", where = "id_run = 0 and id_period = 2")[
-    lulc_wide[, .(id_coord)],
-    on = "id_coord"
-  ]$id_lulc
-observed_1999 <- lulc_wide[[as.character(id_run_observed)]]
+transitions_ensemble <- changes[
+  cells,
+  on = "id_coord",
+  transition := paste0(i.anterior, "->", simulated)
+][
+  labels,
+  on = "id_run"
+][,
+  .(n_cells = .N / uniqueN(id_run)),
+  by = .(ensemble, transition)
+]
+rbind(
+  transitions_ensemble,
+  cells[
+    anterior != observed,
+    .(ensemble = "observed", n_cells = .N),
+    by = .(transition = paste0(anterior, "->", observed))
+  ],
+  use.names = TRUE
+) |>
+  dcast(ensemble ~ transition, value.var = "n_cells", fill = 0)
 
 #' # Fuzzy similarity of the built-land gains
 #'
-#' Hagen's fuzzy similarity of differences, window 11 cells with exponential decay (divisor 2),
-#' for forest → built and other → built, the two largest observed transitions. The overall
-#' similarity is the minimum of the two directions.
+#' Hagen's fuzzy similarity of differences for forest → built and other → built, in a window of 11
+#' cells with exponential decay.
 
 #| label: fuzzy
-# runs in parallel in forked workers (PIE_WORKERS, default: all cores), which must not touch the
-# database connection: the coordinates are read once, here
+# the forked workers must not touch the database connection
 coords_minimal <- db$coords_minimal
-lulc_map <- function(id_run) {
-  tabular_to_raster(
-    lulc_wide[, .(id_coord, id_lulc = get(as.character(id_run)))],
-    coords_minimal
-  )
+map_of <- function(classes) {
+  data.table(id_coord = cells[["id_coord"]], id_lulc = classes) |>
+    tabular_to_raster(coords_minimal)
 }
-map_1991 <- tabular_to_raster(
-  data.table(id_coord = lulc_wide$id_coord, id_lulc = anterior_1991),
-  coords_minimal
-)
-map_1999 <- lulc_map(id_run_observed)
-n_workers <- as.integer(Sys.getenv("PIE_WORKERS", parallel::detectCores()))
-fuzzy <-
-  rbindlist(parallel::mclapply(mc.cores = n_workers, members$id_run, function(id) {
-    simulated <- lulc_map(id)
-    rbindlist(lapply(list(c(1L, 2L), c(3L, 2L)), function(tr) {
-      s <- calc_transition_similarity(
-        map_1991,
-        map_1999,
-        simulated,
-        from_class = tr[1],
-        to_class = tr[2],
-        window_size = 11L,
-        use_exp_decay = TRUE,
-        decay_divisor = 2
-      )
-      data.table(id_run = id, transition = paste0(tr[1], "->", tr[2]), similarity = s$similarity)
-    }))
-  }))[
-    members[, .(id_run, ensemble)],
-    on = "id_run"
-  ]
-fuzzy_ensemble <- dcast(
-  fuzzy[, .(similarity = mean(similarity)), by = .(ensemble, transition)],
-  ensemble ~ transition,
-  value.var = "similarity"
-)
+map_1991 <- map_of(cells[["anterior"]])
+map_1999 <- map_of(cells[["observed"]])
+built_similarity <- function(run) {
+  simulated <- map_of(maps_1999[[as.character(run)]])
+  similarity_from <- function(class) {
+    calc_transition_similarity(
+      map_1991,
+      map_1999,
+      simulated,
+      from_class = class,
+      to_class = LULC_CLASSES[["built"]],
+      window_size = 11L,
+      use_exp_decay = TRUE,
+      decay_divisor = 2
+    )[["similarity"]]
+  }
+  data.table(id_run = run, `1->2` = similarity_from(1L), `3->2` = similarity_from(3L))
+}
+fuzzy_ensemble <-
+  parallel::mclapply(members[["id_run"]], built_similarity, mc.cores = N_WORKERS) |>
+  rbindlist() |>
+  _[labels, on = "id_run"] |>
+  _[, .(`1->2` = mean(`1->2`), `3->2` = mean(`3->2`)), keyby = ensemble]
 fuzzy_ensemble
 
 #' # Estimator × allocator variance decomposition
 #'
-#' The crossing of every estimator with every stochastic allocator, 20 replicates each (the
-#' deterministic greedy allocator has no replicate variance and is left out). Two-way ANOVA sums
-#' of squares, as shares of the total.
+#' Over the crossing without the greedy allocator, which is deterministic.
 
 #| label: anova
-crossed <- fom[as_shipped == FALSE & allocator_label != "greedy"]
-fit_anova <- stats::aov(figure_of_merit ~ estimator_label * allocator_label, data = crossed)
-ss <- summary(fit_anova)[[1]]
-variance_shares <- data.table(
-  component = c("estimator", "allocator", "interaction", "replicate (stochastic)"),
-  sum_sq = ss[["Sum Sq"]],
-  share = ss[["Sum Sq"]] / sum(ss[["Sum Sq"]]),
-  p_value = c(ss[["Pr(>F)"]][1:3], NA)
-)
-variance_shares
+fom_shares <-
+  fom[as_shipped == FALSE & allocator_label != "greedy"] |>
+  variance_shares("figure_of_merit")
+fom_shares
 dcast(
-  fom[
-    as_shipped == FALSE,
-    .(fom = mean(figure_of_merit)),
-    by = .(estimator_label, allocator_label)
-  ],
+  fom[as_shipped == FALSE],
   estimator_label ~ allocator_label,
-  value.var = "fom"
+  value.var = "figure_of_merit",
+  fun.aggregate = mean
 )
 
 #' # Wall time
 
 #| label: timings
-timings <- rbindlist(lapply(
-  list.files(outputs_dir, pattern = "^timings-.*\\.csv$", full.names = TRUE),
-  fread
-))
-timings_summary <-
-  timings[,
-    .(n = .N, total_s = sum(seconds), median_s = stats::median(seconds)),
-    by = .(tool, stage)
-  ][
-    order(tool, stage)
+timings <-
+  list.files(OUTPUTS_DIR, pattern = "^timings-.*\\.csv$", full.names = TRUE) |>
+  lapply(fread) |>
+  rbindlist() |>
+  _[,
+    .(n = .N, total_s = sum(seconds), median_s = median(seconds)),
+    keyby = .(tool, stage)
   ]
-timings_summary
-
-#' # Tables written
+timings
 
 #| label: write
-fwrite(fom, file.path(figures_dir, "pie-fom-per-run.csv"))
-fwrite(
-  fom_ensemble[disagreement_ensemble, on = "ensemble"][fuzzy_ensemble, on = "ensemble"],
-  file.path(figures_dir, "pie-ensemble-summary.csv")
-)
-fwrite(fom_by_transition, file.path(figures_dir, "pie-fom-by-transition.csv"))
-fwrite(transitions_ensemble, file.path(figures_dir, "pie-simulated-transitions.csv"))
-fwrite(variance_shares, file.path(figures_dir, "pie-variance-shares.csv"))
-fwrite(timings_summary, file.path(figures_dir, "pie-timings.csv"))
+write_table(fom, "pie-fom-per-run.csv")
+fom_ensemble[disagreement_ensemble, on = "ensemble"][fuzzy_ensemble, on = "ensemble"] |>
+  write_table("pie-ensemble-summary.csv")
+write_table(fom_by_transition, "pie-fom-by-transition.csv")
+write_table(transitions_ensemble, "pie-simulated-transitions.csv")
+write_table(fom_shares, "pie-variance-shares.csv")
+write_table(timings, "pie-timings.csv")
 
 #' # Maps and potentials for the metrics and the plots
 #'
-#' Written to `results/` (Parquet, LFS-tracked):
-#'
-#' | file | content |
+#' | file in `results/` | content |
 #' | --- | --- |
-#' | `cells.parquet` | one row per cell of the study area: `id_coord`, centre `x`, `y`, grid `row`, `col`, class in 1991 (`anterior`) and observed 1999 (`observed`) |
+#' | `cells.parquet` | one row per cell of the study area: `id_coord`, center `x`, `y`, grid `row`, `col`, class in 1991 (`anterior`) and observed 1999 (`observed`) |
 #' | `runs.csv` | every simulated map: `id_run`, `ensemble`, `estimator`, `allocator` (codes and labels), `member`, `as_shipped`, `id_run_parent` (the estimator's run) |
-#' | `changes.parquet` | the simulated 1999 maps, sparse: `id_run`, `id_coord`, `simulated` where the class differs from 1991 (every other cell keeps its 1991 class) |
-#' | `potentials.parquet` | each estimator's adjusted potentials of the viable transitions: `id_run_parent`, `id_coord`, `class` (posterior), `p` |
+#' | `changes.parquet` | the simulated 1999 maps, sparse: `id_run`, `id_coord`, `simulated` for the cells whose class differs from 1991 |
+#' | `potentials.parquet` | each estimator's adjusted potentials of the viable transitions: `id_run_parent`, `id_coord`, posterior `class`, `p` |
 #' | `viable.csv` | the viable transitions, `from`, `to` |
 
 #| label: write-results
-res_dir <- file.path(pie_dir, paste0("results", scale_suffix))
-dir.create(res_dir, showWarnings = FALSE)
-coords_res <- terra::res(read_lu(1991))[1]
-cells_out <- coords[, .(id_coord, x = lon, y = lat)][
-  data.table(id_coord = lulc_wide$id_coord, anterior = anterior_1991, observed = observed_1999),
-  on = "id_coord"
-]
-cells_out[, `:=`(
-  row = as.integer(round((max(y) - y) / coords_res)) + 1L,
-  col = as.integer(round((x - min(x)) / coords_res)) + 1L
-)]
-setcolorder(cells_out, c("id_coord", "x", "y", "row", "col", "anterior", "observed"))
-arrow::write_parquet(cells_out, file.path(res_dir, "cells.parquet"))
-fwrite(
-  members[, .(
-    id_run,
-    ensemble,
-    estimator,
-    estimator_label,
-    allocator,
-    allocator_label,
-    member,
-    as_shipped,
-    id_run_parent
-  )],
-  file.path(res_dir, "runs.csv")
+dir.create(RESULTS_DIR, showWarnings = FALSE)
+viable <- viable_transitions(db)
+potentials <-
+  ESTIMATORS[, setNames(id_run, id_run)] |>
+  lapply(\(run) potentials_long(db$adjusted_trans_pot_v(3L, id_run = run), viable)) |>
+  rbindlist(idcol = "id_run_parent") |>
+  _[, id_run_parent := as.integer(id_run_parent)]
+
+arrow::write_parquet(cells, file.path(RESULTS_DIR, "cells.parquet"))
+members[, .(
+  id_run,
+  ensemble,
+  estimator,
+  estimator_label,
+  allocator,
+  allocator_label,
+  member,
+  as_shipped,
+  id_run_parent
+)] |>
+  fwrite(file.path(RESULTS_DIR, "runs.csv"))
+arrow::write_parquet(
+  changes[, .(id_run, id_coord, simulated)],
+  file.path(RESULTS_DIR, "changes.parquet")
 )
-changes_out <- rbindlist(lapply(members$id_run, function(id) {
-  sim <- lulc_wide[[as.character(id)]]
-  ch <- which(sim != anterior_1991)
-  data.table(id_run = id, id_coord = lulc_wide$id_coord[ch], simulated = sim[ch])
-}))
-arrow::write_parquet(changes_out, file.path(res_dir, "changes.parquet"))
-viable <- db$trans_meta_t[is_viable == TRUE, .(id_trans, id_lulc_anterior, id_lulc_posterior)]
-fwrite(
-  viable[, .(from = id_lulc_anterior, to = id_lulc_posterior)],
-  file.path(res_dir, "viable.csv")
-)
-potentials_out <- rbindlist(lapply(estimators$id_run, function(id) {
-  db$adjusted_trans_pot_v(3L, id_run = id)[viable, on = "id_trans", nomatch = NULL][,
-    .(id_run_parent = id, id_coord, class = id_lulc_posterior, p = value)
-  ]
-}))
-arrow::write_parquet(potentials_out, file.path(res_dir, "potentials.parquet"))
+arrow::write_parquet(potentials, file.path(RESULTS_DIR, "potentials.parquet"))
+viable[, .(from = id_lulc_anterior, to = id_lulc_posterior)] |>
+  fwrite(file.path(RESULTS_DIR, "viable.csv"))
