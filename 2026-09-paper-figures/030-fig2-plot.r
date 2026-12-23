@@ -310,7 +310,7 @@ p_placement <-
   scale_y_continuous(expand = c(0, 0)) +
   labs(
     title = "(a) Where change is placed",
-    subtitle = "changed cells by true probability;\nline: median, band: 5 to 95 % of realizations",
+    subtitle = "changed cells by true probability;\nline: median, band: 5 to 95 % of realisations",
     x = "percentile among candidate cells",
     y = "cumulative share of change"
   ) +
@@ -341,7 +341,19 @@ ensembles <- read_result("fom-ensemble.csv", "allocator")[
 ]
 markers <- rbind(ensembles, rank_and_fill)
 
-REALISATION <- glue::glue("single realization ({scalars[['n_realisations']]} per allocator)")
+# uSAM and uPAM score about alike, so their labels go above the reference lines, with a leader
+marker_labels <- rowwiseDT(
+  allocator=      , x=    , y=    , hjust= , has_leader= ,
+  "uSAM"          , 0.147 ,  0.38 ,    0.5 , TRUE        ,
+  UPAM_AVOIDED    , 0.075 ,  0.38 ,    0.5 , TRUE        ,
+  UPAM_ALLOWED    , 0.205 ,  0.29 ,    0.5 , TRUE        ,
+  "Dinamica"      , 0.167 ,  0.10 ,    0   , FALSE       ,
+  "CLUE-S"        , 0.162 , -0.05 ,    0   , FALSE       ,
+  "CLUMondo"      , 0.167 , -0.20 ,    0   , FALSE       ,
+  "rank-and-fill" , 0.234 , -0.25 ,    0.5 , FALSE
+)[markers, on = "allocator"]
+
+REALISATION <- glue::glue("single realisation ({scalars[['n_realisations']]} per allocator)")
 MAP_SHAPES <- setNames(c(16, 21, 23), c(REALISATION, "ensemble", "deterministic map"))
 
 reference_line <- function(yintercept, label, linetype, vjust) {
@@ -384,6 +396,11 @@ p_scores <-
     size = 0.7,
     alpha = 0.45
   ) +
+  geom_segment(
+    data = marker_labels[has_leader == TRUE],
+    aes(x, y - 0.03, xend = fom, yend = skill, colour = allocator),
+    linewidth = 0.3
+  ) +
   geom_point(
     data = ensembles,
     aes(fill = allocator, shape = "ensemble"),
@@ -398,30 +415,21 @@ p_scores <-
     colour = COL_INK,
     stroke = 0.5
   ) +
-  ggrepel::geom_text_repel(
-    data = markers,
-    aes(label = mark_evoland(allocator), colour = allocator),
+  geom_text(
+    data = marker_labels,
+    aes(x, y, label = mark_evoland(allocator), colour = allocator, hjust = hjust),
     size = 2.5,
-    fontface = "bold",
-    seed = 3,
-    box.padding = 0.35,
-    point.padding = 0.3,
-    min.segment.length = 0.2,
-    segment.size = 0.3,
-    max.overlaps = Inf,
-    # to the right of the labels of the reference lines
-    xlim = c(0.085, 0.27),
-    ylim = c(-0.75, 0.26)
+    fontface = "bold"
   ) +
   scale_colour_manual(values = ALLOCATOR_COLORS, guide = "none") +
   scale_fill_manual(values = ALLOCATOR_COLORS, guide = "none") +
   scale_shape_manual(values = MAP_SHAPES, breaks = names(MAP_SHAPES), name = NULL) +
   scale_x_continuous(limits = c(0, 0.27), breaks = seq(0, 0.25, 0.05), expand = c(0, 0)) +
-  scale_y_continuous(limits = c(-0.85, 0.27), breaks = seq(-0.8, 0.2, 0.2), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(-0.85, 0.44), breaks = seq(-0.8, 0.4, 0.2), expand = c(0, 0)) +
   coord_cartesian(clip = "off") +
   labs(
     title = "(b) Single maps vs. ensembles",
-    subtitle = "an ensemble is scored by the frequency of change\nover its realizations",
+    subtitle = "an ensemble is scored by the frequency of change\nover its realisations",
     x = "figure of merit",
     y = "Brier skill"
   ) +

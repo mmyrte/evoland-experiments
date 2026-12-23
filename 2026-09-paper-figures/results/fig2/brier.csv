@@ -1,18 +1,18 @@
 learner,forecast,brier,skill
-CLUMPY,ensemble frequency (fair),0.132405073616379,0.164896724145701
-CLUMPY,single realisation (median),0.256168685509197,-0.61570325514744
-uPAM,ensemble frequency (fair),0.134802277296669,0.149777117384252
-uPAM,single realisation (median),0.262449528936743,-0.655317695728989
-uPAM merging,ensemble frequency (fair),0.133115603470022,0.160415281009398
-uPAM merging,single realisation (median),0.258860475549574,-0.632680872539533
-Dinamica,ensemble frequency (fair),0.13674568324187,0.13751969682759
-Dinamica,single realisation (median),0.243756542545237,-0.537417574950571
-CLUE-S,ensemble frequency (fair),0.163900104680724,-0.0337482589851692
-CLUE-S,single realisation (median),0.163900104680724,-0.0337482589851692
-CLUMondo,ensemble frequency (fair),0.187103757781192,-0.1800979885441
-CLUMondo,single realisation (median),0.187228951697323,-0.180887609716635
-random forest,adjusted potentials,0.133188569398314,0.159955071411097
-random forest,deterministic,0.206071481979961,-0.29973093146128
+CLUMPY,ensemble frequency (fair),0.132606731287753,0.163624831933676
+CLUMPY,single realisation (median),0.257514580529385,-0.624192063843486
+uPAM,ensemble frequency (fair),0.133754593943018,0.156385049971694
+uPAM,single realisation (median),0.261851353372215,-0.65154489186408
+uPAM merging,ensemble frequency (fair),0.132713043399448,0.162954301792231
+uPAM merging,single realisation (median),0.259010019440706,-0.63362407350576
+Dinamica,ensemble frequency (fair),0.136581456859608,0.138555502979598
+Dinamica,single realisation (median),0.244354718109765,-0.54119037881548
+CLUE-S,ensemble frequency (fair),0.166403378785613,-0.0495368715228657
+CLUE-S,single realisation (median),0.166591894721101,-0.0507258763772613
+CLUMondo,ensemble frequency (fair),0.190780029999411,-0.203284917024364
+CLUMondo,single realisation (median),0.190818005084492,-0.203524432906091
+random forest,adjusted potentials,0.133528248885659,0.157812650090864
+random forest,deterministic,0.210557798713923,-0.3280269604481
 reference,true probabilities,0.128211749399584,0.191344795163814
 reference,uniform forecast,0.158549340476399,0
 reference,persistence,0.171377299237326,-0.0809083072965362

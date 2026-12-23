@@ -78,7 +78,7 @@ fig_fom <-
   scale_x_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.05))) +
   scale_y_reverse(breaks = seq_along(rows), labels = rows) +
   labs(
-    x = "Figure of merit, 1991 to 1999 (20 realisations each)",
+    x = glue::glue("Figure of merit, 1991 to 1999 ({N_REALISATIONS} realisations each)"),
     y = NULL,
     colour = "allocator",
     shape = "allocator"

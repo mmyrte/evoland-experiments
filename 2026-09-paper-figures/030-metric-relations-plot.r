@@ -22,6 +22,8 @@ OUT_DIR <- "2026-09-paper-figures/figures"
 
 ALLOCATOR_COLORS <- c(
   "CLUMPY" = OKABE_ITO[["blue"]],
+  "uPAM merging" = OKABE_ITO[["sky_blue"]],
+  "uPAM" = "#882255",
   "Dinamica" = OKABE_ITO[["orange"]],
   "CLUE-S" = OKABE_ITO[["green"]],
   "CLUMondo" = OKABE_ITO[["purple"]],
@@ -29,6 +31,8 @@ ALLOCATOR_COLORS <- c(
 )
 ALLOCATOR_SHAPES <- c(
   "CLUMPY" = 16,
+  "uPAM merging" = 1,
+  "uPAM" = 2,
   "Dinamica" = 17,
   "CLUE-S" = 15,
   "CLUMondo" = 18,
@@ -88,7 +92,7 @@ p_correlations <-
   ) +
   labs(
     title = "(a) Rank correlation between metrics",
-    subtitle = "over all maps of the four ensembles and rank-and-fill"
+    subtitle = "over all maps of the six ensembles and rank-and-fill"
   ) +
   theme(legend.title = element_text(size = 7))
 

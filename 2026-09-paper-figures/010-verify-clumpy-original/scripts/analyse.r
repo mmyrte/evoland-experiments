@@ -167,7 +167,10 @@ standard_error_diff <- function(se_a, se_b) sqrt(se_a^2 + se_b^2)
 curve_gap <- function(name, reference_name, curve) {
   curves <- lapply(c(name, reference_name), \(v) cdfs[variant == v])
   runs <- lapply(curves, \(x) unique(x[["run"]]))
-  median_curve <- function(x, runs) x[run %in% runs, median(get(curve)), by = x][["V1"]]
+  # a run drawn repeatedly counts repeatedly
+  median_curve <- function(cdf, runs) {
+    cdf[.(runs), on = "run", allow.cartesian = TRUE][, median(get(curve)), keyby = x][["V1"]]
+  }
   largest_gap <- function(runs) {
     gap <- median_curve(curves[[1]], runs[[1]]) - median_curve(curves[[2]], runs[[2]])
     gap[which.max(abs(gap))]
