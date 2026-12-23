@@ -15,14 +15,6 @@ synthetic database (not on the real grid). `091` has run on the full grid before
 onward: the predictors changed under `050` and `060`). Run `052` (both), then `060` → `080` →
 `091` / `090` for real.
 
-**Environment for claude code web:**
-R 4.6.1 on Ubuntu 24.04 with r2u. Working toolchain: data.table 1.18.4
-(`rowwiseDT` needs ≥ 1.15), terra 1.9.34, mlr3 1.7.1, lpSolve 5.6.23, GDAL 3.8.4 / GEOS 3.12.1 /
-PROJ 9.4.0. duckdb resolves its extension cache per driver object and fetches extensions over
-http, which some proxies refuse; if `evoland_db$new()` fails with a 403 on
-`spatial.duckdb_extension`, pre-place the extension under
-`$DUCKDB_R_HOME/extensions/<version>/<platform>/`.
-
 ---
 
 ## Blocking
@@ -113,7 +105,6 @@ http, which some proxies refuse; if `evoland_db$new()` fails with a 403 on
       `importance_rel_cut` (currently 0.2) are reasoned but not justified against this data.
       Re-run across a small grid and report how far the retained set moves.
       (`050-covariate-selection.qmd`)
-- [x] reconsider correlation filter; never reall made sense for mixed data types
 - [ ] check whether MRMR is a better option https://mlr3filters.mlr-org.com/reference/mlr_filters_mrmr.html
 
 ---
@@ -169,14 +160,6 @@ http, which some proxies refuse; if `evoland_db$new()` fails with a 403 on
 - [ ] **Only `frac_expander` is perturbed.** `080`'s `perturb_alloc_params()` jitters that one
       column, so the sweep says nothing about sensitivity to `mean_patch_size` or
       `patch_elongation`. Widening it is now a local change to that function.
-  - [x] Drop jitter upstream, simply return best estimate; leave the
-        jittering/perturbation to whoever is constructing the `alloc_params_t`.
-        ethzplus/evoland-plus#53, merged; `080` builds its perturbed sets itself.
-- [x] **Decide whether the acceptance criteria are right.** `080` proposes quantity fidelity
-      (< 5 % shortfall on transitions above 1000 cells), allocation skill (ensemble FoM ≥ 2× the
-      random-within-class null) and per-transition honesty (transitions at chance may not be
-      shown as maps in `090d`).
-
 
 ---
 
@@ -266,10 +249,6 @@ for rare transitions and diverge only where potentials are high.
 - [ ] **Post-allocation: deterministic glacier transitions.** Modelled as `det_change_t`, imposed
       by `R/allocation.R` after every allocation (backcast: observed change; extrapolation:
       GloGEM indices, `052-ingest-glacier-projections`).
-  - [x] Backcast (`080`), with the glacier transitions' demand set to zero.
-  - [x] Extrapolation: ingestion step written; reads the GloGEM index files of the NCCS data
-        deposit (`SSPCH_GLACIER_INDEX_DIR`). RCP per climate run is provisional
-        (`current` → RCP2.6).
   - [ ] **Take the deterministic glacier area out of `070`'s demand**, or the allocator converts
         glacier a second time in the extrapolation.
 - [ ] **Protected-area masks have no reproducible source** (the original's `PA_SWISS.shp` is
@@ -291,14 +270,6 @@ ethzplus/evoland-plus#49, #50, #53, #55 and #57 are merged into `develop`, which
 
 - [ ] 🔴 **Run the pipeline from `060` on**, on the group's infrastructure: neither the parallel
       backcast (`080`) and 2030 ensemble (`091`), nor the interventions, have run on `evoland.plus`.
-- [x] **Fuzzy similarity of differences** — ethzplus/evoland-plus#55, merged. The old
-      `calc_transition_similarity()` compared kernel-weighted category shares over the whole
-      raster, so the unchanged background dominated and everything scored near 1; `080`'s
-      masked `similarity_change` did not fix that. #55 reimplements it after Hagen (2003) /
-      Dinamica, and adds `db$figure_of_merit_v()`. `080` now reads `similarity` directly and
-      takes its figure of merit, null and per-transition FoM from `figure_of_merit_v()`.
-- [x] **Cross-tabulation** — `080` uses `db$lulc_crosstab_v()` for the realised quantities and
-      the observed-vs-simulated table of the backcast period.
 - [ ] The upstream `eval_alloc_params_t()` is an initial approach for running all
       id_runs in that table and to validate the results. Since running multiple id_runs
       across one or more id_periods is going to be a common analytic scenario, that eval

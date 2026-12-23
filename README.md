@@ -1,83 +1,45 @@
 # evoland-experiments
 
-Specific [evoland-plus](https://github.com/ethzplus/evoland-plus) experiments; code not
-necessarily suitable for general consumption. Each dated sub-directory is a
-self-contained experiment with its own numbered pipeline, `README.md` (analytic purpose)
-and `TODO.md` (open work).
+Experiments with [`evoland.plus`](https://github.com/ethzplus/evoland.plus), not meant for general use.
+Each dated directory is a self-contained experiment with a numbered pipeline, a `README.md` (purpose, design, findings) and a `TODO.md` (open work).
 
-## Sub-projects
+## Experiments
 
-| Status    | Sub-project                                              | Purpose                                                                                                                                  |
-| --------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| active    | [`2026-05-ssp-ch/`](2026-05-ssp-ch/)                     | Re-implementation of the [SSP-CH scenarios](https://ssp-ch-szenarien.wsl.ch/en/) on the new evoland-plus. Empirical/statistical transition model, reproducible data sources, elicited SSP land-use demand. [README](2026-05-ssp-ch/README.md) · [TODO](2026-05-ssp-ch/TODO.md) |
-| active    | [`2026-09-paper-figures/`](2026-09-paper-figures/)       | Figure mock-ups for the evoland-plus model description paper, on small synthetic cases. Fig. 2: ensembles vs. single maps on a backcast. Verification of the allocators against clumpy and lulcc. [README](2026-09-paper-figures/README.md) · [TODO](2026-09-paper-figures/TODO.md) |
-| active    | [`2026-09-model-comparison/`](2026-09-model-comparison/) | Plum Island Ecosystems benchmark (lulcc's case): evoland-plus against lulcc (CLUE-S, Ordered), Dinamica EGO (native Weights of Evidence and as evoland's allocator) and CLUinPy, as an estimator × allocator matrix. [README](2026-09-model-comparison/README.md) · [TODO](2026-09-model-comparison/TODO.md) |
-| dormant   | [`2026-07-ssp-rsofun/`](2026-07-ssp-rsofun/)             | Process-based land-use-suitability predictors from [rsofun](https://github.com/mmyrte/rsofun) (P-model + SPLASH) as an interim stand-in for WASIM coupling. Forcing steps written, nothing consumes them. Kept as a design record. [README](2026-07-ssp-rsofun/README.md) · [TODO](2026-07-ssp-rsofun/TODO.md) |
-| reference | [`2025-10-valparish/`](2025-10-valparish/)               | Stub that co-evolved with early evoland-plus development. Not expected to run against any current commit. [README](2025-10-valparish/README.md) |
+| Status | Directory | Purpose |
+| --- | --- | --- |
+| active | [`2026-05-ssp-ch/`](2026-05-ssp-ch/) | The [SSP-CH scenarios](https://ssp-ch-szenarien.wsl.ch/en/) re-implemented on `evoland.plus` with reproducible data sources |
+| active | [`2026-09-paper-figures/`](2026-09-paper-figures/) | Fig. 2 of the model description paper, and the verification of the allocators against CLUMPY and lulcc |
+| active | [`2026-09-model-comparison/`](2026-09-model-comparison/) | Fig. 3 of the paper: estimators crossed with the allocators of `evoland.plus`, lulcc, Dinamica EGO and CLUinPy |
+| dormant | [`2026-07-ssp-rsofun/`](2026-07-ssp-rsofun/) | Process-based predictors of land-use suitability from [rsofun](https://github.com/mmyrte/rsofun); a design record |
+| reference | [`2025-10-valparish/`](2025-10-valparish/) | An early complete pipeline, not expected to run |
 
-## Cross-cutting threads
+Code that several experiments share is the R package [`evolandexp/`](evolandexp/): validation metrics, the mlr3 learners `classif.grrf` and `classif.ekde`, and access to the Python tools.
+The code follows the style guide in [`AGENTS.md`](AGENTS.md).
 
-Tracked here until they have a home of their own.
+## Setup
 
-- **Interventions interface in evoland-plus.** The intervention machinery should not live in
-  the main package; evoland-plus should expose an interface that ad-hoc interventions are
-  built on. See `2026-05-ssp-ch/TODO.md` § Interventions for the current thinking.
-- **Ecosystem-services package / standardised land-use ⇄ ES interface.** Post-processing
-  land-use projections through ES models, possibly a new repo or R/Python package.
-  See <https://github.com/ethzplus/evoland-plus-HPC/>.
-- **Whitebox simple water routing.** Lightweight lateral routing (e.g. WhiteboxTools) as an
-  interim before the full WASIM coupling; the routing gap is documented in
-  `2026-07-ssp-rsofun/README.md` §1.
+- **R packages**: `rproject.toml`, installed with [rv](https://a2-ai.github.io/rv-docs/) (`rv sync`), pins `evoland.plus` and installs `evolandexp`. Without rv, R uses its default library; `R_LIBS` can point to another build of `evoland.plus`.
+- **Python** (the 2026-09 experiments): `uv sync`. CLUinPy is cloned on first use.
+- **Dinamica EGO** (the 2026-09 experiments): see `vignette("install-dinamica", package = "evoland.plus")`. Its license forbids redistribution; the dev container takes it from a private image.
+- **Reports**: the [Quarto CLI](https://quarto.org) and git-lfs.
+- Use a UTF-8 locale (`LC_ALL=C.UTF-8`), or labels are written with escaped characters.
 
-## Environment
-
-Setup via [rv](https://github.com/A2-ai/rv): `rv init; rv sync` installs CRAN packages
-and the pinned evoland-plus commit. Currently using `module load R/4.6.1` rain; not yet
-set up on Euler.
+The dev container in `.devcontainer/` provides all of this.
 
 ## Conventions
 
-- **Three-digit numbering: `NNN[d]-slug.{qmd,r}`.** used with globbing/lexical sort.
-  - Steps **sharing a number** are serially independent and can be run in parallel.
-  - Serial dependence in related scripts takes the next number, e.g.
-    `021-ingest-preds-ch2025-download` fetches, `022-ingest-preds-ch2025-etl` consumes
-    what it fetched.
-  - Multiples of ten mark pipeline phases (`010-` ingest, `030-` neighbours, `060-`
-    modelling, …).
-- **A trailing `d`** marks a diagnostic which is associated with a pipeline stage, but not
-  part of the serial dependence chain. As such it is safe to skip for reproduction, but
-  helpful for understanding decisions/thresholds etc.
-- **Run a pipeline using `execute-all.sh 'folder/glob*-pattern.qmd'`.**
-  - Optional parallelism using
-    `./execute-all.sh --workers 4 '2026-05-ssp-ch/0[0-3][0-9]-*.qmd'`;
-    this glob would run all stages from 001 to 039 without diagnostics.
-- **Quarto pipelines.** Steps are `.qmd` rendered to self-contained HTML, so
-  rationale can live beside the code.
-  - The repo-root `_quarto.yml` sets `execute-dir: project` (so the root `.Rprofile` and
-    relative paths resolve) and `freeze: auto` (only re-render when code changes). Needs
-    the Quarto CLI and git-lfs.
-- **HTML reports land in `html-reports/`** beside the sources they come from, e.g.
-  `2026-05-ssp-ch/html-reports/050-covariate-selection.html`. Quarto writes a report next to
-  its `.qmd`, so a post-render hook (`quarto-post-render.sh`, wired up in `_quarto.yml`)
-  files it; this happens for `quarto render <file>` and for a whole-project render alike, so
-  the step directories hold sources only.
-  - Rendered HTML with embedded graphics and richer visualisations (e.g. leaflet) is
-    LFS-tracked (`.gitattributes`) and committed ad-hoc; the `_freeze/` cache is git-ignored.
-- **State lives in a DuckLake.** Each experiment builds a git-ignored `*.evolanddb`.
-- **Shared validation metrics.** `validation-metrics.r` (with its C++ kernel and
-  `validation-metrics-tests.r`) at the root is sourced by the 2026-09 experiments: figure of merit,
-  disagreement, Kappa Simulation, Fuzzy Kappa Simulation, similarity of differences, TOC AUC,
-  Brier. To move into evoland-plus once settled.
-- **Custom mlr3 learners.** [`mlr3-custom-learners/`](mlr3-custom-learners/README.md) holds
-  mlr3 learners that are out of scope for evoland-plus, as plain R files that a step sources
-  from the repository root and then uses by key, like a stock learner; each comes with a test
-  script. Currently the guided regularized random forest `classif.grrf`, used by
-  `2026-05-ssp-ch/050-covariate-selection.qmd`, which replaces the learner evoland-plus used to
-  ship; and the Bayes-eKDE transition probability estimator `classif.ekde`, an Rcpp port of
-  clumpy's (the Python estimator of `2026-09-model-comparison/015-clumpy-kde`).
-- **Results for plotting elsewhere.** Expensive steps write their maps and scores to a
-  `results/` folder beside them (Parquet via git-LFS, CSV), and plot steps read only those, so
-  figures can be redrawn on another machine (e.g. macOS) without rerunning the models.
-- **Data provenance.** Ingest scripts ideally download from public sources and verify
-  md5sums via `evoland::download_and_verify()` into the evoland cache, ensuring maximum
-  reproducibility.
+- **Steps are named `NNN[d]-slug.{qmd,r}`** and run in lexical order.
+  Steps that share a number are independent and may run in parallel; a step that needs another gets the next number.
+  Multiples of ten mark phases of the pipeline.
+  A trailing `d` marks a diagnostic, which nothing depends on.
+- **Run steps from the repository root** with `./execute-all.sh [--workers N] '<glob>'`, e.g. `'2026-05-ssp-ch/0[0-3][0-9]-*.qmd'`.
+- **Reports** go to `html-reports/` beside the sources, tracked by git-lfs and committed ad hoc.
+- **State** lives in a DuckLake database per experiment (`*.evolanddb`, git-ignored).
+- **Results** of expensive steps go to `results/` (Parquet through git-lfs, CSV). Plot steps read only those, so figures can be redrawn elsewhere.
+- **Data** are downloaded from public sources and checked against their md5 sum with `evoland.plus::download_and_verify()` where possible.
+
+## Threads without a home
+
+- **Interventions:** `evoland.plus` should offer an interface to build them on, and not implement them; see [`2026-05-ssp-ch/TODO.md`](2026-05-ssp-ch/TODO.md), Interventions.
+- **Ecosystem services:** a standard interface from land-use projections to ecosystem service models; see [evoland-plus-HPC](https://github.com/ethzplus/evoland-plus-HPC/).
+- **Water routing:** a lightweight stand-in (e.g. WhiteboxTools) before coupling WASIM; see [`2026-07-ssp-rsofun/README.md`](2026-07-ssp-rsofun/README.md), section 1.
