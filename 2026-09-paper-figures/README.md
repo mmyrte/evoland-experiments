@@ -10,7 +10,7 @@ Run with `./execute-all.sh --workers 3 '2026-09-paper-figures/0*.r'`; see the re
 
 | Step | Output | Question |
 | --- | --- | --- |
-| [`000-synthetic-process.r`](000-synthetic-process.r) | | The synthetic process, sourced by the `010` steps |
+| [`000-synthetic-process.r`](000-synthetic-process.r) | | Shows the synthetic process that the `010` steps simulate (`?synthetic_process`) |
 | [`010-fig2-ensembles.r`](010-fig2-ensembles.r) | `results/fig2/` | Allocates the ensembles of Fig. 2 on a backcast and scores them |
 | [`010-skill-attribution.r`](010-skill-attribution.r) | `figures/skill-attribution.csv` | Is skill lost in the potentials or in the allocation? |
 | [`010-learner-comparison.r`](010-learner-comparison.r) | `figures/learner-comparison.*` | Which learner and how much data recover the true probabilities? |
@@ -57,12 +57,15 @@ The ceiling itself is low, because the events are rare.
 | uPAM, growing one patch | CLUMPY's patcher | `evoland.plus`'s patch is always one the published algorithm can produce; CLUMPY adds a connectedness step and approximates the elongation moments |
 | rank-and-fill | lulcc's Ordered model | identical wherever each growing class has a single source |
 | uSAM, whole ensemble | the potentials (Kolmogorov–Smirnov) | not rejected |
-| uPAM, whole ensemble | the potentials (Kolmogorov–Smirnov) | rejected, for the reasons below |
+| uPAM, whole ensemble, aggregation allowed | the potentials (Kolmogorov–Smirnov) | not rejected, p = 0.06 |
+| uPAM, whole ensemble, aggregation avoided | the potentials (Kolmogorov–Smirnov) | rejected, for the reasons below |
 
-**uPAM is unbiased at the scale of a neighborhood, not of a cell.**
-Only the pivot of a patch is drawn from the potentials; the rest grows into the best-scoring neighbors.
-Mazy (2022, App. 3.A.2) therefore assumes potentials that vary little over a patch, which a process that changes single cells violates.
-Drawing pivots in several passes from fixed potentials adds a small bias of its own, which CLUMPY avoids by re-estimating the potentials between passes.
+**uPAM is unbiased cell by cell only if patches are single cells.**
+Nearly all patches estimated on the Fig. 2 landscape are, so there uPAM is biased mostly by avoiding aggregation.
+With larger patches, only the pivot is drawn from the potentials; the rest grows into the best-scoring neighbors.
+Mazy (2022, App. 3.A.2) therefore assumes potentials that vary little over a patch, which a process that changes single cells violates (`010-verify-upam-bias`).
+Averaged over a neighborhood of 7 × 7 cells, change follows such potentials closely (largest gap below 1 %).
+On potentials that vary smoothly, growth toward the best neighbors shifts change to more probable cells even at that scale (gap 2–7 %).
 
 **The observed map of Fig. 2 is a lucky draw.**
 It follows the true probabilities more closely than nearly every other seed (`010d-observed-fit-seeds`), so the figure must not suggest that observed change usually lies that close to its expectation.

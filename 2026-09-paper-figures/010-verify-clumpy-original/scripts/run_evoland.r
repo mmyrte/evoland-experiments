@@ -1,5 +1,5 @@
 # evoland's allocate_clumpy_cpp() on the Fig. 2 landscape, with the patch parameters and rates that
-# 010-fig2-ensembles.r passes, on a given set of potentials.
+# 010-fig2-ensembles.r passes, on a given set of potentials. Needs evoland.plus before 1.0.
 #
 # Usage: Rscript run_evoland.r <lib> <potentials: clumpy|ranger> <method: usam|upam> <tag>
 #                              <seed0> <n> [avoid (old lib only)] [batch_size] [area_dist 0|1]

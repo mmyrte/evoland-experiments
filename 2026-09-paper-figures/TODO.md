@@ -13,4 +13,4 @@ Open work only; design and findings are in [`README.md`](README.md).
 - [ ] Replicate `010-skill-attribution` over several seeds per domain size; with one each, size and landscape are confounded.
 - [ ] Give Dinamica EGO replayable members: it draws a fresh seed per run, and `-predefined-seed` gives every run the same one.
 - [ ] Find out why the predictors rpart selects in `010-learner-comparison` moved between versions of `evoland.plus`.
-- [ ] Decide whether `evoland.plus` should correct the bias of uPAM's repeated passes (`010-verify-upam-bias`, by decile) by re-estimating the potentials on the remaining pool.
+- [ ] Recompute `table.csv` of `010-verify-clumpy-original`: its standard errors of the curve gaps come from a bootstrap that ignored repeated draws (fixed in `analyse.r`), and its ensembles are not in the repository.

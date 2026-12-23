@@ -49,6 +49,7 @@ dependencies = [
     # 2026-09-model-comparison: two-panel figures
     "patchwork",
     "arrow",
+    "pkgload", # load_evoland_source() of evolandexp
     # functions the experiments share, in this repository
     { name = "evolandexp", path = "evolandexp" },
 ]
