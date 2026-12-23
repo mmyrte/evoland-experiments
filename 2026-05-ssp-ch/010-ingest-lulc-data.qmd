@@ -23,6 +23,7 @@ Surveys used: **1985 / 1997 / 2009 / 2018**.
 library(evoland.plus)
 library(data.table)
 
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
 lulc_files <-
   data.frame(
@@ -31,8 +32,7 @@ lulc_files <-
   ) |>
   download_and_verify(target_dir = getOption("evoland.plus.cachedir"))
 
-db$reporting_t <-
-  as_reporting_t(data.table::rowwiseDT(
+commit_reporting(db, data.table::rowwiseDT(
     key = , value = ,
     "lulc_data_url", lulc_files$url,
     "lulc_data_md5sum", lulc_files$md5sum,
@@ -89,7 +89,7 @@ deglaciated-area TODO above).
 
 ```{r}
 #| label: ingest-lulc-classes
-db$lulc_meta_t <- create_lulc_meta_t(
+db$lulc_meta_t <- as_lulc_meta_t(
   list(
     # agricultural classes
     alp_past = list(

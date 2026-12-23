@@ -44,8 +44,9 @@ archive after confirming its SHA-256 against the STAC entry.
 library(data.table)
 library(evoland.plus)
 
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
-coords_minimal <- db$coords_minimal
+coords_minimal <- as_coords_t(db$coords_minimal)
 
 sources_bioreg <-
   data.frame(
@@ -102,7 +103,7 @@ subregion_levels
 
 ```{r}
 #| label: ingest-bioregions-meta
-db$pred_meta_t <- create_pred_meta_t(list(
+db$pred_meta_t <- as_pred_meta_t(list(
   bioregion = list(
     pretty_name = "Biogeographic region",
     description = paste(
@@ -134,7 +135,7 @@ db$pred_meta_t <- create_pred_meta_t(list(
 
 ## Extract at model coordinates
 
-Point-in-polygon at each hectare-cell centre. `extract_using_coords_t()` melts to long form
+Point-in-polygon at each hectare-cell centre. `terra::extract()` melts to long form
 (`attribute`, `value`) and drops non-matching coordinates by default, so cells outside every
 polygon — the `coords_t` grid is a rectangle over the country, so its corners fall outside
 Switzerland — simply do not appear. That is the right behaviour here: there is no defensible
@@ -142,7 +143,7 @@ region to assign them. The codes are recoded to 1-based factor indices, as noted
 
 ```{r}
 #| label: ingest-bioregions-extract
-template_rast <- db$lulc_data_as_rast(1)
+template_rast <- lulc_rast(db, 1)
 
 bioreg_rasterized <- c(
   terra::rasterize(bioreg, template_rast, "RegionName", touches = TRUE),
@@ -150,7 +151,7 @@ bioreg_rasterized <- c(
 )
 
 extracted <-
-  extract_using_coords_t(bioreg_rasterized, coords_minimal) |>
+  terra::extract(bioreg_rasterized, coords_minimal) |>
   data.table::dcast(id_coord ~ layer, value.var = "value")
 
 # we get some NAs; calculate distance to all polygons and take nearest one (cheaper than
@@ -231,7 +232,7 @@ db$pred_data_t <- as_pred_data_t(
   bioreg_long[, .(id_run = 0L, id_period = 0L, id_pred, id_coord, value)]
 )
 
-db$reporting_t <- as_reporting_t(data.table::rowwiseDT(
+commit_reporting(db, data.table::rowwiseDT(
   key = , value = ,
   "bioregion_url", sources_bioreg[["url"]],
   "bioregion_md5sum", sources_bioreg[["md5sum"]],

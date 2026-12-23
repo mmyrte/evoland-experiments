@@ -15,14 +15,16 @@ the Swiss predictor stack. This step defines the three axes that later steps key
 library(evoland.plus)
 
 stopifnot(
-  "ssp-ch.evoland directory already exists" = !dir.exists("ssp-ch.evoland")
+  "ssp-ch.evolanddb directory already exists" = !dir.exists("ssp-ch.evolanddb")
 )
 
-db <- evoland_db$new(
-  path = "ssp-ch.evolanddb",
-  report_name = "ssp-ch",
-  report_name_pretty = "Replication of SSP-CH in new evoland"
-)
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
+db <- evoland_db$new(path = "ssp-ch.evolanddb")
+commit_reporting(db, data.table::rowwiseDT(
+  key = , value = ,
+  "report_name", "ssp-ch",
+  "report_name_pretty", "Replication of SSP-CH in evoland.plus"
+))
 ```
 
 ## Coordinate grid
@@ -31,16 +33,13 @@ A square 100 m grid in **CH1903+ / LV95 (EPSG:2056)** over the full Swiss boundi
 
 ```{r}
 #| label: setup-db-coords
-db$coords_t <- create_coords_t_square(
-  epsg = 2056,
-  extent = terra::ext(c(
-    xmin = 2480000,
-    xmax = 2840000,
-    ymin = 1070000,
-    ymax = 1300000
-  )),
-  resolution = 100
-)
+db$coords_t <-
+  terra::rast(
+    terra::ext(xmin = 2480000, xmax = 2840000, ymin = 1070000, ymax = 1300000),
+    resolution = 100,
+    crs = "EPSG:2056"
+  ) |>
+  as_coords_t()
 ```
 
 ## Periods
@@ -177,14 +176,8 @@ ssp_runs <-
     gwl_quantile
   )]
 
-db$commit(
-  as_runs_t(rbind(
-    as_runs_t(), # the base run 0 created on init
-    climate_runs,
-    ssp_runs,
-    fill = TRUE
-  )),
-  "runs_t",
-  "overwrite" # need this because we're adding columns
-)
+db$runs_t <-
+  # the base run 0 was created with the database
+  rbind(as_runs_t(), climate_runs, ssp_runs, fill = TRUE) |>
+  as_runs_t()
 ```

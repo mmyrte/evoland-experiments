@@ -37,15 +37,15 @@ the ice committed by present-day warming.
 ```{r}
 #| label: glacier-params
 library(data.table)
-library(evoland)
+library(evoland.plus)
 
 source(file.path("2026-05-ssp-ch", "R", "allocation.R"))
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
-db$id_run <- 0L
 
 glacier_index_dir <- Sys.getenv(
   "SSPCH_GLACIER_INDEX_DIR",
-  file.path(getOption("evoland.cachedir"), "nccs-glacial-change", "median_scenarios")
+  file.path(getOption("evoland.plus.cachedir"), "nccs-glacial-change", "median_scenarios")
 )
 
 rcp_by_climate <- data.table::rowwiseDT(
@@ -93,7 +93,7 @@ survey must largely coincide with the surveyed glacier.
 
 ```{r}
 #| label: glacier-coords
-coords_minimal <- db$coords_minimal
+coords_minimal <- as_coords_t(db$coords_minimal)
 cell_size <- attr(coords_minimal, "resolution")
 grid <- terra::rast(
   terra::extend(db$extent, cell_size / 2), # db$extent spans the cell centres
@@ -115,7 +115,7 @@ anchor_year <- as.integer(format(as.Date(db$periods_t[id_period == anchor_period
 check_year <- glacier_index[, unique(year)][which.min(abs(glacier_index[, unique(year)] - anchor_year))]
 observed_glacier <- db$get_query(
   "select id_coord from {lulc_read_expr} where id_period = {anchor_period} and id_lulc = {id_lulc_glacier}",
-  lulc_read_expr = db$get_read_expr("lulc_data_t"),
+  lulc_read_expr = db$get_read_expr("lulc_data_t", id_run = 0L),
   as_atomic = TRUE
 )
 indexed_glacier <- glacier_index[rcp == rcp[1L] & year == check_year & is_glacier, id_coord]
@@ -184,7 +184,7 @@ climate_runs
 
 ```{r}
 #| label: glacier-report
-db$reporting_t <- as_reporting_t(data.table::rowwiseDT(
+commit_reporting(db, data.table::rowwiseDT(
   key = , value = ,
   "glacier_index_source", "NCCS-SSP-scenarios Data/Glacial_change/median_scenarios (GloGEM)",
   "glacier_index_files", paste(basename(index_files), collapse = ","),

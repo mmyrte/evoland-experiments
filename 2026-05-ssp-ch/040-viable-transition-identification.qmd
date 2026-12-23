@@ -2,8 +2,8 @@
 title: "040 — Viable transition identification"
 ---
 
-Commit the set of **viable** transitions to model: `trans_meta_t` with `is_viable` set by a
-minimum observed-transition count (`min_cardinality_abs`). The threshold is chosen from the
+Commit the observed transitions (`trans_meta_t`) and which of them are **viable** to model
+(`trans_viability_t`), by a minimum observed-transition count (`min_cardinality_abs`). The threshold is chosen from the
 observed-transition diagnostic in `040d-viable-transition-identification.qmd` — see that report to
 justify the value.
 
@@ -71,10 +71,12 @@ db <- evoland_db$new(path = "ssp-ch.evolanddb")
 
 lulc_meta <- db$lulc_meta_t
 
-# commit with is_viable flag set according to criterion derived from the 040d graph
-db$trans_meta_t <-
-  create_trans_meta_t(
-    db$trans_v(),
+db$trans_meta_t <- derive_trans_meta_t(db)
+
+# viability according to the criterion derived from the 040d graph
+db$trans_viability_t <-
+  derive_trans_viability_t(
+    db,
     # min_frequency_rel = 0.005, # this is what ben used: the change rate relative
     # to the other change rates
     min_cardinality_abs = 10000, # TODO decrease until clean trans rate solution is possible
@@ -89,7 +91,7 @@ Which static-initial transitions actually cleared the threshold? Worth looking a
 #| label: viable-trans-static-check
 static_id <- lulc_meta[name == "static", id_lulc]
 
-db$trans_meta_t[id_lulc_anterior == static_id][
+trans_meta_v(db)[id_lulc_anterior == static_id][
   lulc_meta[, .(id_lulc, posterior = name)],
   on = .(id_lulc_posterior = id_lulc),
   nomatch = NULL

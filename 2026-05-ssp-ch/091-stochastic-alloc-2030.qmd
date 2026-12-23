@@ -24,14 +24,13 @@ allocations affordable:
   anterior state is identical across an SSP's members, so the potential surface is too. The
   worker predicts onto the scenario run and the members find the potentials through the run
   lineage.
-- **The single-period allocator is called directly**, bypassing the multi-period
-  `alloc_clumpy()` wrapper, which predicts inside the same call and offers no hook for the
-  interventions.
+- **The single-period `allocate_one_period()` is called**, not the multi-period `allocate()`,
+  which predicts inside the same call and offers no hook for the interventions.
 
 ```{r}
 #| label: alloc2030-params
 library(data.table)
-library(evoland)
+library(evoland.plus)
 
 climate_framing_sel <- "current" # the leaves under id_run 100; see 001-setup-db.qmd
 n_members <- 20L # stochastic allocations per SSP
@@ -43,16 +42,15 @@ member_kind <- "stochastic single-period member"
 apply_interventions <- TRUE # the SSP's allocation-stage interventions; needs 052
 map_threshold <- 0.1 # per-transition maps: cells below this share are left blank
 
-# relative, as the catalog was created: DuckLake rejects the same data path spelled
-# differently, so the daemons open it from the same working directory (see `everywhere()`)
+# relative, as the catalog was created: DuckLake rejects the same data path spelled differently
 db_path <- "ssp-ch.evolanddb"
 helpers <- normalizePath(file.path("2026-05-ssp-ch", "R", c("allocation.R", "interventions.R")))
 intervention_spec_path <- file.path("2026-05-ssp-ch", "interventions", "allocation-interventions.csv")
 map_dir <- file.path("2026-05-ssp-ch", "091-maps")
 
 for (h in helpers) source(h)
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = db_path)
-db$id_run <- 0L
 
 anchor_period <- max(db$periods_t[is_extrapolated == FALSE & id_period > 0, id_period])
 target_period <- min(db$periods_t[is_extrapolated == TRUE, id_period])
@@ -61,7 +59,7 @@ target_label <- format(as.Date(db$periods_t[id_period == target_period, end_date
 stopifnot(
   "the target period must follow the anchor directly" = target_period == anchor_period + 1L,
   "no viable transitions - run 040 and 060" =
-    nrow(db$trans_meta_t[is_viable == TRUE]) > 0L,
+    nrow(trans_meta_v(db)[is_viable == TRUE]) > 0L,
   "no fitted models - run 060-transition-modelling.qmd first" =
     db$row_count("trans_models_t") > 0L
 )
@@ -119,12 +117,12 @@ ancestor, and a later re-run of `080` does not silently change what these member
 
 ```{r}
 #| label: alloc2030-alloc-params
-promoted_params <- db$alloc_params_t # run 0
+promoted_params <- db$fetch("alloc_params_t", id_run = 0L)
 stopifnot(
   "no allocation parameters on run 0 - run 080-validate-backcasting.qmd first" =
     nrow(promoted_params) > 0L,
   "allocation parameters are missing for some viable transition" =
-    all(db$trans_meta_t[is_viable == TRUE, id_trans] %in% promoted_params$id_trans)
+    all(trans_meta_v(db)[is_viable == TRUE, id_trans] %in% promoted_params$id_trans)
 )
 
 for (r in scenario_runs$id_run) {
@@ -136,30 +134,24 @@ promoted_params[, .(id_trans, mean_patch_size, patch_elongation, frac_expander)]
 ## Rates for the single step
 
 Each scenario needs a rate for every viable transition at the target period, or
-`adjusted_trans_pot_v()` drops that transition (it inner-joins potentials to rates) and it
+`trans_pot_v()` drops that transition (it inner-joins potentials to rates) and it
 simply does not happen. `070` writes these.
 
 ```{r}
 #| label: alloc2030-rates
-db$id_run <- NULL # fetch() is lineage-filtered; NULL reads across runs
-rates <- db$fetch(
+rates <- db$fetch( # without an id_run, the rows of every run as stored
   "trans_rates_t",
   where = glue::glue(
     "id_run in ({toString(scenario_runs$id_run)}) and id_period = {target_period}"
   )
 )
-db$id_run <- 0L
 
-viable_trans <- db$trans_meta_t[is_viable == TRUE]
+viable_trans <- trans_meta_v(db)[is_viable == TRUE]
 
-# The demanded quantity is derived from `rate` x anterior-class size, not from the stored
-# `count`. `count` means different things depending on which producer wrote the row --
-# extrapolate_trans_rates() multiplies the rate by the *total* cell count, the LP solver writes
-# actual flows -- whereas `rate` is what the allocator consumes: adjusted_trans_pot_v() scales
-# the potentials so their mean over the anterior class equals it.
+# allocate_one_period() demands `rate` x size of the anterior class; `count` is for reporting
 anchor_class_sizes <- db$get_query(glue::glue(
   "select id_lulc as id_lulc_anterior, count(*) as n_ant
-     from {db$get_read_expr('lulc_data_t')}
+     from {db$get_read_expr('lulc_data_t', id_run = 0L)}
      where id_period = {anchor_period}
      group by id_lulc"
 ))
@@ -217,7 +209,7 @@ members <- scenario_runs[, .(member = seq_len(n_members)), by = .(parent = id_ru
   kind = member_kind,
   ssp,
   member
-)][, seed := seed_base + .I][]
+)][, rng_seed := seed_base + .I][]
 
 # Re-running replaces this step's own members; anything else with these ids is a hard error.
 mine <- if ("kind" %in% names(runs)) runs[kind == member_kind, id_run] else integer(0)
@@ -231,7 +223,7 @@ stopifnot(
 db$commit(
   as_runs_t(rbind(runs[!id_run %in% members$id_run], members, fill = TRUE)),
   "runs_t",
-  "overwrite" # adding columns
+  "overwrite"
 )
 members[, .N, by = .(ssp, parent_id_run)]
 ```
@@ -270,41 +262,24 @@ rbindlist(scenario_interventions, idcol = "scenario")[
 
 One daemon per SSP runs `allocate_scenario_members()` (in `R/allocation.R`): predict the
 scenario's potentials (forced, so that a re-run never edits already-edited potentials), apply its
-interventions, then allocate each member with its registered seed — CLUMPY draws through R's RNG,
-so every member is reproducible regardless of scheduling — impose `det_change_t` and commit.
+interventions, then allocate each member with its registered `rng_seed`, impose `det_change_t` and
+commit.
 
 ```{r}
 #| label: alloc2030-allocate
 #| output: false
-mirai::daemons(nrow(scenario_runs))
-mirai::everywhere({
-  setwd(wd)
-  for (h in helpers) source(h)
-}, wd = getwd(), helpers = helpers)
-scenario_tasks <- mirai::mirai_map(
-  scenario_runs$id_run,
-  function(id_run_scenario, db_path, members, interventions, target_period, select_score,
-           select_maximize) {
-    allocate_scenario_members(
-      db_path = db_path,
-      id_run_scenario = id_run_scenario,
-      members = members[parent_id_run == id_run_scenario, .(id_run, seed)],
-      id_period_post = target_period,
-      select_score = select_score,
-      select_maximize = select_maximize,
-      interventions = interventions[[as.character(id_run_scenario)]]
-    )
-  },
-  .args = list(
-    db_path = db_path,
-    members = members,
-    interventions = setNames(scenario_interventions, scenario_runs$id_run),
-    target_period = target_period,
+start_workers(nrow(scenario_runs), helpers)
+scenario_results <-
+  members[, .(id_run, parent_id_run, ssp)] |>
+  split(by = "ssp") |>
+  map_evoland(
+    worker_fun = allocate_scenario_members,
+    parent_db = db,
+    id_period_post = target_period,
     select_score = select_score,
-    select_maximize = select_maximize
+    select_maximize = select_maximize,
+    interventions = scenario_interventions
   )
-)
-scenario_results <- scenario_tasks[.stop]
 mirai::daemons(0)
 
 allocation_log <- rbindlist(lapply(scenario_results, `[[`, "allocated"))
@@ -330,46 +305,19 @@ if (nrow(intervention_log) > 0L) {
 
 ## Gather the ensemble into change intensity
 
-The gathering happens in DuckDB rather than in R: the member maps are 20 × 5 × 4.1 M rows, which
-is not something to pull into memory to compute a mean over. The query joins every member cell
-against the observed anchor and returns one row per (SSP, cell).
+`change_frequency_v()` gathers in DuckDB rather than in R: the member maps are 20 × 5 × 4.1 M
+rows, which is not something to pull into memory to compute a mean over. It returns one row per
+(SSP, cell).
 
 ```{r}
 #| label: alloc2030-gather
-db$id_run <- NULL # read across runs
-
-intensity <- db$get_query(glue::glue(
-  r"{
-  with sim as (
-    select id_run, id_coord, id_lulc
-    from {db$get_read_expr('lulc_data_t')}
-    where id_period = {target_period}
-      and id_run in ({toString(members$id_run)})
-  ),
-  anchor as (
-    select id_coord, id_lulc
-    from {db$get_read_expr('lulc_data_t')}
-    where id_period = {anchor_period} and id_run = 0
-  ),
-  member_ssp as (
-    select id_run, ssp
-    from {db$get_read_expr('runs_t')}
-    where id_run in ({toString(members$id_run)})
-  )
-  select
-    m.ssp,
-    s.id_coord,
-    count(*) as n_members,
-    sum(case when s.id_lulc <> a.id_lulc then 1 else 0 end) as n_changed
-  from sim s
-  join anchor a on a.id_coord = s.id_coord
-  join member_ssp m on m.id_run = s.id_run
-  group by m.ssp, s.id_coord
-  }"
-))
-db$id_run <- 0L
-
-intensity[, p_changed := n_changed / n_members]
+intensity <- change_frequency_v(
+  db,
+  id_period_anterior = anchor_period,
+  id_period_post = target_period,
+  id_run_reference = 0L,
+  ensembles = split(members$id_run, members$ssp)
+)[, .(ssp = ensemble, id_coord, n_members, p_changed = share)]
 
 stopifnot(
   "a cell is missing members - did every allocation write?" =
@@ -426,18 +374,18 @@ a small gap is expected even from a perfect allocator. A large one is the pool-e
 
 ## The maps
 
-`tabular_to_raster()` gathers the long table into one layer per SSP, which is also written out as
+`terra::rast()` lays the long table out as one layer per SSP, which is also written out as
 a GeoTIFF so the figures can be reworked without re-running the ensemble.
 
 ```{r}
 #| label: alloc2030-raster
-intensity_rast <- tabular_to_raster(
-  intensity[, .(id_coord, ssp, p_changed)],
-  coords = db$coords_minimal,
-  value_col = "p_changed"
-)
-# tabular_to_raster names layers after the grouping column ("ssp_SSP1"); the panel titles
-# should just be the scenario.
+ssp_layers <- function(x, value_col) {
+  as_ducklake_db_t(x, key_cols = c("ssp", "id_coord")) |>
+    terra::rast(coords = db$coords_minimal, value_col = value_col)
+}
+intensity_rast <- ssp_layers(intensity[, .(ssp, id_coord, p_changed)], "p_changed")
+# the layers are named after the key column ("ssp_SSP1"); the panel titles should just be the
+# scenario
 names(intensity_rast) <- sub("^ssp_", "", names(intensity_rast))
 
 # written out so the figures can be reworked without re-running the ensemble
@@ -647,7 +595,6 @@ noise. Transitions `080` flagged as at chance should be read as such.
 
 ```{r}
 #| label: alloc2030-transition-intensity
-db$id_run <- NULL # read across runs
 trans_intensity <- db$get_query(glue::glue(
   r"{
   with sim as (
@@ -658,8 +605,8 @@ trans_intensity <- db$get_query(glue::glue(
   ),
   anchor as (
     select id_coord, id_lulc
-    from {db$get_read_expr('lulc_data_t')}
-    where id_period = {anchor_period} and id_run = 0
+    from {db$get_read_expr('lulc_data_t', id_run = 0L)}
+    where id_period = {anchor_period}
   ),
   member_ssp as (
     select id_run, ssp
@@ -679,7 +626,6 @@ trans_intensity <- db$get_query(glue::glue(
   group by all
   }"
 ))
-db$id_run <- 0L
 
 lulc_names <- db$lulc_meta_t[, .(id_lulc, name)]
 trans_intensity[
@@ -702,7 +648,7 @@ trans_summary[, total := sum(expected_cells), by = transition] |>
 #| label: alloc2030-transition-maps
 #| output: false
 dir.create(map_dir, showWarnings = FALSE)
-coords_minimal <- db$coords_minimal
+coords_minimal <- as_coords_t(db$coords_minimal)
 cell_size <- attr(coords_minimal, "resolution")
 # the outline of the domain, drawn under every panel so the scattered cells have a frame
 domain_outline <- terra::rast(intensity_rast[[1]]) |>
@@ -713,7 +659,7 @@ domain_outline <- terra::rast(intensity_rast[[1]]) |>
 
 for (trans in sort(unique(trans_intensity$transition))) {
   trans_dt <- trans_intensity[transition == trans, .(id_coord, ssp, p_trans)]
-  trans_rast <- tabular_to_raster(trans_dt, coords = coords_minimal, value_col = "p_trans")
+  trans_rast <- ssp_layers(copy(trans_dt), "p_trans")
   names(trans_rast) <- sub("^ssp_", "", names(trans_rast))
   terra::writeRaster(
     trans_rast,
@@ -756,7 +702,7 @@ members"
 
 ```{r}
 #| label: alloc2030-report
-db$reporting_t <- as_reporting_t(data.table::rowwiseDT(
+commit_reporting(db, data.table::rowwiseDT(
   key = , value = ,
   "alloc2030_target_period", as.character(target_period),
   "alloc2030_target_label", target_label,

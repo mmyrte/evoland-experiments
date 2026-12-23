@@ -46,27 +46,24 @@ fill_gaps <- function(r, categorical = FALSE) {
 # record. Cells of the rectangular coords_t outside Switzerland are left out, so a filled raster
 # does not write values for the whole rectangle.
 domain_coords <- function(db) {
-  coords <- db$coords_minimal
   domain_ids <- db$get_query(
     "select distinct id_coord from {lulc_read_expr}",
-    lulc_read_expr = db$get_read_expr("lulc_data_t"),
+    lulc_read_expr = db$get_read_expr("lulc_data_t", id_run = 0L),
     as_atomic = TRUE
   )
-  domain <- coords[id_coord %in% domain_ids]
-  data.table::setattr(domain, "epsg", attr(coords, "epsg"))
-  data.table::setattr(domain, "resolution", attr(coords, "resolution"))
-  domain
+  # selecting rows of a coords_t keeps its class and attributes, which extract() needs
+  evoland.plus::as_coords_t(db$coords_minimal)[id_coord %in% domain_ids]
 }
 
 # Fill, extract at the domain, and check that every domain cell got a value. `raw` is the
 # unfilled raster, used only to report how much was filled.
 extract_filled <- function(raw, domain, categorical = FALSE) {
   filled <- fill_gaps(raw, categorical)
-  extracted <- evoland::extract_using_coords_t(filled, domain)
-  n_raw <- nrow(evoland::extract_using_coords_t(raw, domain))
+  extracted <- terra::extract(filled, domain)
+  n_raw <- nrow(terra::extract(raw, domain))
   stopifnot(
-    "gap filling left domain cells without a value" =
-      nrow(extracted) == nrow(domain) * terra::nlyr(raw)
+    "gap filling left domain cells without a value" = nrow(extracted) ==
+      nrow(domain) * terra::nlyr(raw)
   )
   attr(extracted, "filled_share") <- 1 - n_raw / nrow(extracted)
   extracted

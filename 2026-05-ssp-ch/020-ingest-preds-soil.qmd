@@ -38,7 +38,7 @@ against each other per transition, and retire only what loses. That decision is 
 
 ## Aggregation from 30 m to 100 m
 
-The pipeline's usual idiom, `extract_using_coords_t()`, samples the value at each hectare-cell
+The pipeline's usual idiom, `terra::extract()`, samples the value at each hectare-cell
 *centre*. For a 30 m source that **subsamples** — it keeps roughly one ninth of the data and
 inherits the sampled cell's noise. Soil properties are spatially noisy at 30 m, so we
 aggregate instead.
@@ -76,6 +76,7 @@ library(data.table)
 library(evoland.plus)
 
 source(file.path("2026-05-ssp-ch", "R", "fill.R"))
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
 domain <- domain_coords(db) # needs 010
 
@@ -162,7 +163,7 @@ memory, so a loop keeps the footprint flat.
 ```{r}
 #| label: ingest-soil-load
 # exact model grid: 100 m, EPSG:2056, aligned with coords_t
-template <- db$lulc_data_as_rast(id_period = 1)
+template <- lulc_rast(db, 1)
   
 orig_format <- paste(
   "SSPM 30 m GeoTIFF (EPSG:4326), reprojected to EPSG:2056 and area-weighted averaged",
@@ -189,7 +190,8 @@ for (i in seq_len(nrow(sspm))) {
   pred_data <- extract_filled(mean_2056, domain)
   report_fill(pred_data, row[["pred_name"]])
 
-  db$add_predictor(
+  add_predictor(
+    db,
     pred_data_raw = pred_data[, .(id_coord, id_period = 0L, value)],
     name = row[["pred_name"]],
     fill_value = NA,
@@ -206,7 +208,8 @@ for (i in seq_len(nrow(sspm))) {
     sd_2056 <- terra::math(sq_2056 - mean_2056^2, "sqrt")
     terra::set.names(sd_2056, paste0(row[["pred_name"]], "_sd"))
 
-    db$add_predictor(
+    add_predictor(
+      db,
       pred_data_raw = extract_filled(sd_2056, domain)[, .(id_coord, id_period = 0L, value)],
       name = paste0(row[["pred_name"]], "_sd"),
       fill_value = NA,

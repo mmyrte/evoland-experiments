@@ -19,22 +19,16 @@ library(evoland.plus)
 library(terra)
 library(data.table)
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
-coords_minimal <- db$coords_minimal
+coords_minimal <- as_coords_t(db$coords_minimal)
 
 # check for pr_DJF, pr_JJA, pr_MAM, pr_SON
 db$pred_meta_t
-dat <- db$fetch(
-  table_name = "pred_data_t",
-  cols = c("id_pred", "id_coord", "value"), # assuming that id_run = 0 and id_period = 0
-  where = "id_pred in (11, 12, 13, 14)"
-)
-
-precip_rast <- tabular_to_raster(
-  dat,
-  coords_minimal,
-  value_col = "value"
-)
-
-# render inline (Quarto captures the figure; no writeRaster to disk)
-terra::plot(precip_rast)
+db$fetch(
+  "pred_data_t",
+  where = "id_pred in (11, 12, 13, 14) and id_period = 0",
+  id_run = 0L
+) |>
+  as_pred_data_t() |>
+  terra::rast(coords = coords_minimal, meta = db$pred_meta_t, label_col = "name") |>
+  terra::plot()
 ```

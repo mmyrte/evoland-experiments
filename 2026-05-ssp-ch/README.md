@@ -11,7 +11,7 @@ Open work is in [`TODO.md`](TODO.md).
 The **scientific design** is kept — the SSP narratives and the **land-use demand** elicited
 for them (the original workflow is orchestrated by
 `NCCS-SSP-scenarios/Scripts/LULCC_CH_master.R`) — and the pipeline is rebuilt on the new
-evoland-plus with:
+evoland.plus with:
 
 - **Reproducible data sources.** Every predictor is fetched from a public source with an
   md5-verified download, replacing the original's local GeoTIFFs of partly unclear
@@ -46,7 +46,7 @@ the other with a linear program,
 `Scripts/Functions/lulcc.simulationtransitionratesolver.R` (`lpSolve::lp()`), solving for
 per-transition flows subject to observed min/max rate bounds, hard monotonic direction per
 class, soft curve-shape constraints and a temporal smoothing term. Step `070` uses the
-corrected LP that evoland-plus now carries; see [`notes-lp-solver.md`](notes-lp-solver.md) for
+corrected LP that evoland.plus now carries; see [`notes-lp-solver.md`](notes-lp-solver.md) for
 the analysis behind that choice.
 
 ## Domain & periods
@@ -82,10 +82,10 @@ marked "written" may have been executed without leaving a trace. Rendered report
 | `021-ingest-preds-ch2025-download.qmd` | Probe + download CH2025 climate netCDFs | run |
 | `021-ingest-preds-statent-ssp.qmd` | SSP employment projection; **source provenance unknown** | run; re-run for gap filling |
 | `022-ingest-preds-ch2025-etl.qmd` | CH2025 `-obs` → predictors at `id_period 0`; gap-filled | run; re-run for gap filling |
-| `030-neighbors.qmd` | Neighbourhood predictors (land-use categories only) | run |
-| `040-viable-transition-identification.qmd` | Commit viable transitions; `min_cardinality_abs = 10000`, provisional | run |
+| `030-neighbors.qmd` | Register the neighbourhood predictors (land-use categories only) | run |
+| `040-viable-transition-identification.qmd` | Commit the transitions and their viability; `min_cardinality_abs = 10000`, provisional | run |
 | `040d-viable-transition-identification.qmd` | _diag:_ observed-transitions plot | run |
-| `050-covariate-selection.qmd` | GRRF importance selection; `importance_rel_cut = 0.2` | run |
+| `050-covariate-selection.qmd` | GRRF importance selection; `importance_rel_cut = 0.3` | run |
 | `051-ingest-preds-ch2025-3-gwl.qmd` | CH2025 `-gwl` projections as per-run/period overrides | written |
 | `052-ingest-intrv-masks.qmd` | Intervention masks (building zones, municipality types, marginality, PAs) → `intervention_mask_t` | written; sources unpinned |
 | `052-ingest-glacier-projections.qmd` | GloGEM glacier indices → `det_change_t` on the climate runs | written; needs the NCCS data deposit |
@@ -99,11 +99,12 @@ marked "written" may have been executed without leaving a trace. Rendered report
 
 **Shared helpers** live in [`R/`](R/), sourced by the steps (and by the mirai daemons):
 `allocation.R` (member workers, deterministic change), `interventions.R` (allocation-stage
-interventions) and `fill.R` (spatial gap filling for the ingestion steps).
+interventions), `fill.R` (spatial gap filling for the ingestion steps) and `database.R` (reporting
+table, land use as a raster, transition names).
 
 **Parallelism.** DuckLake takes concurrent writers, so `080`, `090` and `091` run their members as
-independent mirai daemons, each with its own connection, instead of parallelising prediction
-with `future`. The daemons open the database by the same relative path from the same working
+independent mirai daemons through `map_evoland()`, each with its own connection, instead of
+parallelising prediction with `future`. The daemons open the database by the same relative path from the same working
 directory, because DuckLake rejects a data path spelled differently from the one it was created
 with.
 
@@ -135,7 +136,7 @@ is an annual *change* in FTE rather than a level.
 | Hillshade | swissALTI3D | **Discarded** | Insolation proxy redundant with slope x aspect; **TODO** ray-traced insolation would be the proper form. |
 | Distance to lakes / rivers / roads | GWN07 / VECTOR25 / swissTLM3D (ValPar local) | **Reused, source replaced** — `020-ingest-preds-swisstlm3d` | GWN07 / VECTOR25 discontinued; swissTLM3D is the successor. |
 | `chg_FTE_Sec1/2/3` — annual change in FTE per labour-market region | FSO Business Census + STATENT | **Reused, redefined** — `020-ingest-preds-statent` | `fte_sec1/2/3` as absolute levels. Levels keep local signal ("a farm is here") at the cost of easy extrapolation. `021-ingest-preds-statent-ssp` writes per-(run × period) values onto these same three predictors rather than adding new ones. |
-| Neighbourhood relations | Project internal | **Reimplemented** — `030-neighbors` | `set_neighbors(max_distance = 1000, distance_breaks = c(0, 100, 500, 1000))` over land-use classes, giving `id_lulc_<n>_dist_[100,500)` and `…_[500,1e+03]` — 20 predictors. Distinct distance bands rather than randomly perturbed kernels. |
+| Neighbourhood relations | Project internal | **Reimplemented** — `030-neighbors` | `add_predictor_neighbors(distance_breaks = c(0, 100, 500, 1000))` over land-use classes, giving `id_lulc_<n>_dist_100_500` etc. Distinct distance bands rather than randomly perturbed kernels. |
 | `Muni_pop` — municipal population | FSO | **Discarded** | Unused in the original SSP sheets (retained in `2025-10-valparish/020-ingest-preds-pop.r`.) |
 | `noise_mean_100m` (sonBASE) | BAFU sonBASE | **Not carried over** | Present in `2025-10-valparish/020-ingest-preds-sonbase.r`; re-inclusion undecided. |
 | Climate predictors | — | **Added** — `022-ingest-preds-ch2025-etl`, projected by `051-…-3-gwl` | 18 CH2025 indicators, **yearly aggregates only** — the ETL filters to `time_of_year == "yearly"` because the seasonal ones have no GWL counterpart. Temperature (`tas`, `tasmax`, `tasmin`), precipitation (`pr`, `PR20/40/60`), heat (`HD`, `HW2/3/4`, `VHD`, `SD`, `TN`), cold (`ID`, `FD`, `SNFD`) and consecutive dry days (`CDD`). Heating/cooling degree-days excluded as energy-demand rather than land use suitability. |

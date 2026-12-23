@@ -23,7 +23,7 @@ occupy `id_period 0`; we use the current WMO normal **1991-2020**, which covers 
 indicators (1961-1990 covers only 14). 1961-1990 stays cached for a later historic
 `id_period` if wanted.
 
-**Deferred — `-gwl` projections.** This step uses `db$add_predictor` (safe upsert of both
+**Deferred — `-gwl` projections.** This step uses `add_predictor()` (safe upsert of both
 `pred_meta_t` and `pred_data_t`), right for the initial commit. When appending the `-gwl`
 projections later, write directly to `pred_data_t` keyed by the `id_pred` that already
 exists in `pred_meta_t` (one per `{indicator}_{time_of_year}`), at the mapped `id_period`
@@ -289,7 +289,7 @@ message(
 Each netCDF is cropped to the analysis extent, its gaps filled on the native 1 km grid
 (`fill_gaps()` in `R/fill.R`: the grid ends at or near the border and leaves the outermost model
 cells uncovered), and point-extracted at the 100 m model domain (nearest 1 km cell, no bilinear
-interpolation), then upserted via `db$add_predictor`. Indicators without a metadata spec (e.g. the skipped degree-day ones)
+interpolation), then upserted via `add_predictor()`. Indicators without a metadata spec (e.g. the skipped degree-day ones)
 are warned and skipped.
 
 ```{r}
@@ -320,7 +320,8 @@ for (i in seq_len(nrow(inventory))) {
   pred_data <- extract_filled(r, domain)
   report_fill(pred_data, row[["pred_name"]])
 
-  db$add_predictor(
+  add_predictor(
+    db,
     pred_data_raw = pred_data[, .(id_coord, id_period = 0L, value)],
     name = row[["pred_name"]],
     fill_value = NA,

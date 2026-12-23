@@ -25,7 +25,7 @@ below normalise them to sectors S1/S2/S3.
 library(evoland.plus)
 
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
-coords_minimal <- db$coords_minimal
+coords_minimal <- as_coords_t(db$coords_minimal)
 
 sources_detailed <- tibble::tribble(
   ~nomenclature, ~source,   ~year,                     ~url,                                                              ~md5sum,
@@ -140,7 +140,7 @@ read_extract_statent <- function(zip_name, filename, year, coords_t, ...) {
       )
     ) |>
     terra::rast(crs = "EPSG:2056") |>
-    extract_using_coords_t(coords_t) |>
+    terra::extract(coords_t) |>
     cbind(year = year)
 }
 
@@ -189,7 +189,7 @@ read_extract_bc <- function(zip_name, filename, year, coords_t, ...) {
     data.table::fread(text = _, select = selectcols) |>
     terra::rast(crs = "EPSG:21781") |> # nowhere explicitly defined, but fits
     terra::project("epsg:2056") |>
-    extract_using_coords_t(coords_t) |>
+    terra::extract(coords_t) |>
     cbind(year = year)
 }
 
@@ -239,7 +239,8 @@ bc_statent_ingest <-
     value > 0
   ]
 
-db$add_predictor(
+add_predictor(
+  db,
   pred_data_raw = bc_statent_ingest[sector == "S1", .(id_coord, id_period, value)],
   name = "fte_sec1",
   fill_value = 0,
@@ -249,7 +250,8 @@ db$add_predictor(
   description = "The primary sector consists of agriculture, forestry, and raw materials",
   sources = sources_detailed |> dplyr::select(url, md5sum)
 )
-db$add_predictor(
+add_predictor(
+  db,
   pred_data_raw = bc_statent_ingest[sector == "S2", .(id_coord, id_period, value)],
   name = "fte_sec2",
   fill_value = 0,
@@ -259,7 +261,8 @@ db$add_predictor(
   description = "The secondary sector is industry",
   sources = sources_detailed |> dplyr::select(url, md5sum)
 )
-db$add_predictor(
+add_predictor(
+  db,
   pred_data_raw = bc_statent_ingest[sector == "S3", .(id_coord, id_period, value)],
   name = "fte_sec3",
   fill_value = 0,

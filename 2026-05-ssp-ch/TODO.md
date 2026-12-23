@@ -8,6 +8,9 @@ completed tasks are in git history. Refs point at the relevant `.qmd`.
 `001`–`080` have run using the `parquet_db` database; the `ducklake_db` replacement is in place,
 and `060`, `080`, `090` and `091` have been reworked for it and smoke-tested end to end on a
 synthetic database (not on the real grid). `091` has run on the full grid before the rework.
+The steps were since ported to evoland.plus 1.0, again tested on a synthetic database only
+(`030`–`091`); the ingestion steps need the source data. A database written before the port has
+to be rebuilt: the tables for viability, neighbours and allocation parameters changed.
 `090d`, reporting on backcast and extrapolation, is not written.
 
 **Next up:** re-run the gap-filled ingestion steps (`020-…-dem`, `020-…-soil`,
@@ -185,24 +188,19 @@ Allocation-stage and post-allocation (glacier) interventions are implemented in 
 (`R/interventions.R`, `R/allocation.R`, `052`); pre-allocation and conservation expansion are
 not. `NCCS-SSP-scenarios/Tools/SSP*_interventions.yml` remain the reference.
 
-**Direction (settled).** No intervention infrastructure upstream: `intrv_meta_t` /
-`intrv_masks_t` are to be removed from evoland-plus, and interventions are built here, per
-period, on the exported single-period allocators (ethzplus/evoland-plus#49):
+**Direction (settled).** No intervention infrastructure upstream: interventions are built here, per
+period, on the exported single-period functions:
 
-1. `db$predict_trans_pot(p, …)` under the scenario run;
+1. `predict_trans_pot(db, p, …)` for the scenario run;
 2. read the run's `trans_pot_t` for `p`, edit, write it back — the **whole** slice per
    `(id_trans, id_period_post)`, since a run inherits its ancestors' potentials slice-wise and
    a partial write hides the rest of the parent's slice;
-3. `alloc_clumpy_one_period()` / `alloc_dinamica_one_period()` reuse the edited potentials
-   (they only predict when none exist) and return the map without committing it;
-4. edit the map (post-allocation), `db$commit(…, "lulc_data_t")`, then
-   `db$upsert_new_neighbors(p)` — in that order, or the next period predicts from stale
-   neighbour predictors.
+3. `allocate_one_period()` reuses the edited potentials (it only predicts when none exist) and
+   returns the map without committing it;
+4. edit the map (post-allocation) and `db$commit(…, "lulc_data_t", method = "upsert")`. The next
+   period counts its neighbours in this map.
 
-This depends on #49's `id_run` key on `trans_pot_t`; before it, one run's writes overwrote
-every other run's potentials for the same transition, period and cell.
-
-**On rescaling.** `adjusted_trans_pot_v()` rescales each transition's potentials to its target
+**On rescaling.** `trans_pot_v()` rescales each transition's potentials to its target
 rate, so a masked adjustment relocates change rather than adding it. That is the right
 behaviour, not a loss: the fitted models' base rates are artefacts of the training data, and
 rescaling re-estimates the intercept against the scenario demand (a prior-shift correction; CLUE-S
@@ -263,22 +261,10 @@ for rare transitions and diverge only where potentials are high.
 
 ---
 
-## Upstream asks (evoland-plus)
-
-ethzplus/evoland-plus#49, #50, #53, #55 and #57 are merged into `develop`, which the
-`evoland.plus` pin in `rproject.toml` follows.
+## Running it
 
 - [ ] 🔴 **Run the pipeline from `060` on**, on the group's infrastructure: neither the parallel
-      backcast (`080`) and 2030 ensemble (`091`), nor the interventions, have run on `evoland.plus`.
-- [ ] The upstream `eval_alloc_params_t()` is an initial approach for running all
-      id_runs in that table and to validate the results. Since running multiple id_runs
-      across one or more id_periods is going to be a common analytic scenario, that eval
-      function should be replaced by a more generally useful method accepting an id_run x
-      id_period subset to evaluate with either clumpy or dinamica.
-- [ ] **Remove `intrv_meta_t` / `intrv_masks_t`** — #54, with a vignette on representing
-      policy mechanisms (settlement form, spatial steering, exogenous change). Awaiting review.
-- [ ] **`trans_preds_t`'s table binding overwrites the whole table**, unlike every other
-      per-run table; `060` commits with `method = "upsert"` explicitly. Worth making it upsert.
+      backcast (`080`) and 2030 ensemble (`091`), nor the interventions, have run on the real grid.
 - [ ] **`terra::panel()` / `plot()` need `type = "continuous"`** for an ensemble-share layer.
       With `n_members + 1` distinct values terra falls back to a categorical legend, printing
       full-precision fractions as class labels and, at small member counts, failing to shade the
