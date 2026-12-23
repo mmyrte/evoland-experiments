@@ -4,7 +4,7 @@
 #' ---
 #'
 #' Scores every simulated 1999 map of the crossing and of the tools as shipped with the
-#' validation metrics of `validation-metrics.r` (repository root; it documents each metric):
+#' validation metrics of `evolandexp` (`?score_maps`):
 #' figure of merit, quantity and allocation disagreement, Kappa Simulation (with KTransition and
 #' KTransloc), Fuzzy Kappa Simulation (exponential decay, halving distance 2 cells, radius 2 and
 #' 4 cells), similarity of differences (all viable transitions, weighted by observed change),
@@ -23,7 +23,8 @@
 
 #| label: setup
 #| output: false
-source("validation-metrics.r")
+library(data.table)
+library(evolandexp)
 source("2026-09-model-comparison/common.r")
 res_dir <- file.path(pie_dir, paste0("results", scale_suffix))
 cells <- as.data.table(arrow::read_parquet(file.path(res_dir, "cells.parquet")))

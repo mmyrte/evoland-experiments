@@ -1,6 +1,6 @@
 // Efficient kernel density estimation (eKDE; Mazy & Longaretti) with the box kernel, and the
 // volume of a hypercube clipped by hyperplanes (Cho & Kim 2020) for its boundary correction.
-// Compiled by ekde.r with Rcpp::sourceCpp(); see README.md in this directory.
+// Called from R/ekde.R, which documents the method.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
@@ -11,7 +11,7 @@
 //   François-Rémi Mazy, GPL-3.0.
 // As it contains GPL-3.0 code, this file as a whole is under the GPL-3.0 (or later); the BSD
 // notice of ekde is kept: redistributions must retain that copyright notice, its list of
-// conditions and its disclaimer (ekde/LICENSE.txt of the reference).
+// conditions and its disclaimer (inst/licenses/ekde.txt).
 //
 // The arithmetic follows the reference operation by operation (including its order of
 // summation), so that results agree with it to rounding. Nothing here draws random numbers or
@@ -32,7 +32,8 @@ using namespace Rcpp;
 
 // Cell index of each row, ((x - x_min) / dx) truncated toward zero as numpy's astype(int).
 // Row-major n x d. Far-out points are clamped to +-2^30 (the reference would wrap at 2^31).
-static std::vector<int> discretize(const NumericMatrix &X, const NumericVector &x_min, double dx) {
+static std::vector<int> discretize(const NumericMatrix &X,
+                                   const NumericVector &x_min, double dx) {
   const int n = X.nrow(), d = X.ncol();
   std::vector<int> Z((size_t)n * d);
   const double lim = 1073741824.0;
@@ -62,10 +63,12 @@ static std::vector<int> lex_order(const std::vector<int> &Z, int n, int d) {
   return idx;
 }
 
-// Bins the (whitened) data: the occupied cells U, sorted lexicographically as pandas' groupby
-// returns them, and the number of rows in each, nu.
-// [[Rcpp::export(name = ".ekde_bin")]]
-List ekde_bin(NumericMatrix X, NumericVector x_min, double dx) {
+/**
+ * Bins the (whitened) data: the occupied cells U, sorted lexicographically as pandas' groupby
+ * returns them, and the number of rows in each, nu.
+ */
+// [[Rcpp::export]]
+List ekde_bin_cpp(NumericMatrix X, NumericVector x_min, double dx) {
   const int n = X.nrow(), d = X.ncol();
   std::vector<int> Z = discretize(X, x_min, dx);
   std::vector<int> idx = lex_order(Z, n, d);
@@ -94,7 +97,8 @@ List ekde_bin(NumericMatrix X, NumericVector x_min, double dx) {
   for (int i = 0; i < nU; ++i) {
     for (int j = 0; j < d; ++j) U(i, j) = Z[(size_t)first[i] * d + j];
   }
-  return List::create(_["U"] = U, _["nu"] = NumericVector(nu.begin(), nu.end()));
+  return List::create(_["U"] = U,
+                      _["nu"] = NumericVector(nu.begin(), nu.end()));
 }
 
 // --- estimation -----------------------------------------------------------------------------------
@@ -105,7 +109,8 @@ struct Grid {
   const int *U; // column-major nU x d
   int nU, d, margin;
   const double *nu;
-  std::vector<std::vector<int>> next; // next[j][i]: first row after i whose cells 0..j differ
+  std::vector<std::vector<int>>
+      next; // next[j][i]: first row after i whose cells 0..j differ
 
   int col(int i, int j) const { return U[(size_t)j * nU + i]; }
 
@@ -113,7 +118,10 @@ struct Grid {
   int lower(int j, int lo, int hi, int x) const {
     while (lo < hi) {
       int m = lo + (hi - lo) / 2;
-      if (col(m, j) < x) lo = m + 1; else hi = m;
+      if (col(m, j) < x)
+        lo = m + 1;
+      else
+        hi = m;
     }
     return lo;
   }
@@ -121,7 +129,10 @@ struct Grid {
   int upper(int j, int lo, int hi, int x) const {
     while (lo < hi) {
       int m = lo + (hi - lo) / 2;
-      if (col(m, j) > x) hi = m; else lo = m + 1;
+      if (col(m, j) > x)
+        hi = m;
+      else
+        lo = m + 1;
     }
     return lo;
   }
@@ -146,14 +157,17 @@ struct Grid {
 
 } // namespace
 
-// Box-kernel sums g(z) = sum of nu over the occupied cells within (q - 1) / 2 cells of the cell
-// of z, for each row of Xq (whitened). U must be as returned by .ekde_bin(). The caller divides
-// by n (2h)^d and the whitening scale. With num_threads > 1 the distinct cells of the query rows
-// are dealt out to threads in contiguous blocks; each cell's sum is computed by one thread in the
-// same order, so the result does not depend on the number of threads.
-// [[Rcpp::export(name = ".ekde_box_sums")]]
-NumericVector ekde_box_sums(IntegerMatrix U, NumericVector nu, NumericMatrix Xq,
-                            NumericVector x_min, double dx, int q, int num_threads = 1) {
+/**
+ * Box-kernel sums g(z) = sum of nu over the occupied cells within (q - 1) / 2 cells of the cell
+ * of z, for each row of Xq (whitened). U must be as returned by ekde_bin_cpp(). The caller divides
+ * by n (2h)^d and the whitening scale. With num_threads > 1 the distinct cells of the query rows
+ * are dealt out to threads in contiguous blocks; each cell's sum is computed by one thread in the
+ * same order, so the result does not depend on the number of threads.
+ */
+// [[Rcpp::export]]
+NumericVector ekde_box_sums_cpp(IntegerMatrix U, NumericVector nu,
+                                NumericMatrix Xq, NumericVector x_min,
+                                double dx, int q, int num_threads = 1) {
   const int nU = U.nrow(), d = U.ncol(), n = Xq.nrow();
   if (Xq.ncol() != d) stop("dimension mismatch");
   NumericVector out(n);
@@ -182,7 +196,8 @@ NumericVector ekde_box_sums(IntegerMatrix U, NumericVector nu, NumericMatrix Xq,
   // estimate once per distinct cell of the query points
   std::vector<int> Z = discretize(Xq, x_min, dx);
   std::vector<int> idx = lex_order(Z, n, d);
-  std::vector<int> first; // position in idx of the first row of each distinct cell
+  std::vector<int>
+      first; // position in idx of the first row of each distinct cell
   for (int k = 0; k < n; ++k) {
     bool same = k > 0;
     if (same) {
@@ -217,7 +232,8 @@ NumericVector ekde_box_sums(IntegerMatrix U, NumericVector nu, NumericMatrix Xq,
     for (int t = 0; t < num_threads; ++t) {
       pool.emplace_back([&]() {
         int from;
-        while ((from = next_block.fetch_add(block)) < nz) work(from, std::min(nz, from + block));
+        while ((from = next_block.fetch_add(block)) < nz)
+          work(from, std::min(nz, from + block));
       });
     }
     for (std::thread &t : pool) t.join();
@@ -241,7 +257,8 @@ namespace {
 
 // All k-subsets of 0..n-1 in lexicographic order (itertools.combinations), cached.
 class Combinations {
-  std::vector<std::vector<std::vector<std::vector<int>>>> cache_; // [n][k] -> list
+  std::vector<std::vector<std::vector<std::vector<int>>>>
+      cache_; // [n][k] -> list
 public:
   const std::vector<std::vector<int>> &get(int n, int k) {
     if ((int)cache_.size() <= n) cache_.resize(n + 1);
@@ -315,9 +332,11 @@ class Clipper {
   }
 
   // det of A[I, J] with r = |I| rows and the first r of the columns J (|J| >= r)
-  double det_sub(const NumericMatrix &A, const int *I, int r, const int *J, int cJ) {
+  double det_sub(const NumericMatrix &A, const int *I, int r, const int *J,
+                 int cJ) {
     for (int a = 0; a < r; ++a) {
-      for (int b = 0; b < stride_; ++b) sub_[a * stride_ + b] = b < cJ ? A(I[a], J[b]) : 0.0;
+      for (int b = 0; b < stride_; ++b)
+        sub_[a * stride_ + b] = b < cJ ? A(I[a], J[b]) : 0.0;
     }
     return determinant(sub_.data(), r, 1);
   }
@@ -335,12 +354,16 @@ class Clipper {
           maxRow = k;
         }
       }
-      for (int k = i; k < n + 1; ++k) std::swap(AB[maxRow * w + k], AB[i * w + k]);
+      for (int k = i; k < n + 1; ++k)
+        std::swap(AB[maxRow * w + k], AB[i * w + k]);
       for (int k = i + 1; k < n; ++k) {
         if (AB[i * w + i] == 0.0) AB[i * w + i] = zero;
         double c = -AB[k * w + i] / AB[i * w + i];
         for (int j = i; j < n + 1; ++j) {
-          if (i == j) AB[k * w + j] = 0; else AB[k * w + j] += c * AB[i * w + j];
+          if (i == j)
+            AB[k * w + j] = 0;
+          else
+            AB[k * w + j] += c * AB[i * w + j];
         }
       }
     }
@@ -362,7 +385,8 @@ public:
 
   // Volume of {x in [0, 1]^n : A[, k] . x + R[k] >= 0, k < m}; 1 when the clipping condition
   // (B) of Cho & Kim fails (a vanishing denominator), as the reference returns.
-  double volume(const NumericMatrix &A, const NumericVector &R, int m, double zero) {
+  double volume(const NumericMatrix &A, const NumericVector &R, int m,
+                double zero) {
     const int n = n_;
     const double tol = zero * 10; // test_vertex() is called with zero * 10
     const int w = stride_ + 1;
@@ -372,8 +396,8 @@ public:
       for (int i = 1; i <= n; ++i) f = f * i;
       fact = (double)f;
     }
-    std::vector<int> Kbar(n), J(n), v01(n), vstar(n), Iur(m + 1), Ium(m + 1), vsu(n + 1),
-        Ibar(m);
+    std::vector<int> Kbar(n), J(n), v01(n), vstar(n), Iur(m + 1), Ium(m + 1),
+        vsu(n + 1), Ibar(m);
     double vol = 0.0;
     for (int cI = 0; cI <= m - 1; ++cI) {
       const std::vector<std::vector<int>> &list_I = comb_.get(m - 1, cI);
@@ -429,7 +453,8 @@ public:
                   Iur[i] = I[i + shift];
                 }
                 Iur[cI - 1] = m - 1;
-                denominator = denominator * det_sub(A, vstar.data(), nstar, Iur.data(), cI);
+                denominator = denominator *
+                              det_sub(A, vstar.data(), nstar, Iur.data(), cI);
               }
               for (int id_t = 0; id_t < n01; ++id_t) {
                 // union(I, m - 1) and union(vstar, v01[id_t]), both sorted
@@ -445,11 +470,13 @@ public:
                   vsu[o++] = vstar[i];
                 }
                 if (!put) vsu[o++] = v01[id_t];
-                denominator = denominator * det_sub(A, vsu.data(), nstar + 1, Ium.data(), cI + 1);
+                denominator = denominator * det_sub(A, vsu.data(), nstar + 1,
+                                                    Ium.data(), cI + 1);
               }
               if (std::fabs(denominator) < zero) return 1.0;
               int vstar_sum = 0;
-              for (int i = 0; i < nstar; ++i) vstar_sum = vstar_sum + vstar[i] + 1;
+              for (int i = 0; i < nstar; ++i)
+                vstar_sum = vstar_sum + vstar[i] + 1;
               double g_m_v = R[m - 1];
               for (int i = 0; i < n; ++i) g_m_v = g_m_v + A(i, m - 1) * v_[i];
               double AvI = det_sub(A, vstar.data(), nstar, I.data(), cI);
@@ -468,14 +495,17 @@ public:
 
 } // namespace
 
-// Volume of the hypercube of side `side` centred at each row of C (n_C x d) that lies on the
-// positive side of all half-spaces A[, k] . x + R[k] >= 0 (A is d x m), as a fraction of the
-// hypercube: 1 for a hypercube no half-space reaches. hyperclip's volumes(A, R, C, h) with
-// side = h; a half-space counts when the distance of the centre to it, in the norm of the
-// reference (|a.x + r| / |a|_2^2 * |a|_inf), is at most side / 2.
-// [[Rcpp::export(name = ".ekde_clipped_volumes")]]
-NumericVector ekde_clipped_volumes(NumericMatrix A, NumericVector R, NumericMatrix C, double side,
-                                   double zero) {
+/**
+ * Volume of the hypercube of side `side` centred at each row of C (n_C x d) that lies on the
+ * positive side of all half-spaces A[, k] . x + R[k] >= 0 (A is d x m), as a fraction of the
+ * hypercube: 1 for a hypercube no half-space reaches. hyperclip's volumes(A, R, C, h) with
+ * side = h; a half-space counts when the distance of the centre to it, in the norm of the
+ * reference (|a.x + r| / |a|_2^2 * |a|_inf), is at most side / 2.
+ */
+// [[Rcpp::export]]
+NumericVector ekde_clipped_volumes_cpp(NumericMatrix A, NumericVector R,
+                                       NumericMatrix C, double side,
+                                       double zero) {
   const int N = C.nrow(), n = A.nrow(), m = A.ncol();
   if (C.ncol() != n || R.size() != m) stop("dimension mismatch");
   if (n > 30) stop("the clipped volume is limited to 30 dimensions");
@@ -503,7 +533,8 @@ NumericVector ekde_clipped_volumes(NumericMatrix A, NumericVector R, NumericMatr
       if (dist <= side / 2.0) {
         for (int j = 0; j < n; ++j) Ax(j, mx) = A(j, k);
         Rx[mx] = R[k];
-        for (int j = 0; j < n; ++j) Rx[mx] = Rx[mx] - Ax(j, mx) * (-C(i, j) + side / 2);
+        for (int j = 0; j < n; ++j)
+          Rx[mx] = Rx[mx] - Ax(j, mx) * (-C(i, j) + side / 2);
         for (int j = 0; j < n; ++j) Ax(j, mx) = Ax(j, mx) * side;
         mx = mx + 1;
       }
@@ -514,10 +545,13 @@ NumericVector ekde_clipped_volumes(NumericMatrix A, NumericVector R, NumericMatr
   return vols;
 }
 
-// The clipped volume of the unit hypercube itself (hyperclip's Hyperclip().set_A_R(A, R).volume(),
-// without the clipping-condition (A) check), for tests.
-// [[Rcpp::export(name = ".ekde_unit_clipped_volume")]]
-double ekde_unit_clipped_volume(NumericMatrix A, NumericVector R, double zero) {
+/**
+ * The clipped volume of the unit hypercube itself (hyperclip's Hyperclip().set_A_R(A, R).volume(),
+ * without the clipping-condition (A) check), for tests.
+ */
+// [[Rcpp::export]]
+double ekde_unit_clipped_volume_cpp(NumericMatrix A, NumericVector R,
+                                    double zero) {
   if (A.nrow() > 30) stop("the clipped volume is limited to 30 dimensions");
   Clipper clipper(A.nrow());
   return clipper.volume(A, R, A.ncol(), zero);

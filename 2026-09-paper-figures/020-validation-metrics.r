@@ -5,7 +5,7 @@
 #'
 #' Scores every map of `010-fig2-ensembles.r` (100 realisations each of CLUMPY, Dinamica,
 #' CLUE-S and CLUMondo on the random-forest potentials, and the rank-and-fill map) with the
-#' validation metrics of `validation-metrics.r`, which documents each metric. It reads only
+#' validation metrics of `evolandexp` (`?score_maps`). It reads only
 #' `results/fig2/` and writes there:
 #'
 #' | file | content |
@@ -18,7 +18,8 @@
 
 #| label: setup
 #| output: false
-source("validation-metrics.r")
+library(data.table)
+library(evolandexp)
 
 res_dir <- "2026-09-paper-figures/results/fig2"
 cells <- as.data.table(arrow::read_parquet(file.path(res_dir, "cells.parquet")))

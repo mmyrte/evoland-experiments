@@ -22,7 +22,7 @@
 #'
 #' The potentials go into `trans_pot_t` under run 5000, like Weights of Evidence under 3000
 #' (`020`), so that every allocator reads them. Needs the repository's uv environment
-#' (`uv sync`), which installs clumpy from its pinned commit (`python-env.r`).
+#' (`uv sync`), which installs clumpy from its pinned commit (`project_python()`).
 
 #| label: setup
 #| output: false
@@ -35,7 +35,7 @@ reset_timings("clumpy-kde")
 work_dir <- file.path(outputs_dir, "clumpy-kde-work")
 unlink(work_dir, recursive = TRUE)
 dir.create(work_dir, recursive = TRUE)
-source("python-env.r")
+library(evolandexp)
 python <- project_python()
 
 viable <- db$trans_meta_t[is_viable == TRUE]

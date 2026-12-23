@@ -47,7 +47,7 @@ library(evoland.plus)
 library(data.table)
 library(terra)
 library(mlr3learners)
-source("python-env.r")
+library(evolandexp)
 
 db_path <- "2026-09-paper-figures/fig2-ensembles.evolanddb"
 unlink(db_path, recursive = TRUE)
@@ -383,7 +383,7 @@ deterministic_by <- lapply(adjusted_by, greedy_map)
 #'   urban land only).
 #'
 #' Every realisation is imported as a run, so that all allocators are scored by the same code.
-#' Needs Dinamica EGO, lulcc and the repository's uv environment (`python-env.r`, which also
+#' Needs Dinamica EGO, lulcc and the repository's uv environment (`cluinpy_repo()`, which also
 #' clones CLUinPy at its pinned commit).
 
 #| label: allocators

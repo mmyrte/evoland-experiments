@@ -1,16 +1,37 @@
-# Guided regularized random forest (GRRF; Deng & Runger 2013) as an mlr3 learner.
-# Source this file; it defines `LearnerClassifGrrf` and registers it as "classif.grrf" in
-# mlr3::mlr_learners. See README.md in this directory for the method and its parameters.
-#
-# The methods refer to nothing in the global environment, only to package namespaces: a learner
-# sent to mirai daemons (as evoland.plus's get_pred_filter_score() does) arrives without the
-# objects of the session that sourced this file.
-
+#' Guided Regularized Random Forest Learner
+#'
+#' The GRRF of Deng & Runger (2013, <https://doi.org/10.1016/j.patcog.2013.05.018>), registered as
+#' `classif.grrf`, for selecting covariates with [mlr3filters::FilterImportance]. The gain of a
+#' split on a feature that the forest has not used before is multiplied by the coefficient
+#'
+#' `(1 - gamma) * lambda + gamma * importance / max(importance)`,
+#'
+#' with the impurity importance from an ordinary random forest grown first. Both forests are
+#' grown with [ranger::ranger()], the second with its `regularization.factor`. With `gamma = 0`
+#' there is no first forest, and `lambda = 1` is then an ordinary random forest.
+#'
+#' @section Parameters:
+#' - `gamma`: guidance, in \[0, 1\], default 0.5.
+#' - `lambda`: base coefficient, in (0, 1\], default 1.
+#' - `balance_classes`: weight the cases so that every class weighs the same; off by default.
+#' - `num.threads`: default 1; the second forest always grows on one thread.
+#' - The others are passed on to both forests, with the defaults of `ranger`.
+#'
+#' @section Model:
+#' A list of `forest`, the second forest; `importance_initial`, the importance in the first one;
+#' and `coef_reg`, the coefficient of each feature.
+#'
+#' @examples
+#' learner <- mlr3::lrn("classif.grrf", gamma = 0.5, num.trees = 100L)
+#' learner$train(mlr3::tsk("iris"))
+#' learner$importance()
+#' @export
 LearnerClassifGrrf <- R6::R6Class(
   "LearnerClassifGrrf",
   inherit = mlr3::LearnerClassif,
 
   public = list(
+    #' @description Create the learner.
     initialize = function() {
       ps <- paradox::ps(
         # guided regularization, Deng & Runger (2013)
@@ -45,17 +66,17 @@ LearnerClassifGrrf <- R6::R6Class(
         predict_types = c("response", "prob"),
         feature_types = c("logical", "integer", "numeric", "factor", "ordered"),
         properties = c("twoclass", "multiclass", "importance"),
-        packages = "ranger",
+        packages = c("evolandexp", "ranger"),
         label = "Guided Regularized Random Forest",
-        man = NA_character_
+        man = "evolandexp::LearnerClassifGrrf"
       )
     },
 
-    # Impurity importance of the guided regularized (second) forest, sorted decreasingly.
-    # Features the forest never split on score 0.
+    #' @description Impurity importance of the features in the second forest, decreasing.
+    #' Features the forest never split on score 0.
     importance = function() {
       stopifnot("No model stored; call $train() first" = !is.null(self$model))
-      sort(self$model$forest$variable.importance, decreasing = TRUE)
+      sort(self$model[["forest"]][["variable.importance"]], decreasing = TRUE)
     }
   ),
 
@@ -88,20 +109,13 @@ LearnerClassifGrrf <- R6::R6Class(
 
       # with gamma = 0 the coefficients do not depend on importance, so there is no first forest
       # and gamma = 0, lambda = 1 is a single, ordinary random forest
-      importance_initial <- NULL
-      imp_norm <- 0
-      if (pv[["gamma"]] > 0) {
-        importance_initial <-
-          do.call(ranger::ranger, ranger_args)$variable.importance[task$feature_names]
-        # a first forest without a single split carries no guidance: treat all features alike
-        imp_norm <- if (max(importance_initial) > 0) {
-          importance_initial / max(importance_initial)
-        } else {
-          rep(1, length(importance_initial))
-        }
+      importance_initial <- if (pv[["gamma"]] > 0) {
+        do.call(ranger::ranger, ranger_args)[["variable.importance"]][task$feature_names]
       }
       coef_reg <-
-        ((1 - pv[["gamma"]]) * pv[["lambda"]] + pv[["gamma"]] * imp_norm) |>
+        ((1 - pv[["gamma"]]) *
+          pv[["lambda"]] +
+          pv[["gamma"]] * normalize_importance(importance_initial)) |>
         rep_len(length(task$feature_names)) |>
         stats::setNames(task$feature_names)
 
@@ -114,20 +128,31 @@ LearnerClassifGrrf <- R6::R6Class(
     },
 
     .predict = function(task) {
-      num_threads <- self$param_set$values[["num.threads"]] %||%
-        self$param_set$default[["num.threads"]]
-      pred <- stats::predict(
-        self$model$forest,
-        data = task$data(cols = task$feature_names),
-        num.threads = num_threads
-      )$predictions
+      prediction <-
+        stats::predict(
+          self$model[["forest"]],
+          data = task$data(cols = task$feature_names),
+          num.threads = self$param_set$values[["num.threads"]] %||%
+            self$param_set$default[["num.threads"]]
+        )[["predictions"]]
       if (self$predict_type == "prob") {
-        list(prob = pred)
+        list(prob = prediction)
       } else {
-        list(response = pred)
+        list(response = prediction)
       }
     }
   )
 )
 
-mlr3::mlr_learners$add("classif.grrf", LearnerClassifGrrf)
+#' Importance relative to its maximum. A first forest without a single split carries no guidance:
+#' all features count alike. Without a first forest, 0.
+#' @noRd
+normalize_importance <- function(importance) {
+  if (is.null(importance)) {
+    0
+  } else if (max(importance) > 0) {
+    importance / max(importance)
+  } else {
+    rep(1, length(importance))
+  }
+}

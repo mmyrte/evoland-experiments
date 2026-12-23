@@ -41,11 +41,11 @@
 #'
 #' Needs the repository's uv environment (`uv sync` at the repository root), which holds
 #' CLUinPy's dependencies, GDAL bindings included. CLUinPy itself is not an installable package;
-#' `python-env.r` clones it at its pinned commit on first use.
+#' `cluinpy_repo()` clones it at its pinned commit on first use.
 
 #| label: run
 source("2026-09-model-comparison/common.r")
-source("python-env.r")
+library(evolandexp)
 cluinpy_dir <- cluinpy_repo()
 cluinpy_python <- project_python()
 reset_timings("cluinpy")

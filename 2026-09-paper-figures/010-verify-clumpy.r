@@ -38,7 +38,7 @@
 #'
 #' **Requirements.** An evoland.plus source checkout (`EVOLAND_PLUS_SRC`, default
 #' `../evoland.plus`; loaded with `pkgload`, its commit is recorded), the repository's uv
-#' environment (`python-env.r`; clumpy, ekde and hyperclip as pinned in `pyproject.toml`,
+#' environment (`project_python()`; clumpy, ekde and hyperclip as pinned in `pyproject.toml`,
 #' whose package code is identical on the fork's branch `claude/upbeat-mayer-2ik3ux`) and a C
 #' compiler. A few seconds.
 #'
@@ -48,7 +48,7 @@
 #| label: setup
 #| output: false
 library(data.table)
-source("python-env.r")
+library(evolandexp)
 
 evoland_src <- normalizePath(Sys.getenv("EVOLAND_PLUS_SRC", "../evoland.plus"))
 pkgload::load_all(evoland_src, quiet = TRUE, export_all = TRUE, helpers = FALSE)

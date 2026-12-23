@@ -1,0 +1,14 @@
+R/ekde.R, R/ekde_bayes.R, R/learner_ekde.R and src/ekde.cpp are derived from the
+CLUMPY code of François-Rémi Mazy, in the version of
+https://github.com/mmyrte/clumpy at commit e9f73b9:
+
+- ekde (whitening, bandwidths, binning, grid search):
+  Copyright (c) François-Rémi Mazy, BSD-3-Clause; the license text is in
+  inst/licenses/ekde.txt.
+- hyperclip (volume of a hypercube clipped by hyperplanes):
+  Copyright (c) François-Rémi Mazy, GPL-3.0.
+- clumpy, transition_probability_estimation/_bayes.py (Bayes adjustment):
+  Copyright (c) François-Rémi Mazy, GPL-3.0.
+
+As these files contain GPL-3.0 code, the package as a whole is distributed under
+the GPL, version 3 or later.

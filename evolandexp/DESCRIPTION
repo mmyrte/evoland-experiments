@@ -1,0 +1,39 @@
+Package: evolandexp
+Title: Shared Code of the evoland.plus Experiments
+Version: 0.0.1
+Authors@R:
+    person("Jan", "Hartman", email = "jhartman@ethz.ch", role = c("aut", "cre"))
+Description: Functions that several experiments with evoland.plus share: mlr3
+    learners that are out of scope for that package, metrics that score simulated
+    land use maps, plotting helpers, and access to the Python environment of
+    the repository. Contains a port of the ekde and hyperclip Python packages
+    by François-Rémi Mazy.
+License: GPL (>= 3)
+Copyright: see inst/COPYRIGHTS
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.4)
+Imports:
+    data.table,
+    ggplot2,
+    glue,
+    mlr3,
+    paradox,
+    R6,
+    ranger,
+    Rcpp,
+    stats,
+    terra,
+    utils
+Suggests:
+    evoland.plus,
+    jsonlite,
+    lgr,
+    mirai,
+    mlr3filters,
+    qs2,
+    tinytest
+LinkingTo:
+    Rcpp
+Config/roxygen2/version: 8.1.2

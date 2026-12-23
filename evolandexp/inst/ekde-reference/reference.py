@@ -1,9 +1,9 @@
-"""The reference Bayes-eKDE (clumpy's ekde and Bayes estimators) on files, for ekde-tests.r.
+"""The reference Bayes-eKDE (clumpy's ekde and Bayes estimators) on files, for
+inst/tinytest/test_ekde_reference.R.
 
-Usage, from the repository root, with a Python that has clumpy, ekde and hyperclip (the
-repository's uv environment, or the uv project of an mmyrte/clumpy checkout):
+Usage, with a Python that has clumpy, ekde and hyperclip (the repository's uv environment):
 
-    python mlr3-custom-learners/ekde-reference/reference.py <work_dir>
+    python reference.py <work_dir>
 
 <work_dir>/config.json holds {"mode": "density" | "bayes" | "volumes", "bounds": [...], "seed": int, and
 optionally "h", "q", "n_corrections_max", "n_fit_max", "canonical_signs": bool}.
@@ -20,10 +20,9 @@ optionally "h", "q", "n_corrections_max", "n_fit_max", "canonical_signs": bool}.
   (one column), C.csv (n x d) and config "h", "zero"; writes volumes.csv.
 
 "canonical_signs": true replaces the sign of each right singular vector of the whitening by the
-one that makes its largest component positive (the convention of ekde.r). The reference takes
+one that makes its largest component positive (the convention of ekde_fit()). The reference takes
 the signs LAPACK returns, which depend on the order of the rows; this option is the only change
 to the reference, and is used to compare the rest of the algorithm independently of it.
-Prints the wall time of fit and predict.
 """
 
 import json
@@ -133,7 +132,6 @@ def main():
                 "fit": t1 - t0, "predict": t2 - t1}
     with open(os.path.join(work_dir, "info.json"), "w") as f:
         json.dump(info, f)
-    print(f"TIMING,{info['fit']:.3f},{info['predict']:.3f}", flush=True)
 
 
 if __name__ == "__main__":
