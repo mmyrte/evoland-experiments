@@ -37,7 +37,7 @@ if ("woe" %in% ESTIMATORS[["estimator"]]) {
   woe <-
     terra::rast(file.path(OUTPUTS_DIR, "maps", "dinamica-native", "probabilities.tif")) |>
     setNames(paste0("trans_", viable[["id_trans"]])) |>
-    extract_using_coords_t(as_coords_t(db$fetch("coords_t"))) |>
+    terra::extract(as_coords_t(db$coords_minimal)) |>
     _[, .(id_trans = as.integer(sub("trans_", "", layer)), id_coord, value)] |>
     # only the cells that can make the transition
     _[viable, on = "id_trans"] |>
@@ -63,7 +63,7 @@ if ("woe" %in% ESTIMATORS[["estimator"]]) {
 #| fig-asp: 0.35
 write_class_probabilities <- function(estimator, id_run, label) {
   probs <-
-    db$adjusted_trans_pot_v(3L, id_run = id_run) |>
+    trans_pot_v(db, 3L, id_run = id_run) |>
     potentials_long(viable) |>
     class_probability_raster(cells, LULC_CLASSES, db$coords_minimal) |>
     setNames(names(LULC_CLASSES))

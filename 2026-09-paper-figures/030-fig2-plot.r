@@ -310,7 +310,7 @@ p_placement <-
   scale_y_continuous(expand = c(0, 0)) +
   labs(
     title = "(a) Where change is placed",
-    subtitle = "changed cells by true probability;\nline: median, band: 5 to 95 % of realisations",
+    subtitle = "changed cells by true probability;\nline: median, band: 5 to 95 % of realizations",
     x = "percentile among candidate cells",
     y = "cumulative share of change"
   ) +
@@ -339,15 +339,10 @@ ensembles <- read_result("fom-ensemble.csv", "allocator")[
   on = c(allocator = "learner"),
   .(allocator, fom = figure_of_merit, skill = i.skill)
 ]
-arrows <- realisations[,
-  .(fom = median(fom), skill = median(skill)),
-  by = allocator
-][
-  ensembles,
-  on = "allocator",
-  `:=`(fom_ensemble = i.fom, skill_ensemble = i.skill)
-]
 markers <- rbind(ensembles, rank_and_fill)
+
+REALISATION <- glue::glue("single realization ({scalars[['n_realisations']]} per allocator)")
+MAP_SHAPES <- setNames(c(16, 21, 23), c(REALISATION, "ensemble", "deterministic map"))
 
 reference_line <- function(yintercept, label, linetype, vjust) {
   list(
@@ -383,17 +378,11 @@ p_scores <-
   reference_line(skill_truth, "true process (maximum)", "11", vjust = -0.5) +
   geom_jitter(
     data = realisations,
-    aes(colour = allocator),
+    aes(colour = allocator, shape = REALISATION),
     width = 0,
     height = 0.004,
     size = 0.7,
     alpha = 0.45
-  ) +
-  geom_segment(
-    data = arrows,
-    aes(xend = fom_ensemble, yend = skill_ensemble, colour = allocator),
-    linewidth = 0.35,
-    arrow = grid::arrow(length = unit(3, "pt"), type = "closed")
   ) +
   geom_point(
     data = ensembles,
@@ -404,7 +393,7 @@ p_scores <-
   ) +
   geom_point(
     data = rank_and_fill,
-    aes(fill = allocator, shape = "single map"),
+    aes(fill = allocator, shape = "deterministic map"),
     size = 3,
     colour = COL_INK,
     stroke = 0.5
@@ -412,8 +401,6 @@ p_scores <-
   ggrepel::geom_text_repel(
     data = markers,
     aes(label = mark_evoland(allocator), colour = allocator),
-    # clear of uSAM's arrow
-    nudge_x = markers[, ifelse(allocator == "CLUE-S", 0.02, 0)],
     size = 2.5,
     fontface = "bold",
     seed = 3,
@@ -428,21 +415,29 @@ p_scores <-
   ) +
   scale_colour_manual(values = ALLOCATOR_COLORS, guide = "none") +
   scale_fill_manual(values = ALLOCATOR_COLORS, guide = "none") +
-  scale_shape_manual(values = c("ensemble" = 21, "single map" = 23), name = NULL) +
+  scale_shape_manual(values = MAP_SHAPES, breaks = names(MAP_SHAPES), name = NULL) +
   scale_x_continuous(limits = c(0, 0.27), breaks = seq(0, 0.25, 0.05), expand = c(0, 0)) +
   scale_y_continuous(limits = c(-0.85, 0.27), breaks = seq(-0.8, 0.2, 0.2), expand = c(0, 0)) +
   coord_cartesian(clip = "off") +
   labs(
     title = "(b) Single maps vs. ensembles",
-    subtitle = sprintf(
-      "small dots: single realisations (n = %d each); markers: ensembles;\narrows: from the median realisation to its ensemble",
-      scalars[["n_realisations"]]
-    ),
+    subtitle = "an ensemble is scored by the frequency of change\nover its realizations",
     x = "figure of merit",
     y = "Brier skill"
   ) +
   theme_axes +
-  guides(shape = guide_legend(order = 2, override.aes = list(fill = COL_REFERENCE)))
+  guides(
+    shape = guide_legend(
+      order = 2,
+      ncol = 1,
+      override.aes = list(
+        fill = COL_REFERENCE,
+        colour = c(COL_REFERENCE, COL_INK, COL_INK),
+        size = c(1, 2.8, 3),
+        alpha = 1
+      )
+    )
+  )
 
 #| label: fig2b
 #| fig-width: 7.2

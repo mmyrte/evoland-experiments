@@ -180,7 +180,7 @@ transition_intervals <- function(map, drivers) {
 #' @param layers Named list of SpatRasters, one per predictor.
 #' @param id_period Period the predictors belong to; 0 for static ones.
 #' @param db The `evoland_db`.
-#' @param models The table of fitted models returned by the method `fit_full_models()` of `db`.
+#' @param models The table of fitted models returned by [evoland.plus::fit_full_models()].
 #' @return `create_synthetic_db()`: the `evoland_db`. `maps_to_long()`: a data.table of `id_coord`,
 #'   `id_period` and `id_lulc`. `predictor_rows()`: the rows for `pred_data_t`. `raster_cells()`: a data.table of `id_coord` and `cell`.
 #'   `keep_modeled_transitions()` and `viable_transitions()`: a data.table of `id_trans`,
@@ -189,18 +189,14 @@ transition_intervals <- function(map, drivers) {
 create_synthetic_db <- function(path, template, n_observed = 2L) {
   unlink(path, recursive = TRUE)
   db <- evoland.plus::evoland_db$new(path = path)
-  db$lulc_meta_t <- evoland.plus::create_lulc_meta_t(list(
+  db$lulc_meta_t <- evoland.plus::as_lulc_meta_t(list(
     forest = list(pretty_name = "Forest"),
     arable = list(pretty_name = "Arable Land"),
     urban = list(pretty_name = "Urban Areas"),
     static = list(pretty_name = "Immutable")
   ))
-  db$coords_t <- evoland.plus::create_coords_t_square(
-    epsg = 2056L,
-    extent = terra::ext(template),
-    resolution = terra::res(template)[1]
-  )
-  db$periods_t <- evoland.plus::create_periods_t(
+  db$coords_t <- evoland.plus::as_coords_t(template)
+  db$periods_t <- evoland.plus::periods_t(
     period_length_str = "P10Y",
     start_observed = "2000-01-01",
     end_observed = sprintf("%d-01-01", 2000L + 10L * (n_observed - 1L)),
@@ -219,7 +215,7 @@ create_synthetic_db <- function(path, template, n_observed = 2L) {
 maps_to_long <- function(maps, db) {
   terra::rast(maps) |>
     stats::setNames(paste0("id_period=", seq_along(maps))) |>
-    evoland.plus::extract_using_coords_t(db$coords_t) |>
+    terra::extract(evoland.plus::as_coords_t(db$coords_minimal)) |>
     _[, .(
       id_coord,
       id_period = as.integer(sub(".*[^0-9]", "", layer)),
@@ -233,7 +229,7 @@ declare_predictors <- function(pred_names, db) {
   db$pred_meta_t <-
     stats::setNames(nm = pred_names) |>
     lapply(\(name) list(description = "synthetic", data_type = "float")) |>
-    evoland.plus::create_pred_meta_t()
+    evoland.plus::as_pred_meta_t()
 }
 
 #' @rdname create_synthetic_db
@@ -243,7 +239,7 @@ predictor_rows <- function(layers, db, id_period = 0L) {
   unname(layers) |>
     terra::rast() |>
     stats::setNames(names(layers)) |>
-    evoland.plus::extract_using_coords_t(db$coords_minimal) |>
+    terra::extract(evoland.plus::as_coords_t(db$coords_minimal)) |>
     _[,
       .(
         id_coord,
@@ -268,13 +264,20 @@ raster_cells <- function(db, template) {
 #' @export
 keep_modeled_transitions <- function(db, models) {
   is_modeled <- !vapply(models[["learner_full"]], is.null, logical(1))
-  modeled <- unique(models[["id_trans"]][is_modeled])
-  db$trans_meta_t <- db$trans_meta_t[, is_viable := is_viable & id_trans %in% modeled]
+  not_modeled <- setdiff(viable_transitions(db)[["id_trans"]], models[["id_trans"]][is_modeled])
+  if (length(not_modeled) > 0L) {
+    db$trans_viability_t <-
+      data.table(id_run = 0L, id_trans = not_modeled, is_viable = FALSE) |>
+      evoland.plus::as_trans_viability_t()
+  }
   viable_transitions(db)
 }
 
 #' @rdname create_synthetic_db
 #' @export
 viable_transitions <- function(db) {
-  db$trans_meta_t[is_viable == TRUE, .(id_trans, id_lulc_anterior, id_lulc_posterior)]
+  evoland.plus::trans_meta_v(db)[
+    is_viable == TRUE,
+    .(id_trans, id_lulc_anterior, id_lulc_posterior)
+  ]
 }

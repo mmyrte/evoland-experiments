@@ -114,27 +114,34 @@ if (nzchar(helper)) {
   numeric_preds <- db$pred_meta_t[data_type %in% c("float", "int"), id_pred]
   suppressMessages({
     db$trans_preds_t <- db$trans_preds_t[, is_selected := id_pred %in% numeric_preds]
-    models <- db$fit_full_models(learner = make_learner())
+    models <- fit_full_models(db, learner = make_learner())
     db$trans_models_t <- models
-    db$predict_trans_pot(
+    predict_trans_pot(
+      db,
       id_period_post = 4L,
       select_score = "no.crossval",
       select_maximize = TRUE
     )
   })
   potentials <- db$trans_pot_t
-  expect_true(setequal(potentials[["id_trans"]], db$trans_meta_t[is_viable == TRUE, id_trans]))
+  expect_true(setequal(potentials[["id_trans"]], trans_meta_v(db)[is_viable == TRUE, id_trans]))
   expect_true(potentials[, all(value >= 0 & value <= 1)])
 
   # the mean potential over the training rows is the transition rate
-  train <- db$pred_wide_train_v(
-    id_trans = models[["id_trans"]][1],
+  trans <- trans_meta_v(db)[id_trans == models[["id_trans"]][1]]
+  train <- pred_wide_v(
+    db,
+    id_period_anterior = db$periods_t[
+      is_extrapolated == FALSE & id_period > 0L,
+      head(id_period, -1)
+    ],
+    id_trans = trans[["id_trans"]],
     id_pred = sort(numeric_preds)
-  )
+  )[id_lulc_anterior == trans[["id_lulc_anterior"]] & !is.na(id_lulc_posterior)]
   fitted <- qs2::qs_deserialize(models[["learner_full"]][[1]])
   expect_equal(
     mean(fitted$predict_newdata(train)$prob[, "TRUE"]),
-    mean(train[["did_transition"]]),
+    train[, mean(id_lulc_posterior == trans[["id_lulc_posterior"]])],
     tolerance = 1e-9
   )
 }

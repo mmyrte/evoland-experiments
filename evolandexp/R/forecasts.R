@@ -159,11 +159,13 @@ probability_matrix <- function(p_change, cells, classes) {
 class_probability_raster <- function(p_change, cells, classes, coords) {
   p <- probability_matrix(p_change, cells, classes)
   stopifnot("the probabilities of a cell must sum to 1" = all(abs(rowSums(p) - 1) < 1e-6))
-  lapply(classes, function(class) {
-    data.table(id_coord = cells[["id_coord"]], value = p[, class]) |>
-      evoland.plus::tabular_to_raster(coords, value_col = "value")
-  }) |>
-    terra::rast()
+  data.table(
+    class = rep(classes, each = nrow(cells)),
+    id_coord = rep(cells[["id_coord"]], times = length(classes)),
+    value = as.vector(p)
+  ) |>
+    evoland.plus::as_ducklake_db_t(key_cols = c("class", "id_coord")) |>
+    terra::rast(coords, value_col = "value")
 }
 
 #' Score Several Forecasts

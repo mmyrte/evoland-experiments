@@ -21,7 +21,8 @@ figure_of_merit <- fread(file.path(FIGURES_DIR, "pie-ensemble-summary.csv"))[,
   .(ensemble, figure_of_merit)
 ]
 brier <-
-  db$brier_score_v(
+  brier_score_v(
+    db,
     id_period_anterior = 2L,
     id_period_post = 3L,
     id_run_reference = ID_RUN_OBSERVED,

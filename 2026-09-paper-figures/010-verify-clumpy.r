@@ -221,22 +221,20 @@ make_scenario <- function(id) {
   )
 }
 
-neighbors <- raster_neighbors_cpp(PATCH_SIDE, PATCH_SIDE)
 grow_patch_evoland <- function(scenario) {
+  has_potential <- scenario[["proba"]] > 0
   grow_patch_cpp(
     landscape = scenario[["land"]],
     ant_landscape = scenario[["ant"]],
-    probs = scenario[["proba"]],
-    nbr_above = neighbors[["above"]],
-    nbr_below = neighbors[["below"]],
-    nbr_left = neighbors[["left"]],
-    nbr_right = neighbors[["right"]],
+    nrow = scenario[["nrow"]],
+    ncol = scenario[["ncol"]],
+    cell = which(has_potential),
+    value = scenario[["proba"]][has_potential],
     pivot = scenario[["pivot"]],
-    target_area = scenario[["area"]],
+    area = scenario[["area"]],
     from_class = scenario[["from"]],
     to_class = scenario[["to"]],
     elongation = scenario[["elongation"]],
-    ncol = scenario[["ncol"]],
     avoid_aggregation = scenario[["avoid_aggregation"]]
   )
 }

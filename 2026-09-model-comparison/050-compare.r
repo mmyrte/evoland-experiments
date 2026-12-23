@@ -92,7 +92,7 @@ rbind(
   as_runs_t() |>
   db$commit("runs_t", method = "overwrite")
 
-coords <- as_coords_t(db$fetch("coords_t"))
+coords <- db$coords_minimal
 template <- read_lu(1991)
 # one commit per ensemble
 for (dir in unique(imported[["maps"]])) {
@@ -150,7 +150,8 @@ changes <- lapply(
 
 #| label: fom
 figure_of_merit_of <- function(by_transition = FALSE) {
-  db$figure_of_merit_v(
+  figure_of_merit_v(
+    db,
     id_period_anterior = 2L,
     id_period_post = 3L,
     id_run_reference = ID_RUN_OBSERVED,
@@ -269,35 +270,24 @@ rbind(
 #' cells with exponential decay.
 
 #| label: fuzzy
-# the forked workers must not touch the database connection
-coords_minimal <- db$coords_minimal
-map_of <- function(classes) {
-  data.table(id_coord = cells[["id_coord"]], id_lulc = classes) |>
-    tabular_to_raster(coords_minimal)
-}
-map_1991 <- map_of(cells[["anterior"]])
-map_1999 <- map_of(cells[["observed"]])
-built_similarity <- function(run) {
-  simulated <- map_of(maps_1999[[as.character(run)]])
-  similarity_from <- function(class) {
-    calc_transition_similarity(
-      map_1991,
-      map_1999,
-      simulated,
-      from_class = class,
-      to_class = LULC_CLASSES[["built"]],
-      window_size = 11L,
-      use_exp_decay = TRUE,
-      decay_divisor = 2
-    )[["similarity"]]
-  }
-  data.table(id_run = run, `1->2` = similarity_from(1L), `3->2` = similarity_from(3L))
-}
 fuzzy_ensemble <-
-  parallel::mclapply(members[["id_run"]], built_similarity, mc.cores = N_WORKERS) |>
+  local({
+    mirai::daemons(N_WORKERS)
+    on.exit(mirai::daemons(0))
+    map_evoland(
+      as.list(members[["id_run"]]),
+      \(item, db, ...) evoland.plus::trans_similarity_v(db, id_run_simulated = item, ...),
+      parent_db = db,
+      id_period_anterior = 2L,
+      id_period_post = 3L,
+      id_run_reference = ID_RUN_OBSERVED
+    )
+  }) |>
   rbindlist() |>
+  _[id_lulc_posterior == LULC_CLASSES[["built"]]] |>
   _[labels, on = "id_run"] |>
-  _[, .(`1->2` = mean(`1->2`), `3->2` = mean(`3->2`)), keyby = ensemble]
+  dcast(ensemble ~ id_lulc_anterior, value.var = "similarity", fun.aggregate = mean) |>
+  setnames(c("1", "3"), c("1->2", "3->2"))
 fuzzy_ensemble
 
 #' # Estimator × allocator variance decomposition
@@ -353,7 +343,7 @@ dir.create(RESULTS_DIR, showWarnings = FALSE)
 viable <- viable_transitions(db)
 potentials <-
   ESTIMATORS[, setNames(id_run, id_run)] |>
-  lapply(\(run) potentials_long(db$adjusted_trans_pot_v(3L, id_run = run), viable)) |>
+  lapply(\(run) potentials_long(trans_pot_v(db, 3L, id_run = run), viable)) |>
   rbindlist(idcol = "id_run_parent") |>
   _[, id_run_parent := as.integer(id_run_parent)]
 

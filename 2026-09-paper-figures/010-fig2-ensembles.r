@@ -70,16 +70,17 @@ cells <- lulc[id_period == 2L, .(id_coord, anterior = id_lulc)][
 #| label: calibrate
 declare_predictors(names(drivers), db)
 db$pred_data_t <- predictor_rows(drivers, db) |> as_pred_data_t()
-db$set_neighbors(max_distance = 1000, distance_breaks = c(0, 300, 1000), quiet = TRUE)
-db$generate_neighbor_predictors()
+add_predictor_neighbors(db, distance_breaks = c(0, 300, 1000))
 
-db$trans_meta_t <- create_trans_meta_t(
-  db$trans_v(),
+db$trans_meta_t <- derive_trans_meta_t(db)
+db$trans_viability_t <- derive_trans_viability_t(
+  db,
   min_cardinality_abs = 10,
   exclude_anterior = LAKE
 )
-db$set_full_trans_preds()
-trans_models <- db$fit_full_models(
+db$trans_preds_t <- derive_trans_preds_t(db)
+trans_models <- fit_full_models(
+  db,
   learner = mlr3::lrn("classif.ranger", num.trees = 500, min.node.size = 50)
 )
 db$trans_models_t <- trans_models
@@ -87,7 +88,7 @@ viable <- keep_modeled_transitions(db, trans_models)
 viable
 
 # single cells, since the process changes cells independently; only uPAM uses the estimates
-alloc_params_estimated <- db$create_alloc_params_t()
+alloc_params_estimated <- derive_alloc_params_t(db)
 alloc_params_estimated
 alloc_params_single <-
   copy(alloc_params_estimated)[,
@@ -165,8 +166,7 @@ allocate_runs <- function(name, allocator) {
     allocator = allocator,
     select_score = "no.crossval",
     select_maximize = TRUE,
-    id_run = runs_of(name),
-    update_neighbors = FALSE
+    id_run = runs_of(name)
   )
 }
 
@@ -243,7 +243,7 @@ if (is_dinamica_reused) {
 #' totals of period 3 as demand, and only the viable transitions as allowed conversions.
 
 #| label: class-probabilities
-adjusted <- db$adjusted_trans_pot_v(3L, id_run = 0L)
+adjusted <- trans_pot_v(db, 3L, id_run = 0L)
 potentials <- potentials_long(adjusted, viable)
 class_probs <- class_probability_raster(potentials, cells, CLASSES, db$coords_minimal)
 class_totals <- cells[, tabulate(observed, length(CLASSES))]
@@ -401,7 +401,8 @@ cells[changes_deterministic, on = "id_coord", deterministic := i.simulated]
 #' # Figure of merit
 
 #| label: fom
-fom <- db$figure_of_merit_v(
+fom <- figure_of_merit_v(
+  db,
   id_period_anterior = 2L,
   id_period_post = 3L,
   id_run_reference = ID_RUN_OBSERVED,
@@ -452,7 +453,8 @@ eligible <- cells[anterior %in% viable[["id_lulc_anterior"]]]
 outcomes <- scored_outcomes(cells, eligible[["id_coord"]], truth)
 
 brier_of_runs <- function(ensembles) {
-  scores <- db$brier_score_v(
+  scores <- brier_score_v(
+    db,
     id_period_anterior = 2L,
     id_period_post = 3L,
     id_run_reference = ID_RUN_OBSERVED,

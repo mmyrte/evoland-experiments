@@ -34,17 +34,16 @@ ef <- terra::rast(file.path(DATA_DIR, paste0("ef_00", 1:3, ".tif"))) |>
 #' # Domain
 
 #| label: domain
-db$lulc_meta_t <- create_lulc_meta_t(list(
+db$lulc_meta_t <- as_lulc_meta_t(list(
   forest = list(pretty_name = "Forest", src_classes = 1L),
   built = list(pretty_name = "Built", src_classes = 2L),
   other = list(pretty_name = "Other", src_classes = 3L)
 ))
 
-db$coords_t <- create_coords_t_square(
-  epsg = 26986L,
-  extent = terra::ext(lu),
-  resolution = terra::res(lu)[1]
-)
+# the study area covers 53 % of its bounding rectangle
+coords <- as_coords_t(lu)[!is.na(terra::values(lu[[1]], mat = FALSE))]
+db$coords_t <- coords
+db$row_count("coords_t")
 
 # the periods differ in length, which has no effect, since the demand is given as counts
 db$periods_t <- as_periods_t(data.table(
@@ -58,7 +57,7 @@ db$periods_t
 #' # Data
 
 #| label: lulc
-lulc <- extract_using_coords_t(lu, db$coords_t)[, .(
+lulc <- terra::extract(lu, coords)[, .(
   id_coord,
   id_period = ID_PERIODS[sub("lu_", "", layer)],
   id_lulc = as.integer(value)
@@ -68,14 +67,6 @@ lulc[, .N, keyby = .(id_period, id_lulc)]
 db$lulc_data_t <-
   lulc[id_period <= 2L, .(id_run = 0L, id_coord, id_period, id_lulc)] |>
   as_lulc_data_t()
-
-#' Only the coordinates with land use are kept: the study area covers 53 % of its bounding
-#' rectangle.
-
-#| label: prune-coords
-as_coords_t(db$fetch("coords_t"))[id_coord %in% lulc[["id_coord"]]] |>
-  db$commit("coords_t", method = "overwrite")
-db$row_count("coords_t")
 
 #' The factors are static (period 0). evoland adds the number of cells of each class within 150 m
 #' and between 150 and 500 m.
@@ -88,9 +79,9 @@ pretty_names <- list(
 db$pred_meta_t <-
   lapply(pretty_names, \(name) list(pretty_name = name, data_type = "float")) |>
   setNames(names(ef)) |>
-  create_pred_meta_t()
+  as_pred_meta_t()
 db$pred_data_t <-
-  extract_using_coords_t(ef, db$coords_minimal)[, .(
+  terra::extract(ef, coords)[, .(
     id_coord,
     id_run = 0L,
     id_period = 0L,
@@ -99,18 +90,16 @@ db$pred_data_t <-
   )] |>
   as_pred_data_t()
 
-timed("evoland", "neighbours", {
-  db$set_neighbors(max_distance = 500, distance_breaks = c(0, 150, 500), quiet = TRUE)
-  db$generate_neighbor_predictors()
-})
+add_predictor_neighbors(db, distance_breaks = c(0, 150, 500))
 db$pred_meta_t
 
 #' # Transitions and allocation parameters, from 1985 → 1991
 
 #| label: trans-meta
-db$trans_meta_t <- create_trans_meta_t(db$trans_v(), min_cardinality_abs = 20)
-db$trans_meta_t
-db$set_full_trans_preds()
+db$trans_meta_t <- derive_trans_meta_t(db)
+db$trans_viability_t <- derive_trans_viability_t(db, min_cardinality_abs = 20)
+trans_meta_v(db)
+db$trans_preds_t <- derive_trans_preds_t(db)
 viable <- viable_transitions(db)
 
 #| label: runs
@@ -141,7 +130,7 @@ db$lulc_data_t <-
   as_lulc_data_t()
 
 #| label: alloc-params
-db$alloc_params_t <- timed("evoland", "alloc_params", db$create_alloc_params_t())
+db$alloc_params_t <- timed("evoland", "alloc_params", derive_alloc_params_t(db))
 db$alloc_params_t
 db$alloc_params_t[
   viable,
@@ -154,7 +143,7 @@ db$alloc_params_t[
     frac_expander,
     mean_patch_size,
     patch_size_variance,
-    patch_isometry
+    patch_elongation
   )
 ] |>
   fwrite(file.path(OUTPUTS_DIR, "alloc_params_viable.csv"))
@@ -203,13 +192,14 @@ calibrate_estimator <- function(name, id_run) {
   trans_models <- timed(
     "evoland",
     paste0("fit_", name),
-    db$fit_full_models(learner = learners[[name]], id_run = id_run)
+    fit_full_models(db, learner = learners[[name]], id_run = id_run)
   )
   db$trans_models_t <- trans_models
   timed(
     "evoland",
     paste0("predict_", name),
-    db$predict_trans_pot(
+    predict_trans_pot(
+      db,
       id_period_post = 3L,
       select_score = "no.crossval",
       select_maximize = TRUE,

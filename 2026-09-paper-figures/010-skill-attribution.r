@@ -34,27 +34,27 @@ dir.create(OUT_DIR, showWarnings = FALSE, recursive = TRUE)
 calibrate <- function(db, drivers) {
   declare_predictors(names(drivers), db)
   db$pred_data_t <- predictor_rows(drivers, db) |> as_pred_data_t()
-  db$set_neighbors(max_distance = 1000, distance_breaks = c(0, 300, 1000), quiet = TRUE)
-  db$generate_neighbor_predictors()
+  add_predictor_neighbors(db, distance_breaks = c(0, 300, 1000))
 
-  db$trans_meta_t <- create_trans_meta_t(
-    db$trans_v(),
+  db$trans_meta_t <- derive_trans_meta_t(db)
+  db$trans_viability_t <- derive_trans_viability_t(
+    db,
     min_cardinality_abs = 10,
     exclude_anterior = 4
   )
-  db$set_full_trans_preds()
+  db$trans_preds_t <- derive_trans_preds_t(db)
   db$trans_preds_t <-
     mlr3filters::FilterImportance$new(learner = mlr3::lrn("classif.rpart")) |>
-    db$get_pred_filter_score(filter = _) |>
+    derive_trans_preds_t(db, filter = _) |>
     _[,
       is_selected := frank(-importance, ties.method = "first") <= 4L,
       by = id_trans
     ]
 
-  models <- db$fit_full_models(learner = mlr3::lrn("classif.ranger", num.trees = 200))
+  models <- fit_full_models(db, learner = mlr3::lrn("classif.ranger", num.trees = 200))
   db$trans_models_t <- models
   viable <- keep_modeled_transitions(db, models)
-  db$alloc_params_t <- db$create_alloc_params_t()
+  db$alloc_params_t <- derive_alloc_params_t(db)
   viable
 }
 
@@ -104,7 +104,8 @@ register_runs <- function(db) {
 # the estimated potentials are predicted for the first group and copied to the others
 predict_potentials <- function(db) {
   id_first <- groups[1, id_parent]
-  db$predict_trans_pot(
+  predict_trans_pot(
+    db,
     id_period_post = 3L,
     select_score = "no.crossval",
     select_maximize = TRUE,
@@ -235,8 +236,7 @@ run_experiment <- function(n_grid) {
     allocator = alloc_clumpy_spec(avoid_aggregation = TRUE),
     select_score = "no.crossval",
     select_maximize = TRUE,
-    id_run = members[["id_run"]],
-    update_neighbors = FALSE
+    id_run = members[["id_run"]]
   )
   simulated <-
     db$fetch("lulc_data_t", where = "id_run > 1000 and id_period = 3")[,
@@ -255,7 +255,7 @@ run_experiment <- function(n_grid) {
     `adjusted potentials` = groups[, .(id_parent = id_parent[1]), by = potentials][,
       setNames(id_parent, potentials)
     ] |>
-      lapply(\(id) db$adjusted_trans_pot_v(3L, id_run = id) |> potentials_long(viable)),
+      lapply(\(id) trans_pot_v(db, 3L, id_run = id) |> potentials_long(viable)),
     truth = list(`oracle, all four transitions` = truth[, .(id_coord, class, p = q)]),
     `uniform forecast` = list(none = uniform_forecast(eligible, rates)),
     persistence = list(none = truth[0, .(id_coord, class, p = q)])
@@ -267,7 +267,8 @@ run_experiment <- function(n_grid) {
     }) |>
     rbindlist(idcol = "stage")
 
-  realised <- db$brier_score_v(
+  realised <- brier_score_v(
+    db,
     id_period_anterior = 2L,
     id_period_post = 3L,
     id_run_reference = ID_RUN_OBSERVED,

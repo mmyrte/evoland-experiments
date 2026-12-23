@@ -41,7 +41,7 @@ viable_transitions(db)
 
 \item{id_period}{Period the predictors belong to; 0 for static ones.}
 
-\item{models}{The table of fitted models returned by the method \code{fit_full_models()} of \code{db}.}
+\item{models}{The table of fitted models returned by \code{\link[evoland.plus:fit_full_models]{evoland.plus::fit_full_models()}}.}
 }
 \value{
 \code{create_synthetic_db()}: the \code{evoland_db}. \code{maps_to_long()}: a data.table of \code{id_coord},

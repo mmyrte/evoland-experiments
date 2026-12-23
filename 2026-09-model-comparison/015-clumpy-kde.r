@@ -34,39 +34,25 @@ viable <- viable_transitions(db)
 #' cells in 1991 with their predictors.
 
 #| label: data
-id_preds <-
-  db$trans_preds_t[id_run == 0L & is_selected == TRUE] |>
-  with(split(id_pred, id_trans))
-training_table <- function(id_trans) {
-  db$pred_wide_train_v(
-    id_trans = id_trans,
-    id_pred = sort(id_preds[[as.character(id_trans)]])
-  )
-}
-
-write_class_data <- function(anterior, transitions) {
-  # the tables of the transitions of a class have the same cells and predictors
-  tables <- lapply(transitions[["id_trans"]], training_table)
-  made_transition <-
-    setNames(tables, transitions[["id_lulc_posterior"]]) |>
-    lapply(\(x) x[did_transition == TRUE, .(id_coord)]) |>
-    rbindlist(idcol = "final")
-  train <- tables[[1]][, !c("did_transition", "id_period_anterior")][,
-    final := anterior
-  ][
-    made_transition,
-    on = "id_coord",
-    final := as.integer(i.final)
+cells_1985 <- pred_wide_v(db, id_period_anterior = 1L)
+cells_1991 <- pred_wide_v(db, id_period_anterior = 2L)
+# evoland.plus selects the same predictors for every transition
+write_class_data <- function(anterior, posterior) {
+  not_predictors <- c("id_period_anterior", "id_lulc_anterior", "id_lulc_posterior")
+  train <- cells_1985[
+    id_lulc_anterior == anterior
+  ][,
+    # a class change without a viable transition counts as persistence
+    final := fifelse(id_lulc_posterior %in% posterior, id_lulc_posterior, id_lulc_anterior)
+  ][,
+    !..not_predictors
   ]
   fwrite(train, file.path(work_dir, sprintf("train_%d.csv", anterior)))
-  db$pred_wide_predict_v(
-    id_trans = transitions[["id_trans"]][1],
-    id_period_anterior = 2L
-  )[, !"id_lulc"] |>
+  cells_1991[id_lulc_anterior == anterior, !..not_predictors] |>
     fwrite(file.path(work_dir, sprintf("pred_%d.csv", anterior)))
   train[, .(cells = .N), by = final]
 }
-viable[, write_class_data(id_lulc_anterior, .SD), keyby = .(id_lulc_anterior)]
+viable[, write_class_data(.BY[[1]], id_lulc_posterior), keyby = .(id_lulc_anterior)]
 
 #' # Fit and predict
 

@@ -60,7 +60,7 @@ if (requireNamespace("evoland.plus", quietly = TRUE)) {
       similarity_of_differences(grid, anterior, observed, simulated, from, from + 1L)[[
         "similarity"
       ]],
-      evoland.plus::calc_transition_similarity(
+      evoland.plus:::trans_similarity(
         as_rast(anterior),
         as_rast(observed),
         as_rast(simulated),

@@ -57,8 +57,7 @@ allocate(
   allocator = alloc_greedy_spec(arbitration = "ordered", order = priority[["id_trans"]]),
   select_score = "no.crossval",
   select_maximize = TRUE,
-  id_run = checks[["id_run_greedy"]],
-  update_neighbors = FALSE
+  id_run = checks[["id_run_greedy"]]
 )
 
 #' # Comparison
@@ -93,7 +92,8 @@ compare_maps <- function(id_run_greedy, id_run_lulcc) {
   )]
 }
 
-fom <- db$figure_of_merit_v(
+fom <- figure_of_merit_v(
+  db,
   id_period_anterior = 2L,
   id_period_post = 3L,
   id_run_reference = ID_RUN_OBSERVED,

@@ -18,7 +18,6 @@
 
 #| label: setup
 #| output: false
-library(evoland.plus)
 source("2026-09-model-comparison/common.r")
 reset_timings("dinamica-native")
 
@@ -39,7 +38,7 @@ file.copy(
 # single-threaded, because the parallel CalcWOfEProbabilityMap of Dinamica 8.11.2 gives other
 # probabilities from run to run
 run_dinamica <- function(script) {
-  exec_dinamica(
+  evoland.plus:::exec_dinamica(
     file.path(work_dir, script),
     additional_args = c(
       "-disable-parallel-steps",
@@ -89,7 +88,7 @@ tables <- list(
     `To*` = id_lulc_posterior,
     Mean_Patch_Size = mean_patch_size,
     Patch_Size_Variance = patch_size_variance,
-    Patch_Isometry = patch_isometry
+    Patch_Isometry = evoland.plus:::isometry_from_elongation(patch_elongation)
   )]
 )
 Map(\(x, name) fwrite(x, file.path(work_dir, paste0(name, ".csv"))), tables, names(tables)) |>

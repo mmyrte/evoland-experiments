@@ -22,7 +22,7 @@ library(data.table)
 library(ggplot2)
 library(mlr3learners)
 
-options(evoland.ducklake_db_append_warning = FALSE)
+options(evoland.plus.ducklake_db_append_warning = FALSE)
 
 GRID_SIZES <- c(30L, 90L)
 LANDSCAPE_SEEDS <- c(1337L, 2024L, 4711L)
@@ -92,8 +92,7 @@ set_predictors <- function(db, drivers, anterior_maps) {
   db$pred_data_t <-
     rbindlist(c(list(predictor_rows(static, db)), shares)) |>
     as_pred_data_t()
-  db$set_neighbors(max_distance = 1000, distance_breaks = c(0, 300, 1000), quiet = TRUE)
-  db$generate_neighbor_predictors()
+  add_predictor_neighbors(db, distance_breaks = c(0, 300, 1000))
 }
 
 # the pairs of transition and predictor in each feature set
@@ -105,7 +104,7 @@ make_feature_sets <- function(db, viable) {
     as_trans_preds_t()
   top_4 <-
     mlr3filters::FilterImportance$new(learner = mlr3::lrn("classif.rpart")) |>
-    db$get_pred_filter_score(filter = _) |>
+    derive_trans_preds_t(db, filter = _) |>
     _[
       order(-importance),
       .(id_pred = head(id_pred, 4L)),
@@ -122,7 +121,7 @@ make_feature_sets <- function(db, viable) {
 
 #| label: case
 fit_models <- function(db, id_run, learner) {
-  models <- db$fit_full_models(learner = learner, id_run = id_run)
+  models <- fit_full_models(db, learner = learner, id_run = id_run)
   is_failed <- vapply(models[["learner_full"]], is.null, logical(1))
   if (any(is_failed)) {
     stop("fit failed for id_trans ", toString(models[["id_trans"]][is_failed]), call. = FALSE)
@@ -156,8 +155,9 @@ run_case <- function(n_grid, landscape_seed, n_calib) {
     as_lulc_data_t()
   set_predictors(db, drivers, anterior_maps = maps[-target])
 
-  db$trans_meta_t <- create_trans_meta_t(
-    db$trans_v(),
+  db$trans_meta_t <- derive_trans_meta_t(db)
+  db$trans_viability_t <- derive_trans_viability_t(
+    db,
     min_cardinality_abs = 10,
     exclude_anterior = 4
   )
@@ -220,7 +220,7 @@ run_case <- function(n_grid, landscape_seed, n_calib) {
   references <-
     list(
       `truth, all four transitions` = truth[, .(id_coord, class, p = q)],
-      `oracle, viable transitions` = db$adjusted_trans_pot_v(target, id_run = id_run_oracle) |>
+      `oracle, viable transitions` = trans_pot_v(db, target, id_run = id_run_oracle) |>
         potentials_long(viable),
       `uniform forecast` = uniform_forecast(eligible, rates),
       persistence = truth[0, .(id_coord, class, p = q)]
@@ -262,7 +262,8 @@ run_case <- function(n_grid, landscape_seed, n_calib) {
         fit_seconds <- system.time(
           fit_models(db, id_run, LEARNERS[[learner]]())
         )[["elapsed"]]
-        db$predict_trans_pot(
+        predict_trans_pot(
+          db,
           id_period_post = target,
           select_score = "no.crossval",
           select_maximize = TRUE,
@@ -274,7 +275,7 @@ run_case <- function(n_grid, landscape_seed, n_calib) {
             id_run = id_run,
             where = glue::glue("id_period_post = {target}")
           ),
-          adjusted = db$adjusted_trans_pot_v(target, id_run = id_run)
+          adjusted = trans_pot_v(db, target, id_run = id_run)
         ) |>
           lapply(\(potentials) potentials_long(potentials, viable) |> score()) |>
           rbindlist(idcol = "stage") |>
@@ -347,7 +348,7 @@ parallel::clusterEvalQ(cl, {
   })
   # the workers are the parallelism
   setDTthreads(1L)
-  options(evoland.ducklake_db_append_warning = FALSE)
+  options(evoland.plus.ducklake_db_append_warning = FALSE)
   NULL
 })
 parallel::clusterExport(

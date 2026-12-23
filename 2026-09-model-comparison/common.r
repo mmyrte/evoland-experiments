@@ -142,12 +142,12 @@ allocate_crossing <- function(name, allocator) {
       allocator = allocator,
       select_score = "no.crossval",
       select_maximize = TRUE,
-      id_run = members[["id_run"]],
-      update_neighbors = FALSE
+      id_run = members[["id_run"]]
     ),
     note = paste(nrow(members), "realisations")
   )
-  db$figure_of_merit_v(
+  evoland.plus::figure_of_merit_v(
+    db,
     id_period_anterior = 2L,
     id_period_post = 3L,
     id_run_reference = ID_RUN_OBSERVED,

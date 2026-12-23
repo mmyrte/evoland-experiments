@@ -79,20 +79,21 @@ allocate_clumpy <- function(
     landscape = rep(1L, N_CELLS),
     nrow = N_SIDE,
     ncol = N_SIDE,
-    trans_from = 1L,
-    trans_to = 2L,
-    prob_cell = list(seq_len(N_CELLS)),
-    prob_value = list(p),
-    area_mean = area,
-    area_var = sd^2,
-    elongation = 0.3,
-    target_rate = mean(p),
-    method = c(uSAM = 0L, uPAM = 1L)[[method]],
-    batch_size = batch_size,
-    rarefy = TRUE,
-    shuffle = TRUE,
+    transitions = data.table(
+      id_trans = 1L,
+      id_lulc_anterior = 1L,
+      id_lulc_posterior = 2L,
+      quota = as.integer(round(sum(p))),
+      mean_patch_size = area,
+      patch_size_variance = sd^2,
+      patch_elongation = 0.3
+    ),
+    potentials = data.table(id_trans = 1L, cell = seq_len(N_CELLS), value = p),
+    method = method,
+    area_dist = "normal",
     avoid_aggregation = avoid_aggregation,
-    area_dist = 1L
+    batch_size = batch_size,
+    n_bins = 100L
   )
 }
 
