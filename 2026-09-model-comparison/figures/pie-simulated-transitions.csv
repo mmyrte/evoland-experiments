@@ -4,11 +4,11 @@ logistic regression × CLUMPY,1->2,2184.85
 logistic regression × CLUMPY,3->1,944.55
 logistic regression × CLUMPY,1->3,424.25
 logistic regression × CLUMPY,2->3,134
-logistic regression × Dinamica,3->2,1063
-logistic regression × Dinamica,1->3,422
-logistic regression × Dinamica,1->2,2182
-logistic regression × Dinamica,3->1,943
-logistic regression × Dinamica,2->3,133
+logistic regression × Dinamica,1->3,423
+logistic regression × Dinamica,3->1,944
+logistic regression × Dinamica,1->2,2183
+logistic regression × Dinamica,3->2,1064
+logistic regression × Dinamica,2->3,134
 logistic regression × greedy,1->3,423
 logistic regression × greedy,3->1,944
 logistic regression × greedy,1->2,2183
@@ -26,11 +26,11 @@ random forest × CLUMPY,1->2,2184.25
 random forest × CLUMPY,3->1,945.25
 random forest × CLUMPY,3->2,1064.9
 random forest × CLUMPY,2->3,134
-random forest × Dinamica,3->1,943
-random forest × Dinamica,1->2,2182
-random forest × Dinamica,1->3,422
-random forest × Dinamica,3->2,1063
-random forest × Dinamica,2->3,133
+random forest × Dinamica,3->1,944
+random forest × Dinamica,1->2,2183
+random forest × Dinamica,3->2,1064
+random forest × Dinamica,1->3,423
+random forest × Dinamica,2->3,134
 random forest × greedy,3->2,1064
 random forest × greedy,3->1,944
 random forest × greedy,1->3,423
@@ -48,11 +48,11 @@ Weights of Evidence × CLUMPY,1->2,2184.65
 Weights of Evidence × CLUMPY,3->2,1064.8
 Weights of Evidence × CLUMPY,2->3,134
 Weights of Evidence × CLUMPY,1->3,424
-Weights of Evidence × Dinamica,3->1,943
-Weights of Evidence × Dinamica,1->2,2182
-Weights of Evidence × Dinamica,1->3,422
-Weights of Evidence × Dinamica,3->2,1063
-Weights of Evidence × Dinamica,2->3,133
+Weights of Evidence × Dinamica,3->1,944
+Weights of Evidence × Dinamica,2->3,134
+Weights of Evidence × Dinamica,3->2,1064
+Weights of Evidence × Dinamica,1->2,2183
+Weights of Evidence × Dinamica,1->3,423
 Weights of Evidence × greedy,1->3,423
 Weights of Evidence × greedy,3->1,944
 Weights of Evidence × greedy,1->2,2183
@@ -70,11 +70,11 @@ naive Bayes × CLUMPY,3->1,944.4
 naive Bayes × CLUMPY,1->3,423.85
 naive Bayes × CLUMPY,3->2,1064.45
 naive Bayes × CLUMPY,2->3,134
-naive Bayes × Dinamica,1->2,2182
-naive Bayes × Dinamica,3->2,1063
-naive Bayes × Dinamica,3->1,943
-naive Bayes × Dinamica,1->3,422
-naive Bayes × Dinamica,2->3,133
+naive Bayes × Dinamica,1->2,2183
+naive Bayes × Dinamica,3->1,944
+naive Bayes × Dinamica,3->2,1064
+naive Bayes × Dinamica,1->3,423
+naive Bayes × Dinamica,2->3,134
 naive Bayes × greedy,1->3,423
 naive Bayes × greedy,3->1,944
 naive Bayes × greedy,3->2,1064
@@ -88,25 +88,25 @@ naive Bayes × Ordered,1->2,2558
 naive Bayes × Ordered,3->2,547
 naive Bayes × CLUMondo,3->2,1571.55
 naive Bayes × CLUMondo,1->2,1466.45
-Bayes-eKDE × CLUMPY,3->1,944.5
+Bayes-eKDE × CLUMPY,3->2,1064.9
+Bayes-eKDE × CLUMPY,3->1,944.25
+Bayes-eKDE × CLUMPY,1->2,2184.3
 Bayes-eKDE × CLUMPY,2->3,134
-Bayes-eKDE × CLUMPY,1->2,2185
-Bayes-eKDE × CLUMPY,3->2,1065.7
-Bayes-eKDE × CLUMPY,1->3,423.65
-Bayes-eKDE × Dinamica,3->1,943
-Bayes-eKDE × Dinamica,1->2,2182
-Bayes-eKDE × Dinamica,3->2,1063
-Bayes-eKDE × Dinamica,2->3,133
-Bayes-eKDE × Dinamica,1->3,422
+Bayes-eKDE × CLUMPY,1->3,423.75
+Bayes-eKDE × Dinamica,3->1,944
+Bayes-eKDE × Dinamica,1->2,2183
+Bayes-eKDE × Dinamica,3->2,1064
+Bayes-eKDE × Dinamica,2->3,134
+Bayes-eKDE × Dinamica,1->3,423
 Bayes-eKDE × greedy,3->2,1064
 Bayes-eKDE × greedy,1->3,423
 Bayes-eKDE × greedy,3->1,944
 Bayes-eKDE × greedy,1->2,2183
 Bayes-eKDE × greedy,2->3,134
-Bayes-eKDE × CLUE-S,3->2,1438.85
+Bayes-eKDE × CLUE-S,3->2,1438.2
 Bayes-eKDE × CLUE-S,3->1,24
-Bayes-eKDE × CLUE-S,1->2,1632.95
-Bayes-eKDE × CLUE-S,2->3,16
+Bayes-eKDE × CLUE-S,1->2,1635.25
+Bayes-eKDE × CLUE-S,2->3,17
 Bayes-eKDE × CLUE-S,1->3,3
 Bayes-eKDE × Ordered,3->2,1262
 Bayes-eKDE × Ordered,3->1,189
@@ -125,8 +125,8 @@ lulcc GLM × Ordered (as shipped),3->1,711.35
 CLUinPy logistic × CLUMondo (as shipped),1->2,1691
 CLUinPy logistic × CLUMondo (as shipped),3->2,1416.7
 CLUinPy logistic × CLUMondo (as shipped),3->1,57
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),1->3,422
 Dinamica WoE × Dinamica (simulate.ego) (as shipped),3->1,943
 Dinamica WoE × Dinamica (simulate.ego) (as shipped),3->2,1063
 Dinamica WoE × Dinamica (simulate.ego) (as shipped),1->2,2182
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),1->3,422
 Dinamica WoE × Dinamica (simulate.ego) (as shipped),2->3,133

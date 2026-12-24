@@ -1,33 +1,33 @@
 metric,component,share
-figure_of_merit,estimator,0.419746718471941
-figure_of_merit,allocator,0.341966619362121
-figure_of_merit,interaction,0.114780500694288
-figure_of_merit,replicate (stochastic),0.123506161471651
-ksim,estimator,0.320326820615467
-ksim,allocator,0.502174933986847
-ksim,interaction,0.0767292250707391
-ksim,replicate (stochastic),0.100769020326947
-fks_r2,estimator,0.563928770530069
-fks_r2,allocator,0.149587467308727
-fks_r2,interaction,0.166133311085489
-fks_r2,replicate (stochastic),0.120350451075716
-fks_r4,estimator,0.580811713350052
-fks_r4,allocator,0.099589760521666
-fks_r4,interaction,0.204370515092042
-fks_r4,replicate (stochastic),0.11522801103624
-similarity_of_differences,estimator,0.218990609058664
-similarity_of_differences,allocator,0.67589441115064
-similarity_of_differences,interaction,0.0854584128654262
-similarity_of_differences,replicate (stochastic),0.01965656692527
-allocation_disagreement,estimator,0.00206761847019936
-allocation_disagreement,allocator,0.990203411993939
-allocation_disagreement,interaction,0.0047251694598899
-allocation_disagreement,replicate (stochastic),0.0030038000759719
-auc_transition,estimator,0.41017264570046
-auc_transition,allocator,0.337159261730129
-auc_transition,interaction,0.0972205433541849
-auc_transition,replicate (stochastic),0.155447549215227
-brier,estimator,0.00351938454662989
-brier,allocator,0.991367185596697
-brier,interaction,0.00212679717340441
-brier,replicate (stochastic),0.00298663268326828
+figure_of_merit,estimator,0.417166258899118
+figure_of_merit,allocator,0.349058679428302
+figure_of_merit,interaction,0.11801312892323
+figure_of_merit,replicate (stochastic),0.11576193274935
+ksim,estimator,0.317047536749824
+ksim,allocator,0.509482121016623
+ksim,interaction,0.0795927048113781
+ksim,replicate (stochastic),0.0938776374221746
+fks_r2,estimator,0.542788277067813
+fks_r2,allocator,0.161424719076762
+fks_r2,interaction,0.174372621548879
+fks_r2,replicate (stochastic),0.121414382306546
+fks_r4,estimator,0.561369318516556
+fks_r4,allocator,0.110287513271468
+fks_r4,interaction,0.212932684940157
+fks_r4,replicate (stochastic),0.11541048327182
+similarity_of_differences,estimator,0.207023830248727
+similarity_of_differences,allocator,0.686019050303151
+similarity_of_differences,interaction,0.0882058078219497
+similarity_of_differences,replicate (stochastic),0.0187513116261724
+allocation_disagreement,estimator,0.00197810522899514
+allocation_disagreement,allocator,0.990388594080703
+allocation_disagreement,interaction,0.00474309357219356
+allocation_disagreement,replicate (stochastic),0.0028902071181086
+auc_transition,estimator,0.407146048432726
+auc_transition,allocator,0.349119124755664
+auc_transition,interaction,0.097846238488631
+auc_transition,replicate (stochastic),0.145888588322979
+brier,estimator,0.00338913489389599
+brier,allocator,0.991601973128747
+brier,interaction,0.00216015670789065
+brier,replicate (stochastic),0.00284873526946631
