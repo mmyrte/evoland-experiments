@@ -1,18 +1,13 @@
 forecast,hits_false_alarms,hits,threshold
 Bayes-eKDE × CLUE-S,0,0,Inf
-Bayes-eKDE × CLUE-S,3107,363,1
+Bayes-eKDE × CLUE-S,3108,363,1
 Bayes-eKDE × CLUE-S,3109,363,0.95
-Bayes-eKDE × CLUE-S,3110,363,0.9
-Bayes-eKDE × CLUE-S,3111,363,0.8
-Bayes-eKDE × CLUE-S,3112,363,0.7
-Bayes-eKDE × CLUE-S,3113,363,0.65
-Bayes-eKDE × CLUE-S,3114,363,0.6
-Bayes-eKDE × CLUE-S,3115,363,0.5
-Bayes-eKDE × CLUE-S,3116,363,0.45
-Bayes-eKDE × CLUE-S,3117,364,0.4
-Bayes-eKDE × CLUE-S,3118,364,0.35
-Bayes-eKDE × CLUE-S,3119,365,0.25
-Bayes-eKDE × CLUE-S,3120,365,0.15
+Bayes-eKDE × CLUE-S,3113,363,0.9
+Bayes-eKDE × CLUE-S,3116,363,0.85
+Bayes-eKDE × CLUE-S,3117,363,0.7
+Bayes-eKDE × CLUE-S,3119,364,0.55
+Bayes-eKDE × CLUE-S,3121,365,0.2
+Bayes-eKDE × CLUE-S,3122,365,0.1
 Bayes-eKDE × CLUE-S,3123,365,0.05
 Bayes-eKDE × CLUE-S,113563,4756,0
 Bayes-eKDE × CLUMondo,0,0,Inf
@@ -27,48 +22,48 @@ Bayes-eKDE × CLUMondo,3053,361,0.1
 Bayes-eKDE × CLUMondo,3054,362,0.05
 Bayes-eKDE × CLUMondo,113563,4756,0
 Bayes-eKDE × CLUMPY,0,0,Inf
-Bayes-eKDE × CLUMPY,9,0,1
-Bayes-eKDE × CLUMPY,13,0,0.95
-Bayes-eKDE × CLUMPY,18,0,0.9
-Bayes-eKDE × CLUMPY,23,1,0.85
-Bayes-eKDE × CLUMPY,32,2,0.8
-Bayes-eKDE × CLUMPY,47,2,0.75
-Bayes-eKDE × CLUMPY,77,6,0.7
-Bayes-eKDE × CLUMPY,115,10,0.65
-Bayes-eKDE × CLUMPY,170,16,0.6
-Bayes-eKDE × CLUMPY,259,34,0.55
-Bayes-eKDE × CLUMPY,375,48,0.5
-Bayes-eKDE × CLUMPY,575,73,0.45
-Bayes-eKDE × CLUMPY,932,111,0.4
-Bayes-eKDE × CLUMPY,1507,169,0.35
-Bayes-eKDE × CLUMPY,2560,305,0.3
-Bayes-eKDE × CLUMPY,4460,509,0.25
-Bayes-eKDE × CLUMPY,7815,850,0.2
-Bayes-eKDE × CLUMPY,13664,1351,0.15
-Bayes-eKDE × CLUMPY,23350,2099,0.1
-Bayes-eKDE × CLUMPY,39056,3065,0.05
+Bayes-eKDE × CLUMPY,14,0,1
+Bayes-eKDE × CLUMPY,15,0,0.95
+Bayes-eKDE × CLUMPY,16,0,0.9
+Bayes-eKDE × CLUMPY,18,0,0.85
+Bayes-eKDE × CLUMPY,26,0,0.8
+Bayes-eKDE × CLUMPY,45,2,0.75
+Bayes-eKDE × CLUMPY,69,5,0.7
+Bayes-eKDE × CLUMPY,112,12,0.65
+Bayes-eKDE × CLUMPY,163,19,0.6
+Bayes-eKDE × CLUMPY,262,29,0.55
+Bayes-eKDE × CLUMPY,375,41,0.5
+Bayes-eKDE × CLUMPY,567,75,0.45
+Bayes-eKDE × CLUMPY,908,121,0.4
+Bayes-eKDE × CLUMPY,1492,185,0.35
+Bayes-eKDE × CLUMPY,2542,294,0.3
+Bayes-eKDE × CLUMPY,4484,501,0.25
+Bayes-eKDE × CLUMPY,7857,804,0.2
+Bayes-eKDE × CLUMPY,13629,1288,0.15
+Bayes-eKDE × CLUMPY,23378,2067,0.1
+Bayes-eKDE × CLUMPY,39052,3082,0.05
 Bayes-eKDE × CLUMPY,113563,4756,0
 Bayes-eKDE × Dinamica,0,0,Inf
-Bayes-eKDE × Dinamica,19,2,1
-Bayes-eKDE × Dinamica,28,3,0.95
-Bayes-eKDE × Dinamica,43,5,0.9
-Bayes-eKDE × Dinamica,66,8,0.85
-Bayes-eKDE × Dinamica,104,12,0.8
-Bayes-eKDE × Dinamica,152,14,0.75
-Bayes-eKDE × Dinamica,221,23,0.7
-Bayes-eKDE × Dinamica,338,39,0.65
-Bayes-eKDE × Dinamica,502,60,0.6
-Bayes-eKDE × Dinamica,713,83,0.55
-Bayes-eKDE × Dinamica,1067,125,0.5
-Bayes-eKDE × Dinamica,1647,185,0.45
-Bayes-eKDE × Dinamica,2454,288,0.4
-Bayes-eKDE × Dinamica,3599,405,0.35
-Bayes-eKDE × Dinamica,5086,553,0.3
-Bayes-eKDE × Dinamica,7155,739,0.25
-Bayes-eKDE × Dinamica,10055,975,0.2
-Bayes-eKDE × Dinamica,13963,1334,0.15
-Bayes-eKDE × Dinamica,19460,1782,0.1
-Bayes-eKDE × Dinamica,28188,2393,0.05
+Bayes-eKDE × Dinamica,25,2,1
+Bayes-eKDE × Dinamica,34,3,0.95
+Bayes-eKDE × Dinamica,45,4,0.9
+Bayes-eKDE × Dinamica,67,8,0.85
+Bayes-eKDE × Dinamica,106,10,0.8
+Bayes-eKDE × Dinamica,153,16,0.75
+Bayes-eKDE × Dinamica,222,21,0.7
+Bayes-eKDE × Dinamica,323,38,0.65
+Bayes-eKDE × Dinamica,487,52,0.6
+Bayes-eKDE × Dinamica,722,73,0.55
+Bayes-eKDE × Dinamica,1086,114,0.5
+Bayes-eKDE × Dinamica,1625,165,0.45
+Bayes-eKDE × Dinamica,2376,250,0.4
+Bayes-eKDE × Dinamica,3497,368,0.35
+Bayes-eKDE × Dinamica,5040,535,0.3
+Bayes-eKDE × Dinamica,7175,753,0.25
+Bayes-eKDE × Dinamica,10068,1024,0.2
+Bayes-eKDE × Dinamica,14005,1370,0.15
+Bayes-eKDE × Dinamica,19560,1807,0.1
+Bayes-eKDE × Dinamica,28344,2410,0.05
 Bayes-eKDE × Dinamica,113563,4756,0
 Bayes-eKDE × greedy,0,0,Inf
 Bayes-eKDE × greedy,4748,513,1
@@ -83,25 +78,23 @@ CLUinPy logistic × CLUMondo (as shipped),3165,363,0.85
 CLUinPy logistic × CLUMondo (as shipped),3167,363,0.05
 CLUinPy logistic × CLUMondo (as shipped),113563,4756,0
 Dinamica WoE × Dinamica (simulate.ego) (as shipped),0,0,Inf
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),1,0,1
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),4,0,0.9
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),7,0,0.85
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),11,0,0.8
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),37,3,0.75
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),66,3,0.7
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),140,9,0.65
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),265,22,0.6
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),438,40,0.55
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),823,75,0.5
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),1306,120,0.45
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),2147,181,0.4
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),3409,297,0.35
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),4876,440,0.3
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),7862,691,0.25
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),10175,875,0.2
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),15731,1288,0.15
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),23031,1792,0.1
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),24530,1904,0.05
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),3,0,0.9
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),4,0,0.85
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),24,3,0.8
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),34,4,0.75
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),84,12,0.7
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),134,16,0.65
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),264,24,0.6
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),439,37,0.55
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),692,55,0.5
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),1335,110,0.45
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),1923,162,0.4
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),3364,273,0.35
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),4826,422,0.3
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),7300,599,0.25
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),11043,940,0.2
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),14055,1173,0.15
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),24668,1993,0.1
 Dinamica WoE × Dinamica (simulate.ego) (as shipped),113563,4756,0
 logistic regression × CLUE-S,0,0,Inf
 logistic regression × CLUE-S,3041,375,1
@@ -158,26 +151,26 @@ logistic regression × CLUMPY,24300,2104,0.1
 logistic regression × CLUMPY,47448,3359,0.05
 logistic regression × CLUMPY,113563,4756,0
 logistic regression × Dinamica,0,0,Inf
-logistic regression × Dinamica,1,0,1
-logistic regression × Dinamica,7,0,0.95
-logistic regression × Dinamica,9,0,0.9
-logistic regression × Dinamica,15,3,0.85
-logistic regression × Dinamica,19,4,0.8
-logistic regression × Dinamica,37,6,0.75
-logistic regression × Dinamica,91,13,0.7
-logistic regression × Dinamica,169,21,0.65
-logistic regression × Dinamica,285,31,0.6
-logistic regression × Dinamica,525,65,0.55
-logistic regression × Dinamica,879,106,0.5
-logistic regression × Dinamica,1419,152,0.45
-logistic regression × Dinamica,2155,227,0.4
-logistic regression × Dinamica,3285,356,0.35
-logistic regression × Dinamica,4761,537,0.3
-logistic regression × Dinamica,6810,738,0.25
-logistic regression × Dinamica,9655,1027,0.2
-logistic regression × Dinamica,13599,1360,0.15
-logistic regression × Dinamica,19904,1840,0.1
-logistic regression × Dinamica,31235,2604,0.05
+logistic regression × Dinamica,4,0,1
+logistic regression × Dinamica,5,0,0.95
+logistic regression × Dinamica,8,0,0.9
+logistic regression × Dinamica,11,0,0.85
+logistic regression × Dinamica,22,0,0.8
+logistic regression × Dinamica,43,2,0.75
+logistic regression × Dinamica,104,9,0.7
+logistic regression × Dinamica,170,18,0.65
+logistic regression × Dinamica,298,27,0.6
+logistic regression × Dinamica,530,51,0.55
+logistic regression × Dinamica,886,93,0.5
+logistic regression × Dinamica,1431,158,0.45
+logistic regression × Dinamica,2199,251,0.4
+logistic regression × Dinamica,3288,375,0.35
+logistic regression × Dinamica,4809,541,0.3
+logistic regression × Dinamica,6868,768,0.25
+logistic regression × Dinamica,9649,1024,0.2
+logistic regression × Dinamica,13690,1365,0.15
+logistic regression × Dinamica,19799,1843,0.1
+logistic regression × Dinamica,31146,2622,0.05
 logistic regression × Dinamica,113563,4756,0
 logistic regression × greedy,0,0,Inf
 logistic regression × greedy,4748,513,1
@@ -278,26 +271,26 @@ naive Bayes × CLUMPY,21863,2031,0.1
 naive Bayes × CLUMPY,35567,2951,0.05
 naive Bayes × CLUMPY,113563,4756,0
 naive Bayes × Dinamica,0,0,Inf
-naive Bayes × Dinamica,10,1,1
-naive Bayes × Dinamica,35,3,0.95
-naive Bayes × Dinamica,65,6,0.9
-naive Bayes × Dinamica,97,11,0.85
-naive Bayes × Dinamica,125,14,0.8
-naive Bayes × Dinamica,188,23,0.75
-naive Bayes × Dinamica,273,29,0.7
-naive Bayes × Dinamica,404,44,0.65
-naive Bayes × Dinamica,654,80,0.6
-naive Bayes × Dinamica,1029,123,0.55
-naive Bayes × Dinamica,1597,174,0.5
-naive Bayes × Dinamica,2357,241,0.45
-naive Bayes × Dinamica,3369,349,0.4
-naive Bayes × Dinamica,4660,482,0.35
-naive Bayes × Dinamica,6201,627,0.3
-naive Bayes × Dinamica,8064,775,0.25
-naive Bayes × Dinamica,10383,982,0.2
-naive Bayes × Dinamica,13382,1250,0.15
-naive Bayes × Dinamica,17384,1576,0.1
-naive Bayes × Dinamica,24583,2164,0.05
+naive Bayes × Dinamica,16,1,1
+naive Bayes × Dinamica,32,1,0.95
+naive Bayes × Dinamica,59,5,0.9
+naive Bayes × Dinamica,88,8,0.85
+naive Bayes × Dinamica,138,17,0.8
+naive Bayes × Dinamica,182,21,0.75
+naive Bayes × Dinamica,289,30,0.7
+naive Bayes × Dinamica,434,47,0.65
+naive Bayes × Dinamica,690,84,0.6
+naive Bayes × Dinamica,1029,125,0.55
+naive Bayes × Dinamica,1575,180,0.5
+naive Bayes × Dinamica,2320,252,0.45
+naive Bayes × Dinamica,3369,363,0.4
+naive Bayes × Dinamica,4600,475,0.35
+naive Bayes × Dinamica,6137,637,0.3
+naive Bayes × Dinamica,8009,819,0.25
+naive Bayes × Dinamica,10361,1030,0.2
+naive Bayes × Dinamica,13331,1287,0.15
+naive Bayes × Dinamica,17432,1644,0.1
+naive Bayes × Dinamica,24869,2185,0.05
 naive Bayes × Dinamica,113563,4756,0
 naive Bayes × greedy,0,0,Inf
 naive Bayes × greedy,4748,478,1
@@ -356,25 +349,24 @@ random forest × CLUMPY,23960,2118,0.1
 random forest × CLUMPY,43412,3283,0.05
 random forest × CLUMPY,113563,4756,0
 random forest × Dinamica,0,0,Inf
-random forest × Dinamica,1,0,0.95
-random forest × Dinamica,5,0,0.9
-random forest × Dinamica,16,0,0.85
-random forest × Dinamica,26,2,0.8
-random forest × Dinamica,48,2,0.75
-random forest × Dinamica,89,6,0.7
-random forest × Dinamica,153,13,0.65
-random forest × Dinamica,258,24,0.6
-random forest × Dinamica,458,47,0.55
-random forest × Dinamica,760,84,0.5
-random forest × Dinamica,1208,138,0.45
-random forest × Dinamica,1837,209,0.4
-random forest × Dinamica,2824,330,0.35
-random forest × Dinamica,4250,498,0.3
-random forest × Dinamica,6399,727,0.25
-random forest × Dinamica,9547,1011,0.2
-random forest × Dinamica,13895,1394,0.15
-random forest × Dinamica,20724,1959,0.1
-random forest × Dinamica,32362,2753,0.05
+random forest × Dinamica,3,1,0.9
+random forest × Dinamica,7,1,0.85
+random forest × Dinamica,19,2,0.8
+random forest × Dinamica,39,2,0.75
+random forest × Dinamica,77,5,0.7
+random forest × Dinamica,135,12,0.65
+random forest × Dinamica,246,26,0.6
+random forest × Dinamica,456,60,0.55
+random forest × Dinamica,702,93,0.5
+random forest × Dinamica,1131,129,0.45
+random forest × Dinamica,1850,208,0.4
+random forest × Dinamica,2833,306,0.35
+random forest × Dinamica,4299,476,0.3
+random forest × Dinamica,6513,738,0.25
+random forest × Dinamica,9561,1016,0.2
+random forest × Dinamica,13919,1413,0.15
+random forest × Dinamica,20738,1959,0.1
+random forest × Dinamica,32432,2715,0.05
 random forest × Dinamica,113563,4756,0
 random forest × greedy,0,0,Inf
 random forest × greedy,4748,545,1
@@ -424,19 +416,20 @@ Weights of Evidence × CLUMPY,25832,1962,0.1
 Weights of Evidence × CLUMPY,49850,3417,0.05
 Weights of Evidence × CLUMPY,113563,4756,0
 Weights of Evidence × Dinamica,0,0,Inf
-Weights of Evidence × Dinamica,1,0,0.65
-Weights of Evidence × Dinamica,10,1,0.6
-Weights of Evidence × Dinamica,43,2,0.55
-Weights of Evidence × Dinamica,125,12,0.5
-Weights of Evidence × Dinamica,301,29,0.45
-Weights of Evidence × Dinamica,680,71,0.4
-Weights of Evidence × Dinamica,1488,136,0.35
-Weights of Evidence × Dinamica,2939,274,0.3
-Weights of Evidence × Dinamica,5405,506,0.25
-Weights of Evidence × Dinamica,9244,806,0.2
-Weights of Evidence × Dinamica,14912,1271,0.15
-Weights of Evidence × Dinamica,23414,1905,0.1
-Weights of Evidence × Dinamica,36298,2730,0.05
+Weights of Evidence × Dinamica,1,0,0.7
+Weights of Evidence × Dinamica,3,0,0.65
+Weights of Evidence × Dinamica,13,3,0.6
+Weights of Evidence × Dinamica,36,5,0.55
+Weights of Evidence × Dinamica,109,11,0.5
+Weights of Evidence × Dinamica,289,33,0.45
+Weights of Evidence × Dinamica,672,74,0.4
+Weights of Evidence × Dinamica,1472,152,0.35
+Weights of Evidence × Dinamica,2841,274,0.3
+Weights of Evidence × Dinamica,5285,504,0.25
+Weights of Evidence × Dinamica,9155,818,0.2
+Weights of Evidence × Dinamica,15011,1277,0.15
+Weights of Evidence × Dinamica,23448,1917,0.1
+Weights of Evidence × Dinamica,36625,2819,0.05
 Weights of Evidence × Dinamica,113563,4756,0
 Weights of Evidence × greedy,0,0,Inf
 Weights of Evidence × greedy,4748,404,1
@@ -445,114 +438,114 @@ Weights of Evidence × Ordered,0,0,Inf
 Weights of Evidence × Ordered,3180,354,1
 Weights of Evidence × Ordered,113563,4756,0
 logistic regression potentials,0,0,Inf
-logistic regression potentials,566,96,0.228577465840678
+logistic regression potentials,566,96,0.228577465840677
 logistic regression potentials,1132,175,0.19644016881445
 logistic regression potentials,1698,259,0.178055848663398
 logistic regression potentials,2264,343,0.166038238835161
 logistic regression potentials,2830,414,0.15695635927947
-logistic regression potentials,3396,490,0.148988844886662
+logistic regression potentials,3396,490,0.148988844886661
 logistic regression potentials,3961,560,0.142910675906969
 logistic regression potentials,4527,626,0.137598247064904
 logistic regression potentials,5093,685,0.132648737197707
-logistic regression potentials,5659,749,0.128418648800299
+logistic regression potentials,5659,749,0.128418648800298
 logistic regression potentials,6225,823,0.124849602363954
 logistic regression potentials,6791,892,0.121517765872978
 logistic regression potentials,7357,955,0.118264686293466
-logistic regression potentials,7923,1006,0.115314278339621
+logistic regression potentials,7923,1006,0.11531427833962
 logistic regression potentials,8489,1068,0.112712108296845
 logistic regression potentials,9055,1130,0.110290125063177
-logistic regression potentials,9621,1189,0.107963809141771
+logistic regression potentials,9621,1189,0.10796380914177
 logistic regression potentials,10187,1240,0.105776926725669
 logistic regression potentials,10753,1285,0.103516795706281
 logistic regression potentials,11318,1335,0.101580075446486
-logistic regression potentials,11884,1382,0.0996787793714961
-logistic regression potentials,12450,1442,0.0978454954247468
-logistic regression potentials,13016,1512,0.0960663024970571
+logistic regression potentials,11884,1382,0.0996787793714959
+logistic regression potentials,12450,1442,0.0978454954247464
+logistic regression potentials,13016,1512,0.096066302497057
 logistic regression potentials,13582,1560,0.0944630751191179
-logistic regression potentials,14148,1601,0.0928267696942187
-logistic regression potentials,14714,1650,0.0912371663122051
-logistic regression potentials,15280,1702,0.0897623240590494
-logistic regression potentials,15846,1745,0.0883626963886714
-logistic regression potentials,16412,1800,0.0868539206578332
+logistic regression potentials,14148,1601,0.0928267696942186
+logistic regression potentials,14714,1650,0.091237166312205
+logistic regression potentials,15280,1702,0.0897623240590493
+logistic regression potentials,15846,1745,0.0883626963886713
+logistic regression potentials,16412,1800,0.0868539206578329
 logistic regression potentials,16978,1837,0.0854109000545866
-logistic regression potentials,17544,1878,0.0841392888457504
-logistic regression potentials,18110,1919,0.0829428338046581
-logistic regression potentials,18676,1963,0.0815986184030754
-logistic regression potentials,19241,2016,0.0803375853054418
-logistic regression potentials,19807,2064,0.0792521757883878
-logistic regression potentials,20373,2112,0.0781302406875314
+logistic regression potentials,17544,1878,0.0841392888457502
+logistic regression potentials,18110,1919,0.0829428338046579
+logistic regression potentials,18676,1963,0.0815986184030752
+logistic regression potentials,19241,2016,0.0803375853054417
+logistic regression potentials,19807,2064,0.0792521757883876
+logistic regression potentials,20373,2112,0.0781302406875313
 logistic regression potentials,20939,2153,0.0769861801575686
 logistic regression potentials,21505,2187,0.0758699530684155
-logistic regression potentials,22071,2225,0.0748553366162774
-logistic regression potentials,22637,2272,0.0738048736657277
+logistic regression potentials,22071,2225,0.0748553366162773
+logistic regression potentials,22637,2272,0.0738048736657275
 logistic regression potentials,23203,2321,0.0728298851336227
-logistic regression potentials,23769,2368,0.071765798026659
-logistic regression potentials,24335,2414,0.0708104635548972
-logistic regression potentials,24901,2458,0.0698741279875403
-logistic regression potentials,25467,2498,0.0689677278253232
-logistic regression potentials,26033,2537,0.0681070121169849
-logistic regression potentials,26598,2568,0.0672795974461964
-logistic regression potentials,27164,2608,0.0663437853727948
-logistic regression potentials,27730,2649,0.0655437793059747
-logistic regression potentials,28296,2689,0.0646345574605238
-logistic regression potentials,28862,2732,0.0638119388409995
-logistic regression potentials,29428,2775,0.0630299084855953
-logistic regression potentials,29994,2809,0.0622231207614494
-logistic regression potentials,30560,2845,0.061452553336921
-logistic regression potentials,31126,2885,0.0606329453240592
-logistic regression potentials,31692,2920,0.0598963851589089
-logistic regression potentials,32258,2961,0.0591608527943949
-logistic regression potentials,32824,2999,0.0584144825069333
-logistic regression potentials,33390,3037,0.0577017977853083
-logistic regression potentials,33955,3073,0.0569366613766799
-logistic regression potentials,34521,3101,0.056220546741747
-logistic regression potentials,35087,3134,0.0555537421237125
-logistic regression potentials,35653,3166,0.0548110239161216
+logistic regression potentials,23769,2368,0.0717657980266588
+logistic regression potentials,24335,2414,0.0708104635548971
+logistic regression potentials,24901,2458,0.0698741279875402
+logistic regression potentials,25467,2498,0.0689677278253231
+logistic regression potentials,26033,2537,0.0681070121169847
+logistic regression potentials,26598,2568,0.0672795974461963
+logistic regression potentials,27164,2608,0.0663437853727947
+logistic regression potentials,27730,2649,0.0655437793059746
+logistic regression potentials,28296,2689,0.0646345574605237
+logistic regression potentials,28862,2732,0.0638119388409993
+logistic regression potentials,29428,2775,0.0630299084855952
+logistic regression potentials,29994,2809,0.0622231207614493
+logistic regression potentials,30560,2845,0.0614525533369209
+logistic regression potentials,31126,2885,0.0606329453240591
+logistic regression potentials,31692,2920,0.0598963851589088
+logistic regression potentials,32258,2961,0.0591608527943948
+logistic regression potentials,32824,2999,0.0584144825069332
+logistic regression potentials,33390,3037,0.0577017977853082
+logistic regression potentials,33955,3073,0.0569366613766797
+logistic regression potentials,34521,3101,0.0562205467417469
+logistic regression potentials,35087,3134,0.0555537421237123
+logistic regression potentials,35653,3166,0.0548110239161215
 logistic regression potentials,36219,3206,0.0541056168947041
 logistic regression potentials,36785,3250,0.0534120894047545
-logistic regression potentials,37351,3283,0.0527414414131934
-logistic regression potentials,37917,3314,0.0520675537204292
+logistic regression potentials,37351,3283,0.0527414414131933
+logistic regression potentials,37917,3314,0.052067553720429
 logistic regression potentials,38483,3356,0.0513389538459003
-logistic regression potentials,39049,3387,0.0506447949359093
+logistic regression potentials,39049,3387,0.0506447949359092
 logistic regression potentials,39615,3417,0.0499539561344891
-logistic regression potentials,40181,3456,0.0493127962928844
-logistic regression potentials,40747,3490,0.0485962103545977
+logistic regression potentials,40181,3456,0.0493127962928843
+logistic regression potentials,40747,3490,0.0485962103545976
 logistic regression potentials,41312,3530,0.0479173906651459
 logistic regression potentials,41878,3557,0.0472734529483538
 logistic regression potentials,42444,3583,0.0466243962883863
-logistic regression potentials,43010,3615,0.0459902593258946
+logistic regression potentials,43010,3615,0.0459902593258945
 logistic regression potentials,43576,3648,0.0452911166304932
-logistic regression potentials,44142,3677,0.044599913145876
-logistic regression potentials,44708,3707,0.0439296565949111
+logistic regression potentials,44142,3677,0.0445999131458759
+logistic regression potentials,44708,3707,0.043929656594911
 logistic regression potentials,45274,3741,0.0432759267431139
-logistic regression potentials,45840,3775,0.0426212789020278
+logistic regression potentials,45840,3775,0.0426212789020277
 logistic regression potentials,46406,3808,0.0419644496412533
-logistic regression potentials,46972,3841,0.0413026684994959
+logistic regression potentials,46972,3841,0.0413026684994958
 logistic regression potentials,47538,3873,0.0406003932705587
 logistic regression potentials,48104,3908,0.0399109608656619
 logistic regression potentials,48670,3937,0.0392140642265093
 logistic regression potentials,49235,3970,0.0385518205511528
-logistic regression potentials,49801,4002,0.0378772228835422
-logistic regression potentials,50367,4030,0.0371946334208448
+logistic regression potentials,49801,4002,0.0378772228835421
+logistic regression potentials,50367,4030,0.0371946334208447
 logistic regression potentials,50933,4055,0.0365293912930132
 logistic regression potentials,51499,4085,0.0358222373406961
-logistic regression potentials,52065,4109,0.0351748186962977
+logistic regression potentials,52065,4109,0.0351748186962976
 logistic regression potentials,52631,4137,0.0344968829979699
 logistic regression potentials,53197,4158,0.0337798696074464
 logistic regression potentials,53763,4183,0.033111086135826
-logistic regression potentials,54329,4204,0.0324268126321511
+logistic regression potentials,54329,4204,0.032426812632151
 logistic regression potentials,54895,4221,0.0316807541110913
 logistic regression potentials,55461,4237,0.0310138299168049
-logistic regression potentials,56027,4256,0.0303675278918084
+logistic regression potentials,56027,4256,0.0303675278918083
 logistic regression potentials,56592,4284,0.0296449838910058
 logistic regression potentials,57158,4304,0.0289984698026838
 logistic regression potentials,57724,4323,0.0282961070458628
 logistic regression potentials,58290,4343,0.0275911824826428
-logistic regression potentials,58856,4364,0.0268566918565958
-logistic regression potentials,59422,4379,0.0262358903769653
-logistic regression potentials,59988,4403,0.025509336946689
+logistic regression potentials,58856,4364,0.0268566918565957
+logistic regression potentials,59422,4379,0.0262358903769652
+logistic regression potentials,59988,4403,0.0255093369466889
 logistic regression potentials,60554,4429,0.0248281964348256
-logistic regression potentials,61120,4448,0.0241287088039793
+logistic regression potentials,61120,4448,0.0241287088039792
 logistic regression potentials,61686,4460,0.0234842046308681
 logistic regression potentials,62252,4476,0.0227802104299315
 logistic regression potentials,62818,4486,0.0221216234009587
@@ -560,7 +553,7 @@ logistic regression potentials,63384,4497,0.0213882981222961
 logistic regression potentials,63949,4508,0.0206619912230551
 logistic regression potentials,64515,4521,0.0199488014407326
 logistic regression potentials,65081,4534,0.0192322165230634
-logistic regression potentials,65647,4545,0.0185393214783391
+logistic regression potentials,65647,4545,0.018539321478339
 logistic regression potentials,66213,4552,0.017868861394098
 logistic regression potentials,66779,4560,0.0171842421364585
 logistic regression potentials,67345,4564,0.0164440976093001
@@ -582,14 +575,14 @@ logistic regression potentials,75835,4626,0.00696092359496037
 logistic regression potentials,76401,4628,0.00659339738463516
 logistic regression potentials,76967,4629,0.00622780417476943
 logistic regression potentials,77533,4632,0.00589197008560638
-logistic regression potentials,78099,4636,0.00559115453150938
+logistic regression potentials,78099,4636,0.00559115453150927
 logistic regression potentials,78665,4636,0.00532248545283354
 logistic regression potentials,79230,4636,0.00507175631303425
-logistic regression potentials,79796,4638,0.00482950800259274
+logistic regression potentials,79796,4638,0.00482950800259285
 logistic regression potentials,80362,4640,0.00461752266897764
 logistic regression potentials,80928,4640,0.00442727867018577
-logistic regression potentials,81494,4642,0.00425481514720227
-logistic regression potentials,82060,4645,0.00408564528000199
+logistic regression potentials,81494,4642,0.00425481514720238
+logistic regression potentials,82060,4645,0.0040856452800021
 logistic regression potentials,82626,4645,0.0039129807968542
 logistic regression potentials,83192,4645,0.00377669841165762
 logistic regression potentials,83758,4646,0.0036408594505597
@@ -645,7 +638,7 @@ logistic regression potentials,111497,4720,0.000654603263097409
 logistic regression potentials,112063,4720,0.000463230833073869
 logistic regression potentials,113563,4756,7.7715611723761e-16
 random forest potentials,0,0,Inf
-random forest potentials,422,67,0.340067383136432
+random forest potentials,422,67,0.340067383136433
 random forest potentials,846,135,0.282835789012326
 random forest potentials,1268,207,0.25213911774784
 random forest potentials,1691,272,0.230456163395826
@@ -678,10 +671,10 @@ random forest potentials,12675,1431,0.104189544568241
 random forest potentials,13097,1474,0.102383542177288
 random forest potentials,13520,1513,0.100778468489662
 random forest potentials,13942,1550,0.0992970573338399
-random forest potentials,14365,1591,0.0977772730579057
+random forest potentials,14365,1591,0.0977772730579058
 random forest potentials,14787,1624,0.0963757394464341
 random forest potentials,15210,1659,0.0949895783766115
-random forest potentials,15632,1709,0.0936596317840147
+random forest potentials,15632,1709,0.0936596317840148
 random forest potentials,16055,1745,0.0923450788157639
 random forest potentials,16477,1775,0.0909803404677741
 random forest potentials,16899,1808,0.0896241991650855
@@ -690,7 +683,7 @@ random forest potentials,17744,1869,0.0872149569466822
 random forest potentials,18167,1911,0.0860951173002065
 random forest potentials,18589,1945,0.0849722460936428
 random forest potentials,19013,1984,0.0839613243572399
-random forest potentials,19435,2017,0.082965813479207
+random forest potentials,19435,2017,0.0829658134792068
 random forest potentials,19858,2049,0.0818393058958377
 random forest potentials,20280,2083,0.0808555797101187
 random forest potentials,20703,2121,0.0798604674762561
@@ -709,7 +702,7 @@ random forest potentials,25773,2500,0.0688443498078685
 random forest potentials,26196,2527,0.0679441888162709
 random forest potentials,26618,2551,0.067082094935375
 random forest potentials,27041,2578,0.0662456747807014
-random forest potentials,27463,2606,0.0654300259030247
+random forest potentials,27463,2606,0.0654300259030248
 random forest potentials,27886,2633,0.06466451817506
 random forest potentials,28308,2662,0.0639464472155511
 random forest potentials,28730,2695,0.063194486208137
@@ -723,11 +716,11 @@ random forest potentials,31688,2892,0.057954119634159
 random forest potentials,32110,2924,0.0572611735415161
 random forest potentials,32533,2943,0.0565077764383567
 random forest potentials,32955,2982,0.05587753466775
-random forest potentials,33378,3018,0.0551879248158567
+random forest potentials,33378,3018,0.0551879248158565
 random forest potentials,33800,3047,0.0545300674165057
 random forest potentials,34222,3065,0.053871053429235
 random forest potentials,34645,3088,0.0531786761205416
-random forest potentials,35067,3116,0.052533021814543
+random forest potentials,35067,3116,0.0525330218145429
 random forest potentials,35490,3138,0.0518235188495402
 random forest potentials,35912,3174,0.0512216460470583
 random forest potentials,36335,3195,0.0505578541127449
@@ -778,7 +771,7 @@ random forest potentials,54925,4155,0.0230889222848188
 random forest potentials,55349,4170,0.0224852086067947
 random forest potentials,55771,4186,0.0218268640144506
 random forest potentials,56193,4204,0.0212623167865367
-random forest potentials,56616,4213,0.0206615998490189
+random forest potentials,56616,4213,0.0206615998490191
 random forest potentials,57038,4235,0.0200961869442756
 random forest potentials,57461,4251,0.0195081088062398
 random forest potentials,57884,4265,0.0189342103713679
@@ -808,7 +801,7 @@ random forest potentials,67635,4523,0.0073325961533619
 random forest potentials,68058,4528,0.00695505713473732
 random forest potentials,68484,4534,0.00660671062152773
 random forest potentials,68914,4539,0.00626153517566608
-random forest potentials,69345,4547,0.00592073894329059
+random forest potentials,69345,4547,0.0059207389432907
 random forest potentials,69771,4556,0.00561818900571454
 random forest potentials,70200,4564,0.00530996180012977
 random forest potentials,70626,4569,0.00502184518373772
@@ -1049,7 +1042,7 @@ naive Bayes potentials,589,96,0.379333788795805
 naive Bayes potentials,1159,155,0.317921405509038
 naive Bayes potentials,1730,223,0.294073987589752
 naive Bayes potentials,2300,277,0.276514618244221
-naive Bayes potentials,2871,335,0.2612386639654
+naive Bayes potentials,2871,335,0.261238663965399
 naive Bayes potentials,3441,406,0.248665388586644
 naive Bayes potentials,4012,474,0.23801889744902
 naive Bayes potentials,4582,526,0.22893449388721
@@ -1069,54 +1062,54 @@ naive Bayes potentials,11999,1230,0.137179709895041
 naive Bayes potentials,12569,1276,0.131691324774746
 naive Bayes potentials,13140,1329,0.126302926100803
 naive Bayes potentials,13710,1377,0.121446228105623
-naive Bayes potentials,14281,1426,0.116497757106141
+naive Bayes potentials,14281,1426,0.116497757106142
 naive Bayes potentials,14851,1485,0.111689398410803
 naive Bayes potentials,15422,1540,0.106978287978157
 naive Bayes potentials,15992,1583,0.102806760121581
 naive Bayes potentials,16563,1626,0.0987981309849627
-naive Bayes potentials,17133,1669,0.0949555877837385
+naive Bayes potentials,17133,1669,0.0949555877837386
 naive Bayes potentials,17704,1715,0.0911121293700965
 naive Bayes potentials,18274,1760,0.087513159967294
 naive Bayes potentials,18845,1805,0.0840937983185892
-naive Bayes potentials,19415,1854,0.0806992146337087
-naive Bayes potentials,19986,1919,0.0774524762306256
+naive Bayes potentials,19415,1854,0.0806992146337088
+naive Bayes potentials,19986,1919,0.0774524762306255
 naive Bayes potentials,20556,1961,0.0745611728615281
 naive Bayes potentials,21127,2011,0.0716729505141022
 naive Bayes potentials,21697,2047,0.0690553110706218
 naive Bayes potentials,22268,2098,0.0665775789081938
 naive Bayes potentials,22838,2147,0.0641437703399457
 naive Bayes potentials,23409,2195,0.0616881337967934
-naive Bayes potentials,23979,2252,0.0593320354988901
+naive Bayes potentials,23979,2252,0.0593320354988902
 naive Bayes potentials,24550,2298,0.0572107985082562
 naive Bayes potentials,25120,2330,0.0550224004687592
 naive Bayes potentials,25691,2375,0.0528845620151439
-naive Bayes potentials,26261,2425,0.0509563153562411
+naive Bayes potentials,26261,2425,0.0509563153562412
 naive Bayes potentials,26832,2472,0.0492760861685692
 naive Bayes potentials,27402,2528,0.0476074267358737
 naive Bayes potentials,27973,2569,0.045905228545246
 naive Bayes potentials,28543,2603,0.0443305984347726
 naive Bayes potentials,29114,2634,0.0428256965787152
 naive Bayes potentials,29684,2670,0.0413976710648779
-naive Bayes potentials,30255,2699,0.0399508824155344
-naive Bayes potentials,30825,2750,0.0384543133179213
-naive Bayes potentials,31396,2786,0.0371775253949619
-naive Bayes potentials,31966,2821,0.0360176813161263
+naive Bayes potentials,30255,2699,0.0399508824155345
+naive Bayes potentials,30825,2750,0.0384543133179214
+naive Bayes potentials,31396,2786,0.037177525394962
+naive Bayes potentials,31966,2821,0.0360176813161264
 naive Bayes potentials,32537,2852,0.0348352482349079
 naive Bayes potentials,33107,2903,0.0336897385953926
 naive Bayes potentials,33678,2935,0.0325937575261381
-naive Bayes potentials,34248,2982,0.0315376312550777
-naive Bayes potentials,34819,3019,0.0305507133208708
+naive Bayes potentials,34248,2982,0.0315376312550778
+naive Bayes potentials,34819,3019,0.0305507133208709
 naive Bayes potentials,35389,3050,0.0296178796205507
 naive Bayes potentials,35960,3094,0.0287536754423288
 naive Bayes potentials,36530,3142,0.0278485887022536
 naive Bayes potentials,37101,3175,0.0268643462943454
 naive Bayes potentials,37671,3203,0.02602765388088
-naive Bayes potentials,38242,3243,0.0251697624559712
+naive Bayes potentials,38242,3243,0.0251697624559714
 naive Bayes potentials,38812,3268,0.024396327325607
 naive Bayes potentials,39383,3303,0.0236381038581078
-naive Bayes potentials,39953,3339,0.0228860981615907
+naive Bayes potentials,39953,3339,0.0228860981615908
 naive Bayes potentials,40524,3371,0.0221188821818019
-naive Bayes potentials,41094,3401,0.0213507193996113
+naive Bayes potentials,41094,3401,0.0213507193996114
 naive Bayes potentials,41665,3429,0.0205879791790358
 naive Bayes potentials,42235,3470,0.0198567588950466
 naive Bayes potentials,42806,3511,0.0191101434216084
@@ -1134,16 +1127,16 @@ naive Bayes potentials,49081,3836,0.0118847162551965
 naive Bayes potentials,49652,3866,0.0112323013637919
 naive Bayes potentials,50222,3896,0.0106731795203259
 naive Bayes potentials,50793,3925,0.0101153963803162
-naive Bayes potentials,51363,3956,0.00955145604589391
+naive Bayes potentials,51363,3956,0.00955145604589402
 naive Bayes potentials,51934,3980,0.00905614091658724
 naive Bayes potentials,52504,4001,0.00853566359740898
 naive Bayes potentials,53075,4029,0.0080335313510902
 naive Bayes potentials,53645,4055,0.00756790756617598
 naive Bayes potentials,54216,4075,0.00708137136717757
 naive Bayes potentials,54786,4096,0.00663888992108586
-naive Bayes potentials,55357,4125,0.00618313746303933
+naive Bayes potentials,55357,4125,0.00618313746303945
 naive Bayes potentials,55927,4144,0.00574430275180027
-naive Bayes potentials,56498,4168,0.0053485091193124
+naive Bayes potentials,56498,4168,0.00534850911931251
 naive Bayes potentials,57068,4197,0.00498385485521746
 naive Bayes potentials,57639,4224,0.00460095997768462
 naive Bayes potentials,58209,4244,0.00427164762142462
@@ -1225,7 +1218,7 @@ naive Bayes potentials,101004,4730,1.6636999855324e-05
 naive Bayes potentials,101574,4731,1.56681865304265e-05
 naive Bayes potentials,102145,4733,1.47203397564688e-05
 naive Bayes potentials,102715,4734,1.38060640563209e-05
-naive Bayes potentials,103286,4736,1.29532245408681e-05
+naive Bayes potentials,103286,4736,1.29532245409791e-05
 naive Bayes potentials,103856,4736,1.21048251525702e-05
 naive Bayes potentials,104427,4737,1.12318638842979e-05
 naive Bayes potentials,104997,4739,1.03402699449529e-05
@@ -1245,204 +1238,204 @@ naive Bayes potentials,112416,4756,1.89811026118925e-07
 naive Bayes potentials,112987,4756,8.45954784001179e-09
 naive Bayes potentials,113563,4756,0
 Bayes-eKDE potentials,0,0,Inf
-Bayes-eKDE potentials,437,56,0.490140818213332
-Bayes-eKDE potentials,774,109,0.390299381906103
-Bayes-eKDE potentials,1177,155,0.340306445078746
-Bayes-eKDE potentials,1484,199,0.301912992039796
-Bayes-eKDE potentials,1803,234,0.277037500374274
-Bayes-eKDE potentials,2107,267,0.257847578442062
-Bayes-eKDE potentials,2437,309,0.242003101942577
-Bayes-eKDE potentials,2802,363,0.231083974290422
-Bayes-eKDE potentials,3153,405,0.219517635141837
-Bayes-eKDE potentials,3459,443,0.208950434968212
-Bayes-eKDE potentials,3828,480,0.201073346234921
-Bayes-eKDE potentials,4132,512,0.193966668578042
-Bayes-eKDE potentials,4447,549,0.187850804059311
-Bayes-eKDE potentials,4755,587,0.181849364801034
-Bayes-eKDE potentials,5061,620,0.176593066934954
-Bayes-eKDE potentials,5370,661,0.171768681034709
-Bayes-eKDE potentials,5688,696,0.166655230268295
-Bayes-eKDE potentials,5990,724,0.162137789438639
-Bayes-eKDE potentials,6298,750,0.15785860525383
-Bayes-eKDE potentials,6623,777,0.154178781144779
-Bayes-eKDE potentials,6924,803,0.151043158588512
-Bayes-eKDE potentials,7226,825,0.147949013063128
-Bayes-eKDE potentials,7527,864,0.145065213154981
-Bayes-eKDE potentials,7886,898,0.142324941829969
-Bayes-eKDE potentials,8191,921,0.139781031786737
-Bayes-eKDE potentials,8550,953,0.137289915703639
-Bayes-eKDE potentials,8850,986,0.134924393755209
-Bayes-eKDE potentials,9160,1014,0.132383904477993
-Bayes-eKDE potentials,9465,1044,0.130184759192112
-Bayes-eKDE potentials,9781,1062,0.128141222388036
-Bayes-eKDE potentials,10113,1092,0.126073800439326
-Bayes-eKDE potentials,10429,1127,0.124165594596938
-Bayes-eKDE potentials,10731,1150,0.122361865632101
-Bayes-eKDE potentials,11038,1176,0.120686037774655
-Bayes-eKDE potentials,11341,1195,0.118694059064054
-Bayes-eKDE potentials,11678,1226,0.117071990729342
-Bayes-eKDE potentials,11979,1247,0.115497125214964
-Bayes-eKDE potentials,12296,1265,0.113985140313801
-Bayes-eKDE potentials,12598,1291,0.11226247232627
-Bayes-eKDE potentials,12972,1318,0.110873406244178
-Bayes-eKDE potentials,13273,1346,0.109480272658134
-Bayes-eKDE potentials,13578,1380,0.10790499575244
-Bayes-eKDE potentials,13881,1406,0.106543125655717
-Bayes-eKDE potentials,14182,1429,0.105235276485599
-Bayes-eKDE potentials,14491,1457,0.103963748674122
-Bayes-eKDE potentials,14796,1487,0.102580019025915
-Bayes-eKDE potentials,15101,1507,0.101270858417155
-Bayes-eKDE potentials,15412,1545,0.0998994647515176
-Bayes-eKDE potentials,15714,1565,0.098526818642547
-Bayes-eKDE potentials,16073,1608,0.0974083345649573
-Bayes-eKDE potentials,16381,1636,0.0963414099754373
-Bayes-eKDE potentials,16685,1656,0.0952581229569388
-Bayes-eKDE potentials,17000,1678,0.0940165275418508
-Bayes-eKDE potentials,17300,1705,0.0928926022088558
-Bayes-eKDE potentials,17603,1726,0.0916808414858287
-Bayes-eKDE potentials,17957,1753,0.0905673475157637
-Bayes-eKDE potentials,18264,1772,0.0895809865284009
-Bayes-eKDE potentials,18587,1797,0.0885735717124501
-Bayes-eKDE potentials,18900,1815,0.0875109272706327
-Bayes-eKDE potentials,19212,1833,0.0864665487510167
-Bayes-eKDE potentials,19518,1858,0.0853328187044962
-Bayes-eKDE potentials,19827,1881,0.0842563707162872
-Bayes-eKDE potentials,20131,1906,0.0832507685061628
-Bayes-eKDE potentials,20433,1937,0.0823253677684962
-Bayes-eKDE potentials,20734,1964,0.081377857685065
-Bayes-eKDE potentials,21038,1979,0.0803482983241278
-Bayes-eKDE potentials,21354,1999,0.0792934336929668
-Bayes-eKDE potentials,21671,2033,0.0784527257584036
-Bayes-eKDE potentials,21975,2059,0.0775573199157726
-Bayes-eKDE potentials,22334,2082,0.0767230139821138
-Bayes-eKDE potentials,22636,2108,0.0758182886970757
-Bayes-eKDE potentials,22978,2140,0.0750913215351272
-Bayes-eKDE potentials,23281,2162,0.0741234705064888
-Bayes-eKDE potentials,23583,2184,0.0732645079664352
-Bayes-eKDE potentials,23888,2210,0.0724683681706546
-Bayes-eKDE potentials,24201,2228,0.0716297057101236
-Bayes-eKDE potentials,24520,2244,0.0707985517245547
-Bayes-eKDE potentials,24823,2271,0.0699697658545074
-Bayes-eKDE potentials,25130,2299,0.0691340955098367
-Bayes-eKDE potentials,25446,2325,0.0683357359729391
-Bayes-eKDE potentials,25763,2342,0.0675062365964322
-Bayes-eKDE potentials,26069,2372,0.0666547773654566
-Bayes-eKDE potentials,26426,2392,0.0657954433753258
-Bayes-eKDE potentials,26728,2418,0.0649912261105932
-Bayes-eKDE potentials,27031,2448,0.0641133095861055
-Bayes-eKDE potentials,27339,2470,0.0632405538674525
-Bayes-eKDE potentials,27639,2487,0.0625004692224009
-Bayes-eKDE potentials,27951,2508,0.0617008492651523
-Bayes-eKDE potentials,28288,2534,0.0609041350969005
-Bayes-eKDE potentials,28593,2551,0.0602248904485827
-Bayes-eKDE potentials,28901,2570,0.0594827180559308
-Bayes-eKDE potentials,29202,2589,0.0587896008614449
-Bayes-eKDE potentials,29544,2610,0.0580130496566803
-Bayes-eKDE potentials,29848,2623,0.0572672764641424
-Bayes-eKDE potentials,30172,2640,0.0565477993309107
-Bayes-eKDE potentials,30474,2663,0.0558016382226263
-Bayes-eKDE potentials,30780,2685,0.0550885059873673
-Bayes-eKDE potentials,31102,2712,0.0542985841416697
-Bayes-eKDE potentials,31411,2737,0.053495377158577
-Bayes-eKDE potentials,31726,2762,0.0527449520957728
-Bayes-eKDE potentials,32057,2782,0.0519980111530286
-Bayes-eKDE potentials,32386,2803,0.0513117607371855
-Bayes-eKDE potentials,32691,2825,0.0505263124051092
-Bayes-eKDE potentials,33000,2841,0.0498161041425834
-Bayes-eKDE potentials,33316,2864,0.0490882477202096
-Bayes-eKDE potentials,33620,2887,0.0483629754337792
-Bayes-eKDE potentials,33938,2909,0.0475756449545314
-Bayes-eKDE potentials,34273,2926,0.0469249765236031
-Bayes-eKDE potentials,34595,2951,0.0462256773374481
-Bayes-eKDE potentials,34897,2976,0.0454952175489533
-Bayes-eKDE potentials,35204,2996,0.044773254666181
-Bayes-eKDE potentials,35531,3012,0.0440487458316414
-Bayes-eKDE potentials,35841,3030,0.0433550373351823
-Bayes-eKDE potentials,36163,3050,0.0426690589336783
-Bayes-eKDE potentials,36472,3075,0.0419534965043504
-Bayes-eKDE potentials,36795,3097,0.0412975074767945
-Bayes-eKDE potentials,37095,3119,0.0406659515278454
-Bayes-eKDE potentials,37409,3142,0.0399649856346315
-Bayes-eKDE potentials,37762,3165,0.0393857931757455
-Bayes-eKDE potentials,38063,3188,0.0387475845693318
-Bayes-eKDE potentials,38366,3197,0.0381263562152385
-Bayes-eKDE potentials,38675,3214,0.0374854308720669
-Bayes-eKDE potentials,38988,3228,0.0368473306733506
-Bayes-eKDE potentials,39315,3247,0.0361991368167656
-Bayes-eKDE potentials,39616,3261,0.0354973635115883
-Bayes-eKDE potentials,39948,3272,0.0349562040138743
-Bayes-eKDE potentials,40270,3286,0.0344108083258909
-Bayes-eKDE potentials,40584,3303,0.0337616014879257
-Bayes-eKDE potentials,40895,3321,0.0330413502616557
-Bayes-eKDE potentials,41201,3338,0.0323872513369465
-Bayes-eKDE potentials,41534,3359,0.0316775376291261
-Bayes-eKDE potentials,41844,3377,0.03101826592586
-Bayes-eKDE potentials,42156,3396,0.0303615007772683
-Bayes-eKDE potentials,42470,3423,0.0296629940874446
-Bayes-eKDE potentials,42783,3443,0.0290230087311222
-Bayes-eKDE potentials,43095,3460,0.028447794593402
-Bayes-eKDE potentials,43415,3477,0.0278417064008885
-Bayes-eKDE potentials,43721,3490,0.0271557910461103
-Bayes-eKDE potentials,44051,3505,0.0265104520031881
-Bayes-eKDE potentials,44353,3518,0.0257949474497038
-Bayes-eKDE potentials,44696,3540,0.0251882601879205
-Bayes-eKDE potentials,45005,3553,0.0245810104515247
-Bayes-eKDE potentials,45320,3564,0.0239864992319938
-Bayes-eKDE potentials,45645,3578,0.0233130665517435
-Bayes-eKDE potentials,45973,3594,0.0227503717533276
-Bayes-eKDE potentials,46273,3603,0.0222053903872727
-Bayes-eKDE potentials,46603,3615,0.0216586621013269
-Bayes-eKDE potentials,46916,3631,0.0210940886710153
-Bayes-eKDE potentials,47238,3647,0.0204891364650726
-Bayes-eKDE potentials,47558,3657,0.0199327183840108
-Bayes-eKDE potentials,47864,3669,0.0193203489377782
-Bayes-eKDE potentials,48181,3680,0.0188098616482077
-Bayes-eKDE potentials,48491,3699,0.0182800264305654
-Bayes-eKDE potentials,48816,3717,0.0177059562962579
-Bayes-eKDE potentials,49130,3731,0.0171704497431657
-Bayes-eKDE potentials,49456,3742,0.0166545512771862
-Bayes-eKDE potentials,49766,3756,0.0161465891554893
-Bayes-eKDE potentials,50082,3771,0.0156654783325974
-Bayes-eKDE potentials,50393,3783,0.0151907865024478
-Bayes-eKDE potentials,50706,3791,0.0146880433124911
-Bayes-eKDE potentials,51027,3803,0.0141427797371807
-Bayes-eKDE potentials,51331,3814,0.013638462601519
-Bayes-eKDE potentials,51650,3820,0.0130622761588866
-Bayes-eKDE potentials,51957,3831,0.0125554382710354
-Bayes-eKDE potentials,52271,3841,0.012052236168983
-Bayes-eKDE potentials,52586,3848,0.0116085664932034
-Bayes-eKDE potentials,52896,3859,0.0111072387452759
-Bayes-eKDE potentials,53206,3872,0.0106794419107434
-Bayes-eKDE potentials,53526,3884,0.0101990808261861
-Bayes-eKDE potentials,53840,3887,0.00977860065260505
-Bayes-eKDE potentials,54151,3893,0.00933841759196841
-Bayes-eKDE potentials,54474,3901,0.00890393533237488
-Bayes-eKDE potentials,54784,3909,0.00839349118822841
-Bayes-eKDE potentials,55100,3920,0.00793547750102008
-Bayes-eKDE potentials,55414,3927,0.007479250342734
-Bayes-eKDE potentials,55727,3932,0.00705636194219128
-Bayes-eKDE potentials,56036,3935,0.00666588339992191
-Bayes-eKDE potentials,56343,3942,0.00626947863796512
-Bayes-eKDE potentials,56662,3949,0.00588777509934024
-Bayes-eKDE potentials,56981,3954,0.00554515433960112
-Bayes-eKDE potentials,57294,3957,0.00512761255873218
-Bayes-eKDE potentials,57612,3964,0.00475401418759491
-Bayes-eKDE potentials,57926,3968,0.00440026073008115
-Bayes-eKDE potentials,58241,3972,0.00405721312007623
-Bayes-eKDE potentials,58566,3974,0.00373124790485246
-Bayes-eKDE potentials,58888,3977,0.00339704602163937
-Bayes-eKDE potentials,59210,3979,0.00308310742046247
-Bayes-eKDE potentials,59533,3981,0.00275373687213631
-Bayes-eKDE potentials,59860,3986,0.00245734143491549
-Bayes-eKDE potentials,60176,3989,0.00220252096310825
-Bayes-eKDE potentials,60494,3992,0.00193280321244083
-Bayes-eKDE potentials,60810,3992,0.00169839543959049
-Bayes-eKDE potentials,61122,3993,0.00149968568666981
-Bayes-eKDE potentials,61428,3994,0.00133597372750949
-Bayes-eKDE potentials,61737,3994,0.00116766928452794
-Bayes-eKDE potentials,62043,3994,0.00101940645490906
-Bayes-eKDE potentials,62345,3994,0.000883987147944798
-Bayes-eKDE potentials,62645,3995,0.000737212311345159
+Bayes-eKDE potentials,449,56,0.491709778472231
+Bayes-eKDE potentials,788,109,0.387808411425422
+Bayes-eKDE potentials,1175,158,0.336685345416174
+Bayes-eKDE potentials,1484,203,0.30026470979927
+Bayes-eKDE potentials,1830,237,0.276082564650467
+Bayes-eKDE potentials,2148,270,0.256722362271262
+Bayes-eKDE potentials,2454,313,0.24078171371796
+Bayes-eKDE potentials,2825,368,0.229916451572409
+Bayes-eKDE potentials,3178,410,0.218479283635257
+Bayes-eKDE potentials,3488,444,0.207895809918377
+Bayes-eKDE potentials,3884,482,0.199826694238754
+Bayes-eKDE potentials,4193,519,0.193060581496378
+Bayes-eKDE potentials,4504,558,0.186829709654135
+Bayes-eKDE potentials,4817,591,0.180596080089576
+Bayes-eKDE potentials,5129,625,0.175548948751037
+Bayes-eKDE potentials,5444,670,0.170367249677115
+Bayes-eKDE potentials,5769,702,0.165285169412607
+Bayes-eKDE potentials,6075,732,0.160818271640751
+Bayes-eKDE potentials,6386,756,0.156677063101127
+Bayes-eKDE potentials,6712,786,0.153183042547005
+Bayes-eKDE potentials,7019,812,0.149937533288391
+Bayes-eKDE potentials,7324,844,0.146954285825017
+Bayes-eKDE potentials,7685,880,0.144062867250719
+Bayes-eKDE potentials,7992,903,0.141321605141312
+Bayes-eKDE potentials,8298,936,0.138731847687319
+Bayes-eKDE potentials,8663,966,0.13621251363251
+Bayes-eKDE potentials,8971,999,0.133883321385649
+Bayes-eKDE potentials,9286,1027,0.131381370518285
+Bayes-eKDE potentials,9592,1056,0.12923709353924
+Bayes-eKDE potentials,9925,1076,0.127105956433211
+Bayes-eKDE potentials,10246,1105,0.125195690208968
+Bayes-eKDE potentials,10565,1138,0.123263720617238
+Bayes-eKDE potentials,10872,1163,0.121484407343984
+Bayes-eKDE potentials,11185,1186,0.119714030496213
+Bayes-eKDE potentials,11498,1208,0.117773697376441
+Bayes-eKDE potentials,11833,1238,0.116147035401171
+Bayes-eKDE potentials,12139,1259,0.114544427803623
+Bayes-eKDE potentials,12460,1282,0.112960196280245
+Bayes-eKDE potentials,12826,1309,0.11141076965909
+Bayes-eKDE potentials,13131,1340,0.110014681637885
+Bayes-eKDE potentials,13436,1370,0.108367553558603
+Bayes-eKDE potentials,13745,1398,0.106964378587173
+Bayes-eKDE potentials,14050,1423,0.105646237368485
+Bayes-eKDE potentials,14362,1449,0.104425139798325
+Bayes-eKDE potentials,14686,1479,0.103045885445073
+Bayes-eKDE potentials,14995,1501,0.101694594375963
+Bayes-eKDE potentials,15302,1536,0.10029464280649
+Bayes-eKDE potentials,15617,1560,0.0988629606969487
+Bayes-eKDE potentials,15924,1590,0.0976243085444686
+Bayes-eKDE potentials,16287,1631,0.0965914911807353
+Bayes-eKDE potentials,16594,1650,0.0954515425737024
+Bayes-eKDE potentials,16915,1672,0.0942556541445096
+Bayes-eKDE potentials,17219,1701,0.0930726955582916
+Bayes-eKDE potentials,17526,1723,0.0918012560440907
+Bayes-eKDE potentials,17887,1751,0.0906924749454763
+Bayes-eKDE potentials,18214,1770,0.0896961033545944
+Bayes-eKDE potentials,18525,1795,0.0886966470518399
+Bayes-eKDE potentials,18847,1814,0.0875928820530757
+Bayes-eKDE potentials,19163,1832,0.0865213437452881
+Bayes-eKDE potentials,19474,1857,0.0853953723398739
+Bayes-eKDE potentials,19786,1881,0.0843133177078141
+Bayes-eKDE potentials,20097,1906,0.083267934853688
+Bayes-eKDE potentials,20405,1937,0.0823197528068559
+Bayes-eKDE potentials,20709,1965,0.0813697737633662
+Bayes-eKDE potentials,21018,1978,0.080317414106274
+Bayes-eKDE potentials,21338,1999,0.0792472190395814
+Bayes-eKDE potentials,21652,2033,0.0784307211509416
+Bayes-eKDE potentials,21960,2060,0.077525910247731
+Bayes-eKDE potentials,22324,2082,0.0766575598819502
+Bayes-eKDE potentials,22631,2109,0.0757778889976308
+Bayes-eKDE potentials,22977,2142,0.0750355263595171
+Bayes-eKDE potentials,23282,2164,0.0740615846087276
+Bayes-eKDE potentials,23592,2187,0.0731840204656109
+Bayes-eKDE potentials,23898,2213,0.0723537901518964
+Bayes-eKDE potentials,24205,2231,0.0714881445146987
+Bayes-eKDE potentials,24529,2248,0.0706491067389378
+Bayes-eKDE potentials,24844,2274,0.0698565779848825
+Bayes-eKDE potentials,25156,2303,0.0689706586515869
+Bayes-eKDE potentials,25475,2327,0.0681895458880737
+Bayes-eKDE potentials,25796,2347,0.067312802043603
+Bayes-eKDE potentials,26151,2376,0.0664520745750166
+Bayes-eKDE potentials,26456,2398,0.0655934647382492
+Bayes-eKDE potentials,26762,2429,0.0647377729163651
+Bayes-eKDE potentials,27076,2457,0.0637664974338146
+Bayes-eKDE potentials,27392,2477,0.0630067053264654
+Bayes-eKDE potentials,27706,2493,0.0622535889384988
+Bayes-eKDE potentials,28012,2515,0.0614233275810719
+Bayes-eKDE potentials,28340,2537,0.0606420139183421
+Bayes-eKDE potentials,28656,2558,0.0599171116256672
+Bayes-eKDE potentials,28961,2574,0.0592508391810852
+Bayes-eKDE potentials,29307,2597,0.0584968553912786
+Bayes-eKDE potentials,29614,2615,0.0577455809192262
+Bayes-eKDE potentials,29949,2629,0.0569832648859642
+Bayes-eKDE potentials,30255,2649,0.0562472752890932
+Bayes-eKDE potentials,30560,2672,0.0554611972418192
+Bayes-eKDE potentials,30892,2700,0.0547303605069365
+Bayes-eKDE potentials,31198,2720,0.0539320493502784
+Bayes-eKDE potentials,31516,2746,0.0531501746207029
+Bayes-eKDE potentials,31837,2768,0.052411103430735
+Bayes-eKDE potentials,32200,2792,0.05171687353392
+Bayes-eKDE potentials,32506,2812,0.0509619747732802
+Bayes-eKDE potentials,32821,2832,0.0501853537937226
+Bayes-eKDE potentials,33138,2846,0.0494336735429513
+Bayes-eKDE potentials,33462,2876,0.0487595446250297
+Bayes-eKDE potentials,33785,2900,0.0479845628117795
+Bayes-eKDE potentials,34126,2916,0.0472552794636508
+Bayes-eKDE potentials,34438,2940,0.0464957218482545
+Bayes-eKDE potentials,34756,2963,0.0458264119464303
+Bayes-eKDE potentials,35081,2988,0.0450779780999705
+Bayes-eKDE potentials,35403,3006,0.0443870195090781
+Bayes-eKDE potentials,35723,3021,0.0436394412554502
+Bayes-eKDE potentials,36049,3043,0.0429144165624678
+Bayes-eKDE potentials,36366,3068,0.0422537302653621
+Bayes-eKDE potentials,36684,3088,0.0415599376617162
+Bayes-eKDE potentials,36993,3112,0.0409361023411108
+Bayes-eKDE potentials,37311,3135,0.0402210167730145
+Bayes-eKDE potentials,37663,3156,0.0395898561151987
+Bayes-eKDE potentials,37980,3181,0.0390178811432639
+Bayes-eKDE potentials,38288,3195,0.0383545236710882
+Bayes-eKDE potentials,38597,3208,0.0377052626830624
+Bayes-eKDE potentials,38919,3221,0.0370954412092859
+Bayes-eKDE potentials,39243,3242,0.0363925339132378
+Bayes-eKDE potentials,39550,3257,0.0357062114761005
+Bayes-eKDE potentials,39876,3266,0.0351414258126721
+Bayes-eKDE potentials,40212,3281,0.034547108592851
+Bayes-eKDE potentials,40532,3299,0.0339504859159913
+Bayes-eKDE potentials,40850,3320,0.0331949068426938
+Bayes-eKDE potentials,41158,3339,0.0325021627455863
+Bayes-eKDE potentials,41499,3358,0.0318049381655821
+Bayes-eKDE potentials,41817,3374,0.0311134184985781
+Bayes-eKDE potentials,42123,3393,0.0304506636045251
+Bayes-eKDE potentials,42456,3415,0.0297662406308973
+Bayes-eKDE potentials,42765,3439,0.0291080047167754
+Bayes-eKDE potentials,43087,3458,0.0284917385144606
+Bayes-eKDE potentials,43412,3477,0.0278980377521072
+Bayes-eKDE potentials,43725,3488,0.0271899256773472
+Bayes-eKDE potentials,44051,3503,0.0265650743059589
+Bayes-eKDE potentials,44368,3515,0.0258728140680141
+Bayes-eKDE potentials,44708,3538,0.025253856558168
+Bayes-eKDE potentials,45019,3552,0.0246355793386813
+Bayes-eKDE potentials,45337,3564,0.024032946444681
+Bayes-eKDE potentials,45667,3577,0.0233978212776383
+Bayes-eKDE potentials,45991,3592,0.022804677612144
+Bayes-eKDE potentials,46301,3603,0.022244596322856
+Bayes-eKDE potentials,46638,3614,0.0216924651375446
+Bayes-eKDE potentials,46963,3629,0.0211426763404425
+Bayes-eKDE potentials,47284,3647,0.0205198994031565
+Bayes-eKDE potentials,47606,3657,0.0199474303501236
+Bayes-eKDE potentials,47917,3668,0.0193488719502859
+Bayes-eKDE potentials,48246,3680,0.018820424721783
+Bayes-eKDE potentials,48563,3698,0.0182935628901068
+Bayes-eKDE potentials,48890,3717,0.0177272645561556
+Bayes-eKDE potentials,49215,3731,0.017181682669083
+Bayes-eKDE potentials,49539,3742,0.0166635590321094
+Bayes-eKDE potentials,49860,3756,0.0161495493792321
+Bayes-eKDE potentials,50180,3771,0.0156607548672419
+Bayes-eKDE potentials,50501,3783,0.0151907865522202
+Bayes-eKDE potentials,50818,3791,0.0146697483151842
+Bayes-eKDE potentials,51141,3802,0.014119616270344
+Bayes-eKDE potentials,51462,3814,0.0135671402461228
+Bayes-eKDE potentials,51783,3822,0.0130245613322417
+Bayes-eKDE potentials,52100,3834,0.0124931278317604
+Bayes-eKDE potentials,52423,3841,0.01202904271893
+Bayes-eKDE potentials,52743,3849,0.0115745830028352
+Bayes-eKDE potentials,53058,3860,0.0110750268393734
+Bayes-eKDE potentials,53374,3873,0.0106333749127783
+Bayes-eKDE potentials,53702,3884,0.0101940279641654
+Bayes-eKDE potentials,54025,3888,0.00976184282782855
+Bayes-eKDE potentials,54339,3894,0.00933276852886933
+Bayes-eKDE potentials,54663,3902,0.00890389761259602
+Bayes-eKDE potentials,54975,3910,0.00842408037956477
+Bayes-eKDE potentials,55296,3921,0.00793713130014206
+Bayes-eKDE potentials,55613,3930,0.007465313560023
+Bayes-eKDE potentials,55932,3934,0.00705302949222031
+Bayes-eKDE potentials,56246,3937,0.00666937660760314
+Bayes-eKDE potentials,56564,3944,0.00626154750304364
+Bayes-eKDE potentials,56889,3950,0.00590546065533915
+Bayes-eKDE potentials,57211,3955,0.00555160245407993
+Bayes-eKDE potentials,57527,3958,0.00515920859929608
+Bayes-eKDE potentials,57851,3964,0.00478803751827661
+Bayes-eKDE potentials,58171,3970,0.00443605152859039
+Bayes-eKDE potentials,58486,3974,0.00409105773117169
+Bayes-eKDE potentials,58821,3976,0.00374449500407015
+Bayes-eKDE potentials,59146,3978,0.00339954632535922
+Bayes-eKDE potentials,59470,3981,0.00310056270462289
+Bayes-eKDE potentials,59796,3982,0.00279265445634402
+Bayes-eKDE potentials,60125,3986,0.00252935445180313
+Bayes-eKDE potentials,60445,3987,0.00225393979496547
+Bayes-eKDE potentials,60766,3991,0.00197978155747702
+Bayes-eKDE potentials,61090,3992,0.00175641619633993
+Bayes-eKDE potentials,61409,3994,0.00154381713091967
+Bayes-eKDE potentials,61719,3995,0.00136887839292177
+Bayes-eKDE potentials,62033,3996,0.00118930714940946
+Bayes-eKDE potentials,62346,3996,0.00104727043836805
+Bayes-eKDE potentials,62652,3996,0.000919823158896049
+Bayes-eKDE potentials,62957,3996,0.000800638203911852
+Bayes-eKDE potentials,63262,3996,0.000683003472786492
+Bayes-eKDE potentials,63567,3996,0.000566880710977658
 Bayes-eKDE potentials,113563,4756,0
 uniform forecast,0,0,Inf
 uniform forecast,26182,2008,0.0766939118478344

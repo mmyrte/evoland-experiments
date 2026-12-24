@@ -1,118 +1,117 @@
 ensemble,transition,n_cells
-logistic regression × CLUMPY,3->2,2225
-logistic regression × CLUMPY,1->2,354
-logistic regression × CLUMPY,3->1,744
-logistic regression × CLUMPY,1->3,3971
-logistic regression × Dinamica,3->2,2224
-logistic regression × Dinamica,1->3,3970
-logistic regression × Dinamica,3->1,743
-logistic regression × Dinamica,1->2,353
-logistic regression × greedy,3->1,744
-logistic regression × greedy,3->2,2225
-logistic regression × greedy,1->2,354
-logistic regression × greedy,1->3,3971
-logistic regression × CLUE-S,3->2,1064.1
-logistic regression × CLUE-S,1->2,1479.4
-logistic regression × CLUE-S,1->3,2052.45
-logistic regression × Ordered,3->2,2324
-logistic regression × Ordered,1->2,255
-logistic regression × Ordered,1->3,3326
-logistic regression × CLUMondo,1->2,1834.8
-logistic regression × CLUMondo,3->2,764
-logistic regression × CLUMondo,1->3,1568.9
-random forest × CLUMPY,3->2,2225
-random forest × CLUMPY,1->3,3971.05
-random forest × CLUMPY,3->1,744
-random forest × CLUMPY,1->2,354
-random forest × Dinamica,1->3,3970
-random forest × Dinamica,3->1,743
-random forest × Dinamica,3->2,2224
-random forest × Dinamica,1->2,353
-random forest × greedy,3->1,744
-random forest × greedy,1->3,3971
-random forest × greedy,3->2,2225
-random forest × greedy,1->2,354
-random forest × CLUE-S,1->2,1597.2
-random forest × CLUE-S,1->3,1935
-random forest × CLUE-S,3->2,937.7
-random forest × Ordered,3->2,2302
-random forest × Ordered,1->2,277
-random forest × Ordered,1->3,3304
-random forest × CLUMondo,1->2,1943.15
-random forest × CLUMondo,3->2,656.5
-random forest × CLUMondo,1->3,1464.5
-Weights of Evidence × CLUMPY,1->3,3971.1
-Weights of Evidence × CLUMPY,3->2,2225
-Weights of Evidence × CLUMPY,1->2,354
-Weights of Evidence × CLUMPY,3->1,744
-Weights of Evidence × Dinamica,1->3,3970
-Weights of Evidence × Dinamica,3->1,743
-Weights of Evidence × Dinamica,1->2,353
-Weights of Evidence × Dinamica,3->2,2224
-Weights of Evidence × greedy,3->1,744
-Weights of Evidence × greedy,1->2,354
-Weights of Evidence × greedy,1->3,3971
-Weights of Evidence × greedy,3->2,2225
-Weights of Evidence × CLUE-S,1->2,2589.15
-Weights of Evidence × CLUE-S,1->3,957.25
-Weights of Evidence × Ordered,3->2,2579
-Weights of Evidence × Ordered,1->3,3581
-Weights of Evidence × CLUMondo,1->2,2585.85
-Weights of Evidence × CLUMondo,1->3,845.65
-naive Bayes × CLUMPY,1->3,3971
-naive Bayes × CLUMPY,3->1,744
-naive Bayes × CLUMPY,3->2,2225
-naive Bayes × CLUMPY,1->2,354
-naive Bayes × Dinamica,1->3,3970
-naive Bayes × Dinamica,3->1,743
-naive Bayes × Dinamica,1->2,353
-naive Bayes × Dinamica,3->2,2224
-naive Bayes × greedy,1->3,3971
-naive Bayes × greedy,3->1,744
-naive Bayes × greedy,1->2,354
-naive Bayes × greedy,3->2,2225
-naive Bayes × CLUE-S,1->3,3554.1
-naive Bayes × CLUE-S,3->2,2529.75
-naive Bayes × Ordered,1->3,3581
-naive Bayes × Ordered,3->2,2579
-naive Bayes × CLUMondo,1->3,2062.8
-naive Bayes × CLUMondo,1->2,1501.85
-naive Bayes × CLUMondo,3->2,1157.85
-Bayes-eKDE × CLUMPY,1->2,354
-Bayes-eKDE × CLUMPY,3->2,2225.1
-Bayes-eKDE × CLUMPY,1->3,3971
-Bayes-eKDE × CLUMPY,3->1,744
-Bayes-eKDE × Dinamica,3->2,2224
-Bayes-eKDE × Dinamica,1->3,3970
-Bayes-eKDE × Dinamica,3->1,743
-Bayes-eKDE × Dinamica,1->2,353
-Bayes-eKDE × greedy,1->2,354
-Bayes-eKDE × greedy,3->2,2225
-Bayes-eKDE × greedy,3->1,744
-Bayes-eKDE × greedy,1->3,3971
-Bayes-eKDE × CLUE-S,1->2,444
-Bayes-eKDE × CLUE-S,3->2,1968
-Bayes-eKDE × CLUE-S,3->1,41
-Bayes-eKDE × CLUE-S,1->3,3097.65
-Bayes-eKDE × Ordered,1->2,376
-Bayes-eKDE × Ordered,3->2,2203
-Bayes-eKDE × Ordered,1->3,3205
-Bayes-eKDE × CLUMondo,1->2,548
-Bayes-eKDE × CLUMondo,3->2,1946
-Bayes-eKDE × CLUMondo,1->3,3000.45
-lulcc GLM × CLUE-S (as shipped),2->1,270
-lulcc GLM × CLUE-S (as shipped),3->1,4898.25
-lulcc GLM × CLUE-S (as shipped),3->2,1927.75
-lulcc GLM × CLUE-S (as shipped),1->2,1477.35
-lulcc GLM × CLUE-S (as shipped),2->3,604.95
-lulcc GLM × CLUE-S (as shipped),1->3,7236.5
-lulcc GLM × Ordered (as shipped),3->2,1840.75
-lulcc GLM × Ordered (as shipped),1->2,738.25
-lulcc GLM × Ordered (as shipped),1->3,1579.1
-CLUinPy logistic × CLUMondo (as shipped),1->2,2562.2
-CLUinPy logistic × CLUMondo (as shipped),1->3,981.45
-CLUinPy logistic × CLUMondo (as shipped),3->2,16.1
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),1->2,353
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),1->3,3970
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),3->1,743
-Dinamica WoE × Dinamica (simulate.ego) (as shipped),3->2,2224
+logistic regression × CLUMPY,1->2,695
+logistic regression × CLUMPY,3->2,1304
+logistic regression × CLUMPY,1->3,3755.2
+logistic regression × CLUMPY,3->1,736
+logistic regression × Dinamica,1->3,3755
+logistic regression × Dinamica,3->2,1304
+logistic regression × Dinamica,3->1,736
+logistic regression × Dinamica,1->2,695
+logistic regression × greedy,1->3,3755
+logistic regression × greedy,3->2,1304
+logistic regression × greedy,3->1,736
+logistic regression × greedy,1->2,695
+logistic regression × CLUE-S,1->3,2116.75
+logistic regression × CLUE-S,1->2,1608
+logistic regression × CLUE-S,3->2,352
+logistic regression × Ordered,1->3,2726
+logistic regression × Ordered,3->2,1011
+logistic regression × Ordered,1->2,988
+logistic regression × CLUMondo,1->3,1745.9
+logistic regression × CLUMondo,1->2,1795.25
+logistic regression × CLUMondo,3->2,233.75
+random forest × CLUMPY,3->2,1304.05
+random forest × CLUMPY,1->2,695
+random forest × CLUMPY,1->3,3755.1
+random forest × CLUMPY,3->1,736
+random forest × Dinamica,3->2,1304
+random forest × Dinamica,1->3,3755
+random forest × Dinamica,3->1,736
+random forest × Dinamica,1->2,695
+random forest × greedy,3->2,1304
+random forest × greedy,1->3,3755
+random forest × greedy,3->1,736
+random forest × greedy,1->2,695
+random forest × CLUE-S,1->2,1640.45
+random forest × CLUE-S,1->3,2071.15
+random forest × CLUE-S,3->2,310.75
+random forest × Ordered,3->2,1062
+random forest × Ordered,1->3,2777
+random forest × Ordered,1->2,937
+random forest × CLUMondo,1->2,1855.9
+random forest × CLUMondo,1->3,1681.1
+random forest × CLUMondo,3->2,172.2
+Weights of Evidence × CLUMPY,3->2,1304.05
+Weights of Evidence × CLUMPY,1->3,3755.05
+Weights of Evidence × CLUMPY,3->1,736.05
+Weights of Evidence × CLUMPY,1->2,695
+Weights of Evidence × Dinamica,3->2,1304
+Weights of Evidence × Dinamica,1->3,3755
+Weights of Evidence × Dinamica,3->1,736
+Weights of Evidence × Dinamica,1->2,695
+Weights of Evidence × greedy,1->3,3755
+Weights of Evidence × greedy,3->2,1304
+Weights of Evidence × greedy,1->2,695
+Weights of Evidence × greedy,3->1,736
+Weights of Evidence × CLUE-S,1->2,2087.6
+Weights of Evidence × CLUE-S,1->3,1673.9
+Weights of Evidence × Ordered,1->3,2561
+Weights of Evidence × Ordered,3->2,846
+Weights of Evidence × Ordered,1->2,1153
+Weights of Evidence × CLUMondo,1->3,1491.8
+Weights of Evidence × CLUMondo,1->2,2059.65
+naive Bayes × CLUMPY,1->3,3755.05
+naive Bayes × CLUMPY,3->2,1304
+naive Bayes × CLUMPY,3->1,736
+naive Bayes × CLUMPY,1->2,695
+naive Bayes × Dinamica,1->3,3755
+naive Bayes × Dinamica,3->2,1304
+naive Bayes × Dinamica,3->1,736
+naive Bayes × Dinamica,1->2,695
+naive Bayes × greedy,1->3,3755
+naive Bayes × greedy,3->2,1304
+naive Bayes × greedy,3->1,736
+naive Bayes × greedy,1->2,695
+naive Bayes × CLUE-S,1->3,1942.85
+naive Bayes × CLUE-S,1->2,1751.95
+naive Bayes × CLUE-S,3->2,207.75
+naive Bayes × Ordered,1->3,3714
+naive Bayes × Ordered,3->2,1999
+Bayes-eKDE × CLUMPY,1->3,3755.05
+Bayes-eKDE × CLUMPY,3->2,1304
+Bayes-eKDE × CLUMPY,3->1,736
+Bayes-eKDE × CLUMPY,1->2,695
+Bayes-eKDE × Dinamica,1->3,3755
+Bayes-eKDE × Dinamica,3->1,736
+Bayes-eKDE × Dinamica,3->2,1304
+Bayes-eKDE × Dinamica,1->2,695
+Bayes-eKDE × greedy,1->3,3755
+Bayes-eKDE × greedy,3->2,1304
+Bayes-eKDE × greedy,3->1,736
+Bayes-eKDE × greedy,1->2,695
+Bayes-eKDE × CLUE-S,1->3,2978.65
+Bayes-eKDE × CLUE-S,3->2,997
+Bayes-eKDE × CLUE-S,3->1,229
+Bayes-eKDE × CLUE-S,1->2,953.85
+Bayes-eKDE × Ordered,1->3,3127
+Bayes-eKDE × Ordered,3->2,1412
+Bayes-eKDE × Ordered,1->2,587
+Bayes-eKDE × CLUMondo,1->3,2567.95
+Bayes-eKDE × CLUMondo,3->2,777
+Bayes-eKDE × CLUMondo,1->2,1142.4
+lulcc GLM × CLUE-S (as shipped),2->3,697.55
+lulcc GLM × CLUE-S (as shipped),1->3,6970.45
+lulcc GLM × CLUE-S (as shipped),1->2,2206.45
+lulcc GLM × CLUE-S (as shipped),3->2,900
+lulcc GLM × CLUE-S (as shipped),3->1,5023.3
+lulcc GLM × CLUE-S (as shipped),2->1,458.95
+lulcc GLM × Ordered (as shipped),1->3,1500.5
+lulcc GLM × Ordered (as shipped),3->2,408.5
+lulcc GLM × Ordered (as shipped),1->2,1590.5
+CLUinPy logistic × CLUMondo (as shipped),1->3,3291
+CLUinPy logistic × CLUMondo (as shipped),1->2,409.45
+CLUinPy logistic × CLUMondo (as shipped),3->2,1575.1
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),3->2,1303
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),1->3,3754
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),3->1,735
+Dinamica WoE × Dinamica (simulate.ego) (as shipped),1->2,694
