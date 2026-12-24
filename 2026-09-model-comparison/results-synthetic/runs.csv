@@ -307,26 +307,6 @@ id_run,ensemble,estimator,estimator_label,allocator,allocator_label,member,as_sh
 4419,naive Bayes × CLUE-S,naive_bayes,naive Bayes,clue-s,CLUE-S,19,FALSE,4000
 4420,naive Bayes × CLUE-S,naive_bayes,naive Bayes,clue-s,CLUE-S,20,FALSE,4000
 4501,naive Bayes × Ordered,naive_bayes,naive Bayes,ordered,Ordered,1,FALSE,4000
-4601,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,1,FALSE,4000
-4602,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,2,FALSE,4000
-4603,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,3,FALSE,4000
-4604,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,4,FALSE,4000
-4605,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,5,FALSE,4000
-4606,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,6,FALSE,4000
-4607,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,7,FALSE,4000
-4608,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,8,FALSE,4000
-4609,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,9,FALSE,4000
-4610,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,10,FALSE,4000
-4611,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,11,FALSE,4000
-4612,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,12,FALSE,4000
-4613,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,13,FALSE,4000
-4614,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,14,FALSE,4000
-4615,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,15,FALSE,4000
-4616,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,16,FALSE,4000
-4617,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,17,FALSE,4000
-4618,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,18,FALSE,4000
-4619,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,19,FALSE,4000
-4620,naive Bayes × CLUMondo,naive_bayes,naive Bayes,clumondo,CLUMondo,20,FALSE,4000
 5101,Bayes-eKDE × CLUMPY,kde,Bayes-eKDE,clumpy,CLUMPY,1,FALSE,5000
 5102,Bayes-eKDE × CLUMPY,kde,Bayes-eKDE,clumpy,CLUMPY,2,FALSE,5000
 5103,Bayes-eKDE × CLUMPY,kde,Bayes-eKDE,clumpy,CLUMPY,3,FALSE,5000
