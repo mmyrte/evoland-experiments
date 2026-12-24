@@ -120,6 +120,16 @@ crossing_members <- function() {
   ][]
 }
 
+# Pairings an external allocator could not solve: no maps, so they are left out of the comparison.
+not_converged_path <- function() file.path(OUTPUTS_DIR, "not-converged.csv")
+not_converged <- function() {
+  if (file.exists(not_converged_path())) {
+    fread(not_converged_path())
+  } else {
+    data.table(estimator = character(), allocator = character())
+  }
+}
+
 # the allocator a map is drawn with, also for the tools as shipped
 allocator_key <- function(allocator_label) {
   sub(" (simulate.ego)", "", allocator_label, fixed = TRUE)

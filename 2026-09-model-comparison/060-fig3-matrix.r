@@ -8,6 +8,7 @@
 #'
 #' - (a) the fair Brier skill of every estimator × allocator ensemble, of the potentials before any
 #'   allocation (first column), and of each tool as shipped (outlined);
+#'   A pairing that did not converge is marked "n/c";
 #' - (b) the variance of the Brier score by estimator and allocator.
 
 #| label: setup
@@ -73,6 +74,18 @@ skill[,
   )
 ]
 
+# pairings an external allocator could not solve
+unsolved <- not_converged()[
+  ESTIMATORS,
+  on = "estimator",
+  nomatch = NULL
+][
+  ALLOCATORS,
+  on = "allocator",
+  .(row = label, allocator = i.label),
+  nomatch = NULL
+]
+
 #| label: fig3
 #| fig-width: 8.6
 #| fig-height: 4.6
@@ -104,6 +117,7 @@ p_skill <-
     lineheight = 0.9,
     show.legend = FALSE
   ) +
+  geom_text(data = unsolved, aes(label = "n/c"), size = 2.5, colour = COL_MUTED) +
   # the crossing above, the tools as shipped below
   geom_hline(yintercept = y_crossing, linewidth = 0.3) +
   annotate(

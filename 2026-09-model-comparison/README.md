@@ -52,7 +52,7 @@ Run with `./execute-all.sh --workers 3 '2026-09-model-comparison/0*.r'`, once pe
 | [`070d-lulcc-moulds2015.r`](070d-lulcc-moulds2015.r) | Reproduces Fig. 8 of Moulds et al. (2015) |
 | [`080-scaling/`](080-scaling/) | Time and memory on PIE tiled up to 4.1 M cells |
 
-From `051-validation-metrics.r` on, the metric and plot steps read only `results*/` and `figures*/`, so they run without the database and the other tools.
+The `051-` steps read the database, into which `050-compare.r` imports every map; the `060-` steps read only `results*/` and `figures*/`.
 
 ## Findings
 
@@ -65,5 +65,5 @@ From `051-validation-metrics.r` on, the metric and plot steps read only `results
 ## What it takes to run the other tools
 
 - **lulcc** runs from R but depends on retired packages, and needs some it only suggests. CLUE-S's tolerances are absolute cell counts, so it stops converging on large domains. Ordered with `stochastic = TRUE` corrupts the map where suitabilities are small, so the matrix uses it deterministically.
-- **CLUinPy** is configured by a text file and positional Excel workbooks, pins no dependencies and cannot be seeded; the driver seeds Python's generator from outside.
+- **CLUinPy** is configured by a text file and positional Excel workbooks, pins no dependencies and cannot be seeded; the driver seeds Python's generator from outside. CLUMondo has no solution where many cells have the same class probability, because it converts them all at once: on the synthetic landscape, naive Bayes saturates on more than a thousand cells, the demand is never met within the tolerance, and Fig. 3 marks the pairing `n/c`.
 - **Dinamica EGO** runs headless from plain-text scripts but is closed source. Its members cannot be replayed: each run draws a new seed. `CalcWOfEProbabilityMap` differs between identical parallel runs, so the Weights of Evidence steps run single-threaded. `AllocateTransitions` depletes the probability map it is given, so probabilities are written by a script that does not allocate.

@@ -15,14 +15,22 @@
 #'
 #' Needs the repository's uv environment (`?project_python`). Writes one map per realisation to
 #' `outputs/maps/clumondo-<estimator>/` and `outputs/maps/cluinpy/`.
+#'
+#' CLUMondo moves all cells of equal suitability at once. If an estimator gives many cells the same
+#' probability, the class totals jump past the demand and the allocation never converges. Such a
+#' pairing is listed in `outputs/not-converged.csv` and has no maps.
 
 #| label: run
 library(evolandexp)
 source("2026-09-model-comparison/common.r")
 reset_timings("cluinpy")
+unlink(not_converged_path())
+NOT_CONVERGED <- 3L # exit status of run_pie.py
 
 run_cluinpy <- function(n_members, mode, suitability, maps_dir, seed_base) {
-  processx::run(
+  # no maps of an earlier run
+  unlink(maps_dir, recursive = TRUE)
+  result <- processx::run(
     project_python(),
     c(
       file.path(PIE_DIR, "040-alloc-cluinpy", "run_pie.py"),
@@ -34,24 +42,35 @@ run_cluinpy <- function(n_members, mode, suitability, maps_dir, seed_base) {
       # realisation i is seeded seed_base + i
       seed_base
     ),
-    env = c("current", PYTHONPATH = cluinpy_pythonpath(cluinpy_repo()))
+    env = c("current", PYTHONPATH = cluinpy_pythonpath(cluinpy_repo())),
+    error_on_status = FALSE
   )
+  if (!result[["status"]] %in% c(0L, NOT_CONVERGED)) {
+    stop("CLUinPy failed: ", result[["stderr"]], call. = FALSE)
+  }
+  result
 }
 
-crossing_members()[
+crossing_status <- crossing_members()[
   allocator == "clumondo",
-  {
-    run_cluinpy(
+  .(
+    status = run_cluinpy(
       .N,
       "crossing",
       file.path(OUTPUTS_DIR, "suitability", paste0(estimator, ".tif")),
       external_maps_dir("clumondo", estimator),
       seed[1] - 1L
-    )
-    NULL
-  },
-  by = estimator
+    )[["status"]]
+  ),
+  by = .(estimator, allocator)
 ]
+failed <- crossing_status[status == NOT_CONVERGED, .(estimator, allocator)]
+if (nrow(failed) > 0L) {
+  # drop the realisations before the one that failed
+  failed[, unlink(external_maps_dir(allocator, estimator), recursive = TRUE)]
+  fwrite(failed, not_converged_path())
+}
+not_converged()
 native <- NATIVE_PIPELINES[native == "cluinpy"]
 native_run <- run_cluinpy(
   native[["n_members"]],
@@ -60,13 +79,14 @@ native_run <- run_cluinpy(
   file.path(OUTPUTS_DIR, "maps", "cluinpy"),
   10000L + native[["id_run"]] + native[["offset"]]
 )
+stopifnot("CLUinPy as shipped did not converge" = native_run[["status"]] == 0L)
 # the convergence of the last realisation
 strsplit(native_run[["stdout"]], "\n")[[1]] |> tail(3)
 
 #| label: result
 #| fig-asp: 0.4
 terra::plot(terra::rast(file.path(OUTPUTS_DIR, "maps", "cluinpy-suitability.tif")))
-for (estimator in ESTIMATORS[["estimator"]]) {
+for (estimator in setdiff(ESTIMATORS[["estimator"]], not_converged()[["estimator"]])) {
   external_maps_dir("clumondo", estimator) |>
     file.path(sprintf("r%02d.tif", N_REALISATIONS)) |>
     terra::rast() |>

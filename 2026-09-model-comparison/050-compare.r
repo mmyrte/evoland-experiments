@@ -12,7 +12,7 @@
 #' wall times.
 #'
 #' Writes tables to `figures/` and every map and potential to `results/` (described in the last
-#' section), from which `051-validation-metrics.r` and the `060-` steps work without the database.
+#' section), from which the `060-` steps work without the database.
 
 #| label: setup
 #| output: false
@@ -40,7 +40,7 @@ as_shipped_members <- NATIVE_PIPELINES[,
   maps = file.path(OUTPUTS_DIR, "maps", native)
 )]
 members <-
-  crossing_members()[, .(
+  crossing_members()[!not_converged(), on = .(estimator, allocator)][, .(
     estimator,
     allocator,
     estimator_label,
@@ -216,23 +216,29 @@ dcast(
 #' # Quantity and allocation disagreement, gross change
 
 #| label: disagreement
-disagreement_of <- function(simulated, observed) {
-  n_cells <- length(observed)
-  quantity <- sum(abs(tabulate(simulated, 3L) - tabulate(observed, 3L)) / n_cells) / 2
-  total <- mean(simulated != observed)
-  list(quantity = quantity, allocation = total - quantity, total = total)
-}
-disagreement_ensemble <- members[,
-  c(
-    disagreement_of(maps_1999[[as.character(id_run)]], cells[["observed"]]),
-    gross_change = sum(maps_1999[[as.character(id_run)]] != cells[["anterior"]])
-  ),
-  by = .(ensemble, id_run)
-][,
-  lapply(.SD, mean),
-  by = ensemble,
-  .SDcols = !"id_run"
-]
+disagreement_ensemble <-
+  lulc_agreement_v(
+    db,
+    id_period_anterior = 2L,
+    id_period_post = 3L,
+    id_run_reference = ID_RUN_OBSERVED,
+    id_run_simulated = members[["id_run"]]
+  )[
+    changes[, .(gross_change = .N), by = id_run],
+    on = "id_run",
+    gross_change := i.gross_change
+  ][
+    labels,
+    on = "id_run"
+  ][,
+    .(
+      quantity = mean(quantity_disagreement),
+      allocation = mean(allocation_disagreement),
+      total = mean(quantity_disagreement + allocation_disagreement),
+      gross_change = mean(gross_change)
+    ),
+    by = ensemble
+  ]
 disagreement_ensemble[order(total)]
 
 #' The observed gross change:
