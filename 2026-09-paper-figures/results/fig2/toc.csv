@@ -1,767 +1,710 @@
 forecast,hits_false_alarms,hits,threshold
 CLUMPY ensemble,0,0,Inf
-CLUMPY ensemble,1,1,0.92
-CLUMPY ensemble,2,2,0.89
-CLUMPY ensemble,3,3,0.87
-CLUMPY ensemble,4,4,0.82
-CLUMPY ensemble,6,5,0.8
-CLUMPY ensemble,8,7,0.79
-CLUMPY ensemble,9,7,0.78
-CLUMPY ensemble,13,10,0.77
-CLUMPY ensemble,15,11,0.76
-CLUMPY ensemble,19,15,0.75
-CLUMPY ensemble,23,18,0.74
-CLUMPY ensemble,28,21,0.73
-CLUMPY ensemble,32,23,0.72
-CLUMPY ensemble,35,25,0.71
-CLUMPY ensemble,48,36,0.7
-CLUMPY ensemble,55,40,0.69
-CLUMPY ensemble,60,42,0.68
-CLUMPY ensemble,65,44,0.67
-CLUMPY ensemble,69,46,0.66
-CLUMPY ensemble,74,50,0.65
-CLUMPY ensemble,77,53,0.64
-CLUMPY ensemble,90,60,0.63
-CLUMPY ensemble,100,63,0.62
-CLUMPY ensemble,108,70,0.61
-CLUMPY ensemble,121,79,0.6
-CLUMPY ensemble,134,85,0.59
-CLUMPY ensemble,142,89,0.58
-CLUMPY ensemble,150,92,0.57
-CLUMPY ensemble,160,96,0.56
-CLUMPY ensemble,170,101,0.55
-CLUMPY ensemble,178,105,0.54
-CLUMPY ensemble,192,108,0.53
-CLUMPY ensemble,197,108,0.52
-CLUMPY ensemble,207,113,0.51
-CLUMPY ensemble,214,114,0.5
-CLUMPY ensemble,221,118,0.49
-CLUMPY ensemble,229,125,0.48
-CLUMPY ensemble,240,128,0.47
-CLUMPY ensemble,248,129,0.46
-CLUMPY ensemble,257,135,0.45
-CLUMPY ensemble,265,138,0.44
-CLUMPY ensemble,274,140,0.43
-CLUMPY ensemble,289,147,0.42
-CLUMPY ensemble,297,150,0.41
-CLUMPY ensemble,311,158,0.4
-CLUMPY ensemble,323,165,0.39
-CLUMPY ensemble,339,170,0.38
-CLUMPY ensemble,353,176,0.37
-CLUMPY ensemble,364,179,0.36
-CLUMPY ensemble,378,184,0.35
-CLUMPY ensemble,395,190,0.34
-CLUMPY ensemble,415,194,0.33
-CLUMPY ensemble,433,200,0.32
-CLUMPY ensemble,446,209,0.31
-CLUMPY ensemble,462,211,0.3
-CLUMPY ensemble,480,215,0.29
-CLUMPY ensemble,505,220,0.28
-CLUMPY ensemble,522,223,0.27
-CLUMPY ensemble,555,234,0.26
-CLUMPY ensemble,578,238,0.25
-CLUMPY ensemble,606,241,0.24
-CLUMPY ensemble,640,248,0.23
-CLUMPY ensemble,679,254,0.22
-CLUMPY ensemble,721,265,0.21
-CLUMPY ensemble,766,272,0.2
-CLUMPY ensemble,823,281,0.19
-CLUMPY ensemble,866,287,0.18
-CLUMPY ensemble,923,295,0.17
-CLUMPY ensemble,989,300,0.16
-CLUMPY ensemble,1055,306,0.15
-CLUMPY ensemble,1139,320,0.14
-CLUMPY ensemble,1234,329,0.13
-CLUMPY ensemble,1337,340,0.12
-CLUMPY ensemble,1456,354,0.11
-CLUMPY ensemble,1599,368,0.1
-CLUMPY ensemble,1769,382,0.09
-CLUMPY ensemble,1986,398,0.08
-CLUMPY ensemble,2279,415,0.07
-CLUMPY ensemble,2646,438,0.0600000000000001
-CLUMPY ensemble,3091,448,0.05
-CLUMPY ensemble,3611,467,0.04
-CLUMPY ensemble,4198,489,0.03
-CLUMPY ensemble,4870,521,0.02
-CLUMPY ensemble,5726,556,0.01
-CLUMPY ensemble,6687,573,0
+CLUMPY ensemble,1,1,0.79
+CLUMPY ensemble,2,2,0.74
+CLUMPY ensemble,3,2,0.71
+CLUMPY ensemble,4,2,0.68
+CLUMPY ensemble,5,3,0.67
+CLUMPY ensemble,6,4,0.66
+CLUMPY ensemble,7,5,0.64
+CLUMPY ensemble,10,7,0.63
+CLUMPY ensemble,13,10,0.62
+CLUMPY ensemble,16,13,0.61
+CLUMPY ensemble,21,15,0.6
+CLUMPY ensemble,25,16,0.59
+CLUMPY ensemble,31,19,0.58
+CLUMPY ensemble,34,21,0.57
+CLUMPY ensemble,44,26,0.56
+CLUMPY ensemble,50,29,0.55
+CLUMPY ensemble,57,32,0.54
+CLUMPY ensemble,67,37,0.53
+CLUMPY ensemble,76,42,0.52
+CLUMPY ensemble,84,45,0.51
+CLUMPY ensemble,99,53,0.5
+CLUMPY ensemble,108,58,0.49
+CLUMPY ensemble,124,63,0.48
+CLUMPY ensemble,140,72,0.47
+CLUMPY ensemble,152,79,0.46
+CLUMPY ensemble,161,80,0.45
+CLUMPY ensemble,171,82,0.44
+CLUMPY ensemble,187,91,0.43
+CLUMPY ensemble,210,100,0.42
+CLUMPY ensemble,225,104,0.41
+CLUMPY ensemble,243,113,0.4
+CLUMPY ensemble,263,119,0.39
+CLUMPY ensemble,281,126,0.38
+CLUMPY ensemble,301,131,0.37
+CLUMPY ensemble,332,140,0.36
+CLUMPY ensemble,361,150,0.35
+CLUMPY ensemble,391,157,0.34
+CLUMPY ensemble,418,162,0.33
+CLUMPY ensemble,456,173,0.32
+CLUMPY ensemble,494,183,0.31
+CLUMPY ensemble,524,194,0.3
+CLUMPY ensemble,550,198,0.29
+CLUMPY ensemble,581,207,0.28
+CLUMPY ensemble,612,219,0.27
+CLUMPY ensemble,645,226,0.26
+CLUMPY ensemble,682,232,0.25
+CLUMPY ensemble,719,240,0.24
+CLUMPY ensemble,750,246,0.23
+CLUMPY ensemble,795,251,0.22
+CLUMPY ensemble,835,257,0.21
+CLUMPY ensemble,883,265,0.2
+CLUMPY ensemble,930,270,0.19
+CLUMPY ensemble,988,277,0.18
+CLUMPY ensemble,1043,284,0.17
+CLUMPY ensemble,1098,293,0.16
+CLUMPY ensemble,1158,299,0.15
+CLUMPY ensemble,1229,305,0.14
+CLUMPY ensemble,1322,316,0.13
+CLUMPY ensemble,1432,331,0.12
+CLUMPY ensemble,1567,344,0.11
+CLUMPY ensemble,1698,357,0.1
+CLUMPY ensemble,1878,370,0.09
+CLUMPY ensemble,2082,377,0.08
+CLUMPY ensemble,2365,402,0.07
+CLUMPY ensemble,2686,421,0.0600000000000001
+CLUMPY ensemble,3098,442,0.05
+CLUMPY ensemble,3584,469,0.04
+CLUMPY ensemble,4192,490,0.03
+CLUMPY ensemble,4949,514,0.02
+CLUMPY ensemble,5864,543,0.01
+CLUMPY ensemble,6730,563,0
 uPAM ensemble,0,0,Inf
-uPAM ensemble,1,1,1
-uPAM ensemble,2,2,0.99
-uPAM ensemble,4,4,0.98
-uPAM ensemble,8,8,0.97
-uPAM ensemble,11,10,0.96
-uPAM ensemble,12,11,0.93
-uPAM ensemble,13,12,0.92
-uPAM ensemble,15,12,0.88
-uPAM ensemble,19,14,0.86
-uPAM ensemble,20,15,0.84
-uPAM ensemble,21,16,0.82
-uPAM ensemble,22,16,0.8
-uPAM ensemble,23,17,0.79
-uPAM ensemble,25,18,0.77
-uPAM ensemble,29,20,0.73
-uPAM ensemble,32,22,0.72
-uPAM ensemble,33,23,0.71
-uPAM ensemble,36,26,0.7
-uPAM ensemble,37,27,0.69
-uPAM ensemble,39,27,0.68
-uPAM ensemble,43,29,0.67
-uPAM ensemble,45,30,0.66
-uPAM ensemble,46,31,0.65
-uPAM ensemble,56,40,0.64
-uPAM ensemble,58,41,0.63
-uPAM ensemble,63,42,0.62
-uPAM ensemble,66,43,0.61
-uPAM ensemble,74,48,0.6
-uPAM ensemble,82,50,0.59
-uPAM ensemble,91,54,0.58
-uPAM ensemble,96,57,0.57
-uPAM ensemble,108,64,0.56
-uPAM ensemble,116,70,0.55
-uPAM ensemble,123,74,0.54
-uPAM ensemble,132,76,0.53
-uPAM ensemble,140,83,0.52
-uPAM ensemble,143,86,0.51
-uPAM ensemble,152,90,0.5
-uPAM ensemble,161,95,0.49
-uPAM ensemble,169,101,0.48
-uPAM ensemble,176,104,0.47
-uPAM ensemble,182,105,0.46
-uPAM ensemble,198,115,0.45
-uPAM ensemble,210,122,0.44
-uPAM ensemble,230,128,0.43
-uPAM ensemble,249,134,0.42
-uPAM ensemble,264,139,0.41
-uPAM ensemble,291,151,0.4
-uPAM ensemble,301,154,0.39
-uPAM ensemble,314,157,0.38
-uPAM ensemble,328,161,0.37
-uPAM ensemble,343,168,0.36
-uPAM ensemble,368,175,0.35
-uPAM ensemble,385,181,0.34
-uPAM ensemble,406,187,0.33
-uPAM ensemble,422,195,0.32
-uPAM ensemble,438,196,0.31
-uPAM ensemble,468,207,0.3
-uPAM ensemble,485,212,0.29
-uPAM ensemble,512,218,0.28
-uPAM ensemble,545,225,0.27
-uPAM ensemble,563,227,0.26
-uPAM ensemble,593,233,0.25
-uPAM ensemble,618,237,0.24
-uPAM ensemble,667,244,0.23
-uPAM ensemble,700,251,0.22
-uPAM ensemble,733,256,0.21
-uPAM ensemble,781,266,0.2
-uPAM ensemble,833,276,0.19
-uPAM ensemble,890,285,0.18
-uPAM ensemble,953,292,0.17
-uPAM ensemble,1034,302,0.16
-uPAM ensemble,1106,311,0.15
-uPAM ensemble,1185,321,0.14
-uPAM ensemble,1285,336,0.13
-uPAM ensemble,1398,345,0.12
-uPAM ensemble,1530,358,0.11
-uPAM ensemble,1692,370,0.1
-uPAM ensemble,1868,383,0.09
-uPAM ensemble,2079,399,0.08
-uPAM ensemble,2380,412,0.07
-uPAM ensemble,2757,428,0.0600000000000001
-uPAM ensemble,3214,444,0.05
-uPAM ensemble,3664,460,0.04
-uPAM ensemble,4273,492,0.03
-uPAM ensemble,5003,522,0.02
-uPAM ensemble,5799,548,0.01
-uPAM ensemble,6687,573,0
+uPAM ensemble,1,1,0.71
+uPAM ensemble,2,2,0.7
+uPAM ensemble,3,3,0.69
+uPAM ensemble,4,3,0.68
+uPAM ensemble,7,5,0.65
+uPAM ensemble,8,5,0.64
+uPAM ensemble,12,7,0.63
+uPAM ensemble,14,9,0.62
+uPAM ensemble,20,14,0.61
+uPAM ensemble,21,15,0.6
+uPAM ensemble,22,15,0.59
+uPAM ensemble,26,16,0.58
+uPAM ensemble,31,19,0.57
+uPAM ensemble,35,22,0.56
+uPAM ensemble,40,25,0.55
+uPAM ensemble,50,28,0.54
+uPAM ensemble,54,30,0.53
+uPAM ensemble,62,35,0.52
+uPAM ensemble,69,39,0.51
+uPAM ensemble,77,45,0.5
+uPAM ensemble,86,48,0.49
+uPAM ensemble,95,51,0.48
+uPAM ensemble,104,54,0.47
+uPAM ensemble,115,58,0.46
+uPAM ensemble,131,65,0.45
+uPAM ensemble,142,74,0.44
+uPAM ensemble,166,86,0.43
+uPAM ensemble,178,90,0.42
+uPAM ensemble,200,97,0.41
+uPAM ensemble,224,112,0.4
+uPAM ensemble,246,119,0.39
+uPAM ensemble,268,125,0.38
+uPAM ensemble,289,133,0.37
+uPAM ensemble,311,140,0.36
+uPAM ensemble,332,145,0.35
+uPAM ensemble,365,151,0.34
+uPAM ensemble,393,158,0.33
+uPAM ensemble,417,169,0.32
+uPAM ensemble,445,174,0.31
+uPAM ensemble,466,181,0.3
+uPAM ensemble,496,186,0.29
+uPAM ensemble,535,192,0.28
+uPAM ensemble,568,200,0.27
+uPAM ensemble,606,208,0.26
+uPAM ensemble,644,215,0.25
+uPAM ensemble,687,224,0.24
+uPAM ensemble,727,232,0.23
+uPAM ensemble,765,241,0.22
+uPAM ensemble,810,247,0.21
+uPAM ensemble,852,251,0.2
+uPAM ensemble,906,257,0.19
+uPAM ensemble,966,270,0.18
+uPAM ensemble,1011,277,0.17
+uPAM ensemble,1091,283,0.16
+uPAM ensemble,1172,291,0.15
+uPAM ensemble,1258,306,0.14
+uPAM ensemble,1346,317,0.13
+uPAM ensemble,1475,333,0.12
+uPAM ensemble,1613,346,0.11
+uPAM ensemble,1802,355,0.1
+uPAM ensemble,2023,371,0.09
+uPAM ensemble,2233,394,0.08
+uPAM ensemble,2463,408,0.07
+uPAM ensemble,2791,422,0.0600000000000001
+uPAM ensemble,3189,445,0.05
+uPAM ensemble,3695,465,0.04
+uPAM ensemble,4237,488,0.03
+uPAM ensemble,4952,514,0.02
+uPAM ensemble,5863,541,0.01
+uPAM ensemble,6730,563,0
 uPAM merging ensemble,0,0,Inf
-uPAM merging ensemble,1,1,0.9
-uPAM merging ensemble,2,2,0.85
-uPAM merging ensemble,3,3,0.82
-uPAM merging ensemble,5,5,0.8
-uPAM merging ensemble,6,5,0.79
-uPAM merging ensemble,9,8,0.77
-uPAM merging ensemble,11,9,0.76
-uPAM merging ensemble,14,10,0.75
-uPAM merging ensemble,19,14,0.74
-uPAM merging ensemble,25,18,0.73
-uPAM merging ensemble,28,21,0.72
-uPAM merging ensemble,39,31,0.71
-uPAM merging ensemble,41,32,0.7
-uPAM merging ensemble,51,38,0.69
-uPAM merging ensemble,56,40,0.68
-uPAM merging ensemble,61,43,0.67
-uPAM merging ensemble,66,46,0.66
-uPAM merging ensemble,73,50,0.65
-uPAM merging ensemble,77,53,0.64
-uPAM merging ensemble,87,61,0.63
-uPAM merging ensemble,94,66,0.62
-uPAM merging ensemble,105,70,0.61
-uPAM merging ensemble,112,74,0.6
-uPAM merging ensemble,121,78,0.59
-uPAM merging ensemble,132,82,0.58
-uPAM merging ensemble,145,89,0.57
-uPAM merging ensemble,152,92,0.56
-uPAM merging ensemble,165,97,0.55
-uPAM merging ensemble,174,104,0.54
-uPAM merging ensemble,182,108,0.53
-uPAM merging ensemble,191,111,0.52
-uPAM merging ensemble,200,115,0.51
-uPAM merging ensemble,207,116,0.5
-uPAM merging ensemble,216,119,0.49
-uPAM merging ensemble,225,125,0.48
-uPAM merging ensemble,234,128,0.47
-uPAM merging ensemble,247,135,0.46
-uPAM merging ensemble,258,138,0.45
-uPAM merging ensemble,269,144,0.44
-uPAM merging ensemble,281,150,0.43
-uPAM merging ensemble,292,151,0.42
-uPAM merging ensemble,304,154,0.41
-uPAM merging ensemble,320,157,0.4
-uPAM merging ensemble,333,161,0.39
-uPAM merging ensemble,340,164,0.38
-uPAM merging ensemble,354,168,0.37
-uPAM merging ensemble,369,172,0.36
-uPAM merging ensemble,383,178,0.35
-uPAM merging ensemble,394,183,0.34
-uPAM merging ensemble,412,191,0.33
-uPAM merging ensemble,434,201,0.32
-uPAM merging ensemble,449,205,0.31
-uPAM merging ensemble,473,215,0.3
-uPAM merging ensemble,490,221,0.29
-uPAM merging ensemble,518,229,0.28
-uPAM merging ensemble,542,234,0.27
-uPAM merging ensemble,569,239,0.26
-uPAM merging ensemble,596,244,0.25
-uPAM merging ensemble,624,248,0.24
-uPAM merging ensemble,653,250,0.23
-uPAM merging ensemble,684,254,0.22
-uPAM merging ensemble,728,264,0.21
-uPAM merging ensemble,766,266,0.2
-uPAM merging ensemble,827,275,0.19
-uPAM merging ensemble,880,284,0.18
-uPAM merging ensemble,931,294,0.17
-uPAM merging ensemble,993,305,0.16
-uPAM merging ensemble,1069,315,0.15
-uPAM merging ensemble,1144,324,0.14
-uPAM merging ensemble,1239,332,0.13
-uPAM merging ensemble,1332,341,0.12
-uPAM merging ensemble,1463,352,0.11
-uPAM merging ensemble,1608,359,0.1
-uPAM merging ensemble,1783,371,0.09
-uPAM merging ensemble,2032,383,0.08
-uPAM merging ensemble,2348,405,0.07
-uPAM merging ensemble,2657,426,0.0600000000000001
-uPAM merging ensemble,3099,446,0.05
-uPAM merging ensemble,3603,470,0.04
-uPAM merging ensemble,4211,492,0.03
-uPAM merging ensemble,4911,526,0.02
-uPAM merging ensemble,5754,554,0.01
-uPAM merging ensemble,6687,573,0
+uPAM merging ensemble,2,1,0.66
+uPAM merging ensemble,5,2,0.65
+uPAM merging ensemble,6,3,0.64
+uPAM merging ensemble,9,4,0.63
+uPAM merging ensemble,10,4,0.62
+uPAM merging ensemble,13,6,0.61
+uPAM merging ensemble,15,8,0.6
+uPAM merging ensemble,18,9,0.59
+uPAM merging ensemble,29,14,0.58
+uPAM merging ensemble,35,16,0.57
+uPAM merging ensemble,41,21,0.56
+uPAM merging ensemble,48,25,0.55
+uPAM merging ensemble,57,33,0.54
+uPAM merging ensemble,60,34,0.53
+uPAM merging ensemble,72,42,0.52
+uPAM merging ensemble,88,46,0.51
+uPAM merging ensemble,92,48,0.5
+uPAM merging ensemble,102,55,0.49
+uPAM merging ensemble,106,57,0.48
+uPAM merging ensemble,123,65,0.47
+uPAM merging ensemble,134,71,0.46
+uPAM merging ensemble,144,74,0.45
+uPAM merging ensemble,150,77,0.44
+uPAM merging ensemble,166,82,0.43
+uPAM merging ensemble,180,90,0.42
+uPAM merging ensemble,194,95,0.41
+uPAM merging ensemble,218,101,0.4
+uPAM merging ensemble,241,108,0.39
+uPAM merging ensemble,272,122,0.38
+uPAM merging ensemble,304,136,0.37
+uPAM merging ensemble,332,145,0.36
+uPAM merging ensemble,364,150,0.35
+uPAM merging ensemble,383,152,0.34
+uPAM merging ensemble,417,160,0.33
+uPAM merging ensemble,444,170,0.32
+uPAM merging ensemble,473,178,0.31
+uPAM merging ensemble,494,184,0.3
+uPAM merging ensemble,529,196,0.29
+uPAM merging ensemble,561,203,0.28
+uPAM merging ensemble,596,208,0.27
+uPAM merging ensemble,631,216,0.26
+uPAM merging ensemble,671,228,0.25
+uPAM merging ensemble,710,238,0.24
+uPAM merging ensemble,745,245,0.23
+uPAM merging ensemble,783,250,0.22
+uPAM merging ensemble,826,256,0.21
+uPAM merging ensemble,867,259,0.2
+uPAM merging ensemble,923,267,0.19
+uPAM merging ensemble,969,274,0.18
+uPAM merging ensemble,1025,285,0.17
+uPAM merging ensemble,1101,293,0.16
+uPAM merging ensemble,1179,306,0.15
+uPAM merging ensemble,1260,320,0.14
+uPAM merging ensemble,1354,332,0.13
+uPAM merging ensemble,1475,347,0.12
+uPAM merging ensemble,1617,357,0.11
+uPAM merging ensemble,1767,370,0.1
+uPAM merging ensemble,1949,379,0.09
+uPAM merging ensemble,2161,387,0.08
+uPAM merging ensemble,2428,408,0.07
+uPAM merging ensemble,2724,421,0.0600000000000001
+uPAM merging ensemble,3085,439,0.05
+uPAM merging ensemble,3560,461,0.04
+uPAM merging ensemble,4191,483,0.03
+uPAM merging ensemble,4952,510,0.02
+uPAM merging ensemble,5843,538,0.01
+uPAM merging ensemble,6730,563,0
 Dinamica ensemble,0,0,Inf
-Dinamica ensemble,1,1,0.94
-Dinamica ensemble,2,2,0.93
-Dinamica ensemble,4,3,0.92
-Dinamica ensemble,5,4,0.91
-Dinamica ensemble,10,9,0.9
-Dinamica ensemble,15,12,0.88
-Dinamica ensemble,19,16,0.87
-Dinamica ensemble,22,18,0.86
-Dinamica ensemble,23,19,0.85
-Dinamica ensemble,27,21,0.84
-Dinamica ensemble,32,23,0.83
-Dinamica ensemble,35,26,0.82
-Dinamica ensemble,37,28,0.81
-Dinamica ensemble,40,31,0.8
-Dinamica ensemble,45,35,0.79
-Dinamica ensemble,52,40,0.78
-Dinamica ensemble,59,44,0.77
-Dinamica ensemble,64,48,0.76
-Dinamica ensemble,69,50,0.75
-Dinamica ensemble,76,53,0.74
-Dinamica ensemble,82,54,0.73
-Dinamica ensemble,94,57,0.72
-Dinamica ensemble,105,64,0.71
-Dinamica ensemble,117,72,0.7
-Dinamica ensemble,127,77,0.69
-Dinamica ensemble,133,80,0.68
-Dinamica ensemble,141,84,0.67
-Dinamica ensemble,151,88,0.66
-Dinamica ensemble,162,93,0.65
-Dinamica ensemble,169,96,0.64
-Dinamica ensemble,175,98,0.63
-Dinamica ensemble,183,101,0.62
-Dinamica ensemble,194,109,0.61
-Dinamica ensemble,203,112,0.6
-Dinamica ensemble,209,114,0.59
-Dinamica ensemble,223,118,0.58
-Dinamica ensemble,231,122,0.57
-Dinamica ensemble,244,127,0.56
-Dinamica ensemble,250,131,0.55
-Dinamica ensemble,261,138,0.54
-Dinamica ensemble,269,143,0.53
-Dinamica ensemble,278,146,0.52
-Dinamica ensemble,286,151,0.51
-Dinamica ensemble,298,155,0.5
-Dinamica ensemble,309,163,0.49
-Dinamica ensemble,323,167,0.48
-Dinamica ensemble,334,171,0.47
-Dinamica ensemble,340,174,0.46
-Dinamica ensemble,354,177,0.45
-Dinamica ensemble,366,182,0.44
-Dinamica ensemble,377,186,0.43
-Dinamica ensemble,392,189,0.42
-Dinamica ensemble,406,194,0.41
-Dinamica ensemble,419,200,0.4
-Dinamica ensemble,434,205,0.39
-Dinamica ensemble,452,210,0.38
-Dinamica ensemble,468,212,0.37
-Dinamica ensemble,483,216,0.36
-Dinamica ensemble,499,221,0.35
-Dinamica ensemble,521,225,0.34
-Dinamica ensemble,535,231,0.33
-Dinamica ensemble,552,238,0.32
-Dinamica ensemble,568,240,0.31
-Dinamica ensemble,594,245,0.3
-Dinamica ensemble,614,248,0.29
-Dinamica ensemble,649,251,0.28
-Dinamica ensemble,694,258,0.27
-Dinamica ensemble,726,263,0.26
-Dinamica ensemble,762,269,0.25
-Dinamica ensemble,804,279,0.24
-Dinamica ensemble,845,283,0.23
-Dinamica ensemble,884,291,0.22
-Dinamica ensemble,915,294,0.21
-Dinamica ensemble,961,300,0.2
-Dinamica ensemble,1001,305,0.19
-Dinamica ensemble,1057,311,0.18
-Dinamica ensemble,1102,316,0.17
-Dinamica ensemble,1157,323,0.16
-Dinamica ensemble,1209,325,0.15
-Dinamica ensemble,1264,331,0.14
-Dinamica ensemble,1331,338,0.13
-Dinamica ensemble,1395,344,0.12
-Dinamica ensemble,1469,347,0.11
-Dinamica ensemble,1568,358,0.1
-Dinamica ensemble,1691,367,0.09
-Dinamica ensemble,1829,377,0.08
-Dinamica ensemble,2003,391,0.07
-Dinamica ensemble,2233,401,0.0600000000000001
-Dinamica ensemble,2444,413,0.05
-Dinamica ensemble,2655,426,0.04
-Dinamica ensemble,2907,440,0.03
-Dinamica ensemble,3199,453,0.02
-Dinamica ensemble,3674,472,0.01
-Dinamica ensemble,6687,573,0
+Dinamica ensemble,1,1,0.9
+Dinamica ensemble,2,2,0.85
+Dinamica ensemble,3,3,0.83
+Dinamica ensemble,4,4,0.82
+Dinamica ensemble,5,5,0.8
+Dinamica ensemble,7,7,0.79
+Dinamica ensemble,10,8,0.78
+Dinamica ensemble,14,12,0.77
+Dinamica ensemble,18,15,0.74
+Dinamica ensemble,22,17,0.73
+Dinamica ensemble,28,20,0.72
+Dinamica ensemble,36,24,0.71
+Dinamica ensemble,40,26,0.7
+Dinamica ensemble,45,27,0.69
+Dinamica ensemble,52,30,0.67
+Dinamica ensemble,59,32,0.66
+Dinamica ensemble,67,37,0.65
+Dinamica ensemble,77,44,0.64
+Dinamica ensemble,80,47,0.63
+Dinamica ensemble,89,50,0.62
+Dinamica ensemble,98,55,0.61
+Dinamica ensemble,109,58,0.6
+Dinamica ensemble,120,65,0.59
+Dinamica ensemble,131,67,0.58
+Dinamica ensemble,143,75,0.57
+Dinamica ensemble,155,79,0.56
+Dinamica ensemble,170,87,0.55
+Dinamica ensemble,185,92,0.54
+Dinamica ensemble,191,93,0.53
+Dinamica ensemble,204,100,0.52
+Dinamica ensemble,219,105,0.51
+Dinamica ensemble,229,108,0.5
+Dinamica ensemble,245,113,0.49
+Dinamica ensemble,261,116,0.48
+Dinamica ensemble,279,122,0.47
+Dinamica ensemble,298,129,0.46
+Dinamica ensemble,311,133,0.45
+Dinamica ensemble,331,137,0.44
+Dinamica ensemble,350,139,0.43
+Dinamica ensemble,364,144,0.42
+Dinamica ensemble,377,147,0.41
+Dinamica ensemble,398,156,0.4
+Dinamica ensemble,415,166,0.39
+Dinamica ensemble,433,170,0.38
+Dinamica ensemble,453,177,0.37
+Dinamica ensemble,474,183,0.36
+Dinamica ensemble,495,187,0.35
+Dinamica ensemble,522,194,0.34
+Dinamica ensemble,546,199,0.33
+Dinamica ensemble,574,204,0.32
+Dinamica ensemble,609,213,0.31
+Dinamica ensemble,628,218,0.3
+Dinamica ensemble,658,225,0.29
+Dinamica ensemble,688,230,0.28
+Dinamica ensemble,719,236,0.27
+Dinamica ensemble,750,238,0.26
+Dinamica ensemble,782,241,0.25
+Dinamica ensemble,821,251,0.24
+Dinamica ensemble,851,257,0.23
+Dinamica ensemble,894,263,0.22
+Dinamica ensemble,943,269,0.21
+Dinamica ensemble,993,278,0.2
+Dinamica ensemble,1054,287,0.19
+Dinamica ensemble,1112,293,0.18
+Dinamica ensemble,1165,303,0.17
+Dinamica ensemble,1231,308,0.16
+Dinamica ensemble,1294,313,0.15
+Dinamica ensemble,1371,323,0.14
+Dinamica ensemble,1455,334,0.13
+Dinamica ensemble,1549,345,0.12
+Dinamica ensemble,1665,353,0.11
+Dinamica ensemble,1778,363,0.1
+Dinamica ensemble,1910,373,0.09
+Dinamica ensemble,2066,380,0.08
+Dinamica ensemble,2210,391,0.07
+Dinamica ensemble,2376,399,0.0600000000000001
+Dinamica ensemble,2558,409,0.05
+Dinamica ensemble,2725,415,0.04
+Dinamica ensemble,2903,429,0.03
+Dinamica ensemble,3129,442,0.02
+Dinamica ensemble,3591,459,0.01
+Dinamica ensemble,6730,563,0
 CLUE-S ensemble,0,0,Inf
-CLUE-S ensemble,191,105,1
-CLUE-S ensemble,192,106,0.39
-CLUE-S ensemble,6687,573,0
+CLUE-S ensemble,181,86,1
+CLUE-S ensemble,182,86,0.91
+CLUE-S ensemble,6730,563,0
 CLUMondo ensemble,0,0,Inf
-CLUMondo ensemble,345,159,1
-CLUMondo ensemble,347,160,0.99
-CLUMondo ensemble,348,161,0.0600000000000001
-CLUMondo ensemble,6687,573,0
+CLUMondo ensemble,347,135,1
+CLUMondo ensemble,348,136,0.99
+CLUMondo ensemble,349,136,0.29
+CLUMondo ensemble,351,136,0.13
+CLUMondo ensemble,352,136,0.02
+CLUMondo ensemble,353,136,0.01
+CLUMondo ensemble,6730,563,0
 adjusted potentials,0,0,Inf
-adjusted potentials,34,27,0.693528877827004
-adjusted potentials,67,46,0.65961093186831
-adjusted potentials,101,66,0.61443525127809
-adjusted potentials,134,82,0.579114879636737
-adjusted potentials,168,95,0.546649430353087
-adjusted potentials,202,113,0.511051467440245
-adjusted potentials,235,129,0.474375699603797
-adjusted potentials,269,141,0.438998144155755
-adjusted potentials,302,155,0.402560027884177
-adjusted potentials,336,167,0.376490831566528
-adjusted potentials,370,179,0.355809696730938
-adjusted potentials,403,189,0.326234467542564
-adjusted potentials,437,197,0.304935086002208
-adjusted potentials,470,208,0.292216733062938
-adjusted potentials,504,216,0.279580325346684
-adjusted potentials,538,226,0.263042751672749
-adjusted potentials,571,235,0.249397105906035
-adjusted potentials,605,243,0.238212016582831
-adjusted potentials,638,250,0.228583174068439
-adjusted potentials,672,257,0.217341314110042
-adjusted potentials,706,262,0.209133872058811
-adjusted potentials,739,270,0.198632782554416
-adjusted potentials,773,276,0.190555840753163
-adjusted potentials,806,279,0.18407701428407
-adjusted potentials,840,285,0.176125809325749
-adjusted potentials,874,291,0.170771220998761
-adjusted potentials,907,294,0.166797478294166
-adjusted potentials,941,301,0.161071458669978
-adjusted potentials,974,308,0.155413332808696
-adjusted potentials,1008,311,0.151392260160005
-adjusted potentials,1042,312,0.146524926714202
-adjusted potentials,1075,313,0.142013302085434
-adjusted potentials,1109,316,0.137033103673998
-adjusted potentials,1142,320,0.131248676315829
-adjusted potentials,1176,324,0.126834150818689
-adjusted potentials,1210,326,0.123157034723422
-adjusted potentials,1243,332,0.119697245499315
-adjusted potentials,1277,336,0.116399050796264
-adjusted potentials,1310,340,0.112299014142227
-adjusted potentials,1344,346,0.10853520320822
-adjusted potentials,1378,348,0.105254765334736
-adjusted potentials,1411,352,0.100991785968924
-adjusted potentials,1445,358,0.0982079007182772
-adjusted potentials,1478,359,0.0960667099481728
-adjusted potentials,1512,364,0.0942541939561379
-adjusted potentials,1546,366,0.0920839696493662
-adjusted potentials,1579,368,0.0893043537889066
-adjusted potentials,1613,372,0.0870900351934041
-adjusted potentials,1646,374,0.0850629185003164
-adjusted potentials,1680,382,0.0832538161631128
-adjusted potentials,1713,384,0.0816693430456914
-adjusted potentials,1747,387,0.0800006315358088
-adjusted potentials,1781,388,0.0785211471141434
-adjusted potentials,1814,388,0.0772544831957377
-adjusted potentials,1848,389,0.0755502677777448
-adjusted potentials,1881,392,0.0742948381801887
-adjusted potentials,1915,393,0.0728621414960652
-adjusted potentials,1949,396,0.0718849344114281
-adjusted potentials,1982,399,0.0706890326011045
-adjusted potentials,2016,402,0.0696502445367203
-adjusted potentials,2049,404,0.0685836653711056
-adjusted potentials,2083,407,0.0674530939366707
-adjusted potentials,2117,410,0.0666072970608874
-adjusted potentials,2150,411,0.065451799143973
-adjusted potentials,2184,413,0.064869052456808
-adjusted potentials,2217,413,0.064196133773867
-adjusted potentials,2251,414,0.0633408504130106
-adjusted potentials,2285,418,0.0625107390295955
-adjusted potentials,2318,419,0.0615311893185936
-adjusted potentials,2352,423,0.0605640149439143
-adjusted potentials,2385,424,0.0597594689671933
-adjusted potentials,2419,425,0.0588500831256144
-adjusted potentials,2453,426,0.0582142006857668
-adjusted potentials,2486,428,0.0573768197345478
-adjusted potentials,2520,429,0.0567888635620738
-adjusted potentials,2553,430,0.0561781324957233
-adjusted potentials,2587,431,0.0552490412787706
-adjusted potentials,2621,432,0.0543298377714776
-adjusted potentials,2654,434,0.0535929939522359
-adjusted potentials,2688,434,0.0530043409627786
-adjusted potentials,2721,435,0.0523897467010118
-adjusted potentials,2755,435,0.0516777780309032
-adjusted potentials,2789,436,0.0511547988420598
-adjusted potentials,2822,436,0.0503437972099233
-adjusted potentials,2856,436,0.0496991768955424
-adjusted potentials,2889,439,0.0491603351974128
-adjusted potentials,2923,441,0.0485441748077911
-adjusted potentials,2957,442,0.0479455888936385
-adjusted potentials,2990,442,0.0472063257574957
-adjusted potentials,3024,445,0.046708340688612
-adjusted potentials,3057,447,0.0460409922589626
-adjusted potentials,3091,448,0.0454836459916121
-adjusted potentials,3125,450,0.0448790648308438
-adjusted potentials,3158,450,0.0443239592806638
-adjusted potentials,3192,450,0.0436769848313949
-adjusted potentials,3225,451,0.0431145335454668
-adjusted potentials,3259,452,0.0424661346610287
-adjusted potentials,3293,453,0.041830449451461
-adjusted potentials,3326,454,0.0411556455884249
-adjusted potentials,3360,455,0.0404501954181191
-adjusted potentials,3393,458,0.0398751891498943
-adjusted potentials,3427,458,0.039283707026134
-adjusted potentials,3461,459,0.038697387682963
-adjusted potentials,3494,461,0.0381547571957041
-adjusted potentials,3528,462,0.0376711532542944
-adjusted potentials,3561,463,0.0370491356997286
-adjusted potentials,3595,464,0.0365763218615421
-adjusted potentials,3629,466,0.0360206290597183
-adjusted potentials,3662,467,0.0355590968565812
-adjusted potentials,3696,469,0.0349807389039455
-adjusted potentials,3729,470,0.0344647324048757
-adjusted potentials,3763,471,0.0340422431984885
-adjusted potentials,3797,472,0.0335029251210797
-adjusted potentials,3830,474,0.0330767630465716
-adjusted potentials,3864,474,0.0325710636594119
-adjusted potentials,3897,477,0.0320094518453605
-adjusted potentials,3931,481,0.0313082466893444
-adjusted potentials,3965,484,0.0306984163561357
-adjusted potentials,3998,484,0.0302734743866481
-adjusted potentials,4032,484,0.0298620227137398
-adjusted potentials,4065,484,0.0294027883569913
-adjusted potentials,4099,487,0.0287862371015297
-adjusted potentials,4133,487,0.0282998571071234
-adjusted potentials,4166,488,0.0279715395831681
-adjusted potentials,4200,490,0.0273518970619838
-adjusted potentials,4233,491,0.0268233302110619
-adjusted potentials,4267,491,0.0265069362541494
-adjusted potentials,4301,494,0.025988855335084
-adjusted potentials,4334,495,0.0254195746597258
-adjusted potentials,4368,496,0.0249433162359201
-adjusted potentials,4401,499,0.0244831210784662
-adjusted potentials,4435,500,0.0238833881984275
-adjusted potentials,4469,502,0.0234286229590655
-adjusted potentials,4502,503,0.0229575012232784
-adjusted potentials,4536,504,0.0225488833190652
-adjusted potentials,4569,505,0.0221681932170367
-adjusted potentials,4603,507,0.0216103113151663
-adjusted potentials,4637,507,0.0212031179890819
-adjusted potentials,4670,510,0.0208255949373597
-adjusted potentials,4704,512,0.0204067011870493
-adjusted potentials,4737,514,0.0200817983502923
-adjusted potentials,4771,515,0.0197857877275106
-adjusted potentials,4805,517,0.0191878634667875
-adjusted potentials,4838,518,0.0187824592458384
-adjusted potentials,4872,518,0.01827349483394
-adjusted potentials,4905,520,0.0178967971418361
-adjusted potentials,4939,521,0.0174713710180228
-adjusted potentials,4973,522,0.017098239752864
-adjusted potentials,5006,523,0.0167750803772877
-adjusted potentials,5040,525,0.0163541103031416
-adjusted potentials,5073,525,0.0159805132647959
-adjusted potentials,5107,525,0.0156406563451046
-adjusted potentials,5140,528,0.015347254579408
-adjusted potentials,5174,531,0.015031647989815
-adjusted potentials,5208,533,0.0147004476388618
-adjusted potentials,5241,535,0.01437765436118
-adjusted potentials,5275,537,0.0140716501939555
-adjusted potentials,5308,539,0.0137445524061414
-adjusted potentials,5342,543,0.0133183079613474
-adjusted potentials,5376,544,0.0129448867958621
-adjusted potentials,5409,545,0.0126371760111647
-adjusted potentials,5443,546,0.012266801412375
-adjusted potentials,5476,548,0.0118530957931182
-adjusted potentials,5510,550,0.0115333035794948
-adjusted potentials,5544,552,0.0111878390859618
-adjusted potentials,5577,553,0.010862958737815
-adjusted potentials,5611,555,0.0105547444597197
-adjusted potentials,5644,557,0.0101105469128434
-adjusted potentials,5678,557,0.00968411115310719
-adjusted potentials,5712,557,0.00924372903751647
-adjusted potentials,5745,558,0.00891203376423522
-adjusted potentials,5779,559,0.00864375872196643
-adjusted potentials,5812,560,0.0082911948822717
-adjusted potentials,5846,561,0.00794339683792167
-adjusted potentials,5880,561,0.0076880075923994
-adjusted potentials,5913,563,0.0073913151861349
-adjusted potentials,5947,563,0.00710380254704801
-adjusted potentials,5980,563,0.00680358954841709
-adjusted potentials,6014,564,0.00652458902985398
-adjusted potentials,6048,565,0.00626993228820005
-adjusted potentials,6081,565,0.00601482851406765
-adjusted potentials,6115,565,0.00572829255309892
-adjusted potentials,6148,565,0.00542176550593532
-adjusted potentials,6183,565,0.0051660447323969
-adjusted potentials,6217,567,0.00483131389885405
-adjusted potentials,6250,567,0.0045992767487073
-adjusted potentials,6284,567,0.00435146407189868
-adjusted potentials,6317,567,0.00400150764200447
-adjusted potentials,6351,567,0.00369500947091683
-adjusted potentials,6385,570,0.0034621618855275
-adjusted potentials,6418,570,0.00315015899322402
-adjusted potentials,6452,572,0.00284043599066364
-adjusted potentials,6485,572,0.00254047558744952
-adjusted potentials,6519,572,0.00224527273664021
-adjusted potentials,6553,572,0.00189491631698546
-adjusted potentials,6586,573,0.00162593496224839
-adjusted potentials,6620,573,0.00132883215095558
-adjusted potentials,6653,573,0.000994705379809835
-adjusted potentials,6687,573,0.000187971126649922
+adjusted potentials,34,21,0.55293022610066
+adjusted potentials,68,43,0.510497137201344
+adjusted potentials,101,60,0.481849484798069
+adjusted potentials,135,73,0.460818781591427
+adjusted potentials,169,86,0.43653863595661
+adjusted potentials,203,96,0.413528576771746
+adjusted potentials,237,114,0.387201764139257
+adjusted potentials,270,123,0.36617420144161
+adjusted potentials,304,132,0.351529218720643
+adjusted potentials,338,142,0.341027255971731
+adjusted potentials,372,155,0.331429355412241
+adjusted potentials,406,163,0.322369708409854
+adjusted potentials,439,172,0.307050220451023
+adjusted potentials,473,181,0.296530589679185
+adjusted potentials,507,190,0.287841845481226
+adjusted potentials,541,199,0.277666562515694
+adjusted potentials,575,209,0.269483601312019
+adjusted potentials,608,216,0.259962280277504
+adjusted potentials,642,222,0.251488817938489
+adjusted potentials,676,230,0.242480815246452
+adjusted potentials,710,236,0.233163141080976
+adjusted potentials,744,245,0.22612050918385
+adjusted potentials,777,248,0.219832424268052
+adjusted potentials,811,252,0.213408128833965
+adjusted potentials,845,260,0.204985804978555
+adjusted potentials,879,264,0.196771214237564
+adjusted potentials,913,269,0.189962608241572
+adjusted potentials,947,276,0.181812650690152
+adjusted potentials,980,282,0.174825363612964
+adjusted potentials,1014,286,0.169176399479861
+adjusted potentials,1048,293,0.163168001281366
+adjusted potentials,1082,295,0.156600681620778
+adjusted potentials,1116,297,0.150282405142832
+adjusted potentials,1149,305,0.142135305591725
+adjusted potentials,1183,311,0.136214258991606
+adjusted potentials,1217,316,0.131210840844408
+adjusted potentials,1251,321,0.125329789749856
+adjusted potentials,1285,325,0.121495839109371
+adjusted potentials,1318,327,0.118432242319316
+adjusted potentials,1352,333,0.115044727027268
+adjusted potentials,1386,336,0.112335016157063
+adjusted potentials,1420,336,0.109694421132061
+adjusted potentials,1454,340,0.107115283642953
+adjusted potentials,1487,346,0.104869511881067
+adjusted potentials,1521,348,0.102008616310983
+adjusted potentials,1555,349,0.0993749465347797
+adjusted potentials,1589,354,0.0977425507311442
+adjusted potentials,1623,357,0.0958180484741017
+adjusted potentials,1656,358,0.0938338946385504
+adjusted potentials,1690,360,0.0920542765262071
+adjusted potentials,1724,361,0.0906949035751392
+adjusted potentials,1758,366,0.0889369351780445
+adjusted potentials,1792,369,0.0876170412148251
+adjusted potentials,1825,370,0.0855128332109549
+adjusted potentials,1859,374,0.084201502231096
+adjusted potentials,1893,376,0.0826645376729221
+adjusted potentials,1927,379,0.0811290524469761
+adjusted potentials,1961,380,0.0794992484507731
+adjusted potentials,1994,380,0.0781661477593251
+adjusted potentials,2028,381,0.0768018999517808
+adjusted potentials,2062,383,0.0755732597778596
+adjusted potentials,2096,384,0.0743841779770614
+adjusted potentials,2130,386,0.0729054224927647
+adjusted potentials,2163,387,0.0719024845174277
+adjusted potentials,2197,389,0.0706553287920355
+adjusted potentials,2231,389,0.0697453376613797
+adjusted potentials,2265,391,0.0686443559759571
+adjusted potentials,2299,392,0.0673614640122219
+adjusted potentials,2332,395,0.0666286893499309
+adjusted potentials,2366,399,0.0651220203150107
+adjusted potentials,2400,404,0.0641345018871976
+adjusted potentials,2434,404,0.0626421879113934
+adjusted potentials,2468,407,0.0616263756964535
+adjusted potentials,2501,411,0.0606011993967038
+adjusted potentials,2535,413,0.0596344391171634
+adjusted potentials,2569,414,0.0587941642574108
+adjusted potentials,2603,414,0.057744595205439
+adjusted potentials,2637,417,0.0569066957565789
+adjusted potentials,2671,420,0.0556383873427837
+adjusted potentials,2704,422,0.0546912015199861
+adjusted potentials,2738,425,0.0536675955252767
+adjusted potentials,2772,427,0.0529031673971676
+adjusted potentials,2806,427,0.052003244730334
+adjusted potentials,2840,431,0.0510716472923574
+adjusted potentials,2873,432,0.0504099256080759
+adjusted potentials,2907,433,0.0497059568650223
+adjusted potentials,2941,433,0.049008528032385
+adjusted potentials,2975,434,0.0484368980523158
+adjusted potentials,3009,434,0.0476369111669717
+adjusted potentials,3042,435,0.0469712640519631
+adjusted potentials,3076,437,0.0461682720939947
+adjusted potentials,3110,440,0.0452759255092827
+adjusted potentials,3144,443,0.0445936923700445
+adjusted potentials,3178,443,0.0438887998381218
+adjusted potentials,3211,446,0.0432754274650114
+adjusted potentials,3245,446,0.0427448933309862
+adjusted potentials,3279,447,0.0421502026256831
+adjusted potentials,3313,448,0.041395619042544
+adjusted potentials,3347,449,0.0406458956289363
+adjusted potentials,3380,452,0.0399818142031405
+adjusted potentials,3414,454,0.0393104490148879
+adjusted potentials,3448,456,0.0385055545755951
+adjusted potentials,3482,458,0.0379362290260861
+adjusted potentials,3516,462,0.0374207868603033
+adjusted potentials,3549,462,0.0366181992939487
+adjusted potentials,3583,467,0.0361169262910291
+adjusted potentials,3617,470,0.0353998942474012
+adjusted potentials,3651,472,0.0348402225357281
+adjusted potentials,3685,473,0.0340879678469584
+adjusted potentials,3718,476,0.0333882775255219
+adjusted potentials,3752,476,0.0327035224788409
+adjusted potentials,3786,477,0.0321592012312669
+adjusted potentials,3820,481,0.0316452496323543
+adjusted potentials,3854,482,0.0310544440009672
+adjusted potentials,3887,484,0.030425882920526
+adjusted potentials,3921,485,0.0297174299101621
+adjusted potentials,3955,486,0.029101447128752
+adjusted potentials,3989,488,0.0284212616296307
+adjusted potentials,4023,489,0.0277165591007005
+adjusted potentials,4056,490,0.0272930528433712
+adjusted potentials,4090,491,0.0268335521777746
+adjusted potentials,4124,491,0.0263862018263867
+adjusted potentials,4158,494,0.0259425709796824
+adjusted potentials,4192,494,0.0254073227807277
+adjusted potentials,4226,494,0.0249570362414011
+adjusted potentials,4259,496,0.0246087089219624
+adjusted potentials,4293,498,0.0242438082757613
+adjusted potentials,4327,500,0.0237746622079281
+adjusted potentials,4361,502,0.0234598117674087
+adjusted potentials,4395,503,0.0230654781035375
+adjusted potentials,4428,503,0.0227318942959737
+adjusted potentials,4462,504,0.0223114405477162
+adjusted potentials,4496,504,0.0219465598595027
+adjusted potentials,4530,505,0.021660434661371
+adjusted potentials,4564,506,0.0213678108726044
+adjusted potentials,4597,507,0.0210369724762518
+adjusted potentials,4631,507,0.0206417047253269
+adjusted potentials,4665,509,0.0202382603435662
+adjusted potentials,4699,511,0.0199390629244739
+adjusted potentials,4733,511,0.0195704277262116
+adjusted potentials,4766,511,0.0192199795643225
+adjusted potentials,4800,513,0.0189486643691744
+adjusted potentials,4834,514,0.0186457883473604
+adjusted potentials,4868,516,0.0182681770593662
+adjusted potentials,4902,517,0.017971694153974
+adjusted potentials,4935,518,0.0176544211865995
+adjusted potentials,4969,518,0.0173423083900687
+adjusted potentials,5003,520,0.017038671446348
+adjusted potentials,5037,521,0.0168341672566571
+adjusted potentials,5071,522,0.0166042942397926
+adjusted potentials,5104,522,0.0163226733848761
+adjusted potentials,5138,525,0.0160060895588882
+adjusted potentials,5172,526,0.0157904090049528
+adjusted potentials,5206,526,0.015469818729475
+adjusted potentials,5240,526,0.0151955682825081
+adjusted potentials,5273,527,0.0149229582705619
+adjusted potentials,5307,529,0.0146237701567409
+adjusted potentials,5341,530,0.0143305358842897
+adjusted potentials,5375,531,0.0140846199129538
+adjusted potentials,5409,532,0.0138490663496813
+adjusted potentials,5442,534,0.0136206413547482
+adjusted potentials,5476,535,0.0133986114552065
+adjusted potentials,5510,538,0.0130510692827307
+adjusted potentials,5544,539,0.0126791633177352
+adjusted potentials,5578,540,0.012349157868735
+adjusted potentials,5611,540,0.0121522635030153
+adjusted potentials,5645,541,0.0118176366489691
+adjusted potentials,5679,542,0.0115910173813729
+adjusted potentials,5713,545,0.0112601113498269
+adjusted potentials,5747,548,0.0110443797613978
+adjusted potentials,5780,548,0.0107071027456459
+adjusted potentials,5814,549,0.0103855681850777
+adjusted potentials,5848,551,0.010132024805781
+adjusted potentials,5882,551,0.00985993286895959
+adjusted potentials,5916,552,0.00947980531574244
+adjusted potentials,5950,554,0.00921417883280307
+adjusted potentials,5983,554,0.00890386537818988
+adjusted potentials,6017,555,0.00862762374926984
+adjusted potentials,6051,555,0.00823437852949083
+adjusted potentials,6086,556,0.00788915514106803
+adjusted potentials,6120,556,0.00752947536638271
+adjusted potentials,6153,557,0.00715993548491489
+adjusted potentials,6187,557,0.00682447904055117
+adjusted potentials,6221,559,0.00646760484737907
+adjusted potentials,6255,560,0.00619930470162189
+adjusted potentials,6289,561,0.00586931118043976
+adjusted potentials,6322,561,0.00541529008529063
+adjusted potentials,6356,561,0.00510407783208466
+adjusted potentials,6390,561,0.00468523286353784
+adjusted potentials,6424,561,0.0043404923305852
+adjusted potentials,6458,561,0.00402485388369234
+adjusted potentials,6491,562,0.00373132238072449
+adjusted potentials,6525,562,0.00341199959742078
+adjusted potentials,6559,562,0.00291354736223959
+adjusted potentials,6593,562,0.00256108367928487
+adjusted potentials,6627,562,0.00192970555408178
+adjusted potentials,6660,562,0.00152439006914984
+adjusted potentials,6694,563,0.000922339986362264
+adjusted potentials,6730,563,0
 true probabilities,0,0,Inf
-true probabilities,34,30,0.738729502425841
-true probabilities,67,56,0.594348031953852
-true probabilities,101,75,0.518175555738453
-true probabilities,134,94,0.479867640655842
-true probabilities,168,111,0.449054079636977
-true probabilities,202,122,0.419616423605487
-true probabilities,235,132,0.381456588692515
-true probabilities,269,146,0.353399169028513
-true probabilities,302,160,0.328229101355055
-true probabilities,336,175,0.306312937106032
-true probabilities,370,188,0.28520436952885
-true probabilities,403,201,0.266490398397452
-true probabilities,437,211,0.252615010997574
-true probabilities,470,218,0.239670618351393
-true probabilities,504,226,0.229398044387386
-true probabilities,538,235,0.216462262300744
-true probabilities,571,241,0.206880697053108
-true probabilities,605,248,0.198842440985441
-true probabilities,638,261,0.189961384300519
-true probabilities,672,265,0.181639620335675
-true probabilities,706,272,0.174218440947019
-true probabilities,739,276,0.168408328383335
-true probabilities,773,281,0.16299908844879
-true probabilities,806,284,0.157181394871722
-true probabilities,840,291,0.151545623292059
-true probabilities,874,296,0.146367257804002
-true probabilities,907,301,0.140476509635981
-true probabilities,941,312,0.135987171359287
-true probabilities,974,321,0.129903793670029
-true probabilities,1008,325,0.125846603432939
-true probabilities,1042,329,0.121256471849586
-true probabilities,1075,332,0.117875126969075
-true probabilities,1109,335,0.113280259537783
-true probabilities,1143,339,0.110273517614888
-true probabilities,1176,345,0.107087968466839
-true probabilities,1210,349,0.103915682927596
-true probabilities,1243,351,0.101683796357251
-true probabilities,1277,353,0.0991210188643613
-true probabilities,1311,356,0.0963235548644312
-true probabilities,1344,359,0.094790494916086
-true probabilities,1378,364,0.0924011629916368
-true probabilities,1411,365,0.0901401134863045
-true probabilities,1445,370,0.0884856538800309
-true probabilities,1479,372,0.0862990117734858
-true probabilities,1512,373,0.0845277128783666
-true probabilities,1546,376,0.0827678541301317
-true probabilities,1579,379,0.0808519402248955
-true probabilities,1613,381,0.079150983028175
-true probabilities,1647,385,0.0775688287007156
-true probabilities,1680,388,0.0763532126702738
-true probabilities,1714,389,0.0750008259840069
-true probabilities,1747,391,0.0736142965562131
-true probabilities,1781,395,0.0724317743534665
-true probabilities,1815,397,0.0709513441375719
-true probabilities,1848,398,0.0696680966828579
-true probabilities,1882,405,0.0688514649068465
-true probabilities,1915,407,0.0678148509458707
-true probabilities,1949,410,0.0667139383978522
-true probabilities,1983,412,0.0656331495105144
-true probabilities,2016,414,0.0646266474645996
-true probabilities,2050,419,0.0636983262606908
-true probabilities,2083,421,0.0628129054135964
-true probabilities,2117,426,0.0619118338040607
-true probabilities,2151,427,0.0612101736593546
-true probabilities,2184,429,0.0603387290699106
-true probabilities,2218,431,0.0597721488782507
-true probabilities,2251,432,0.0590089936984085
-true probabilities,2285,436,0.0583334259621355
-true probabilities,2319,437,0.0574720847695378
-true probabilities,2352,439,0.0567970994084592
-true probabilities,2386,439,0.0561106578231274
-true probabilities,2419,440,0.0553603964934955
-true probabilities,2453,443,0.0545283467641131
-true probabilities,2487,444,0.0538338415753331
-true probabilities,2520,446,0.0528452139306477
-true probabilities,2554,447,0.052049169816722
-true probabilities,2587,448,0.0513040422961965
-true probabilities,2621,449,0.0504686116231321
-true probabilities,2655,451,0.0497310885914389
-true probabilities,2688,453,0.0492441891730121
-true probabilities,2722,455,0.0486799276965275
-true probabilities,2755,455,0.0479749094965338
-true probabilities,2789,456,0.0473984502506815
-true probabilities,2823,457,0.0468232292788351
-true probabilities,2856,459,0.0462454437473934
-true probabilities,2890,459,0.0457749298277972
-true probabilities,2923,459,0.0452734626150884
-true probabilities,2957,461,0.044865803210606
-true probabilities,2991,463,0.0444501054569864
-true probabilities,3024,463,0.0438355026008203
-true probabilities,3058,465,0.0435037513939729
-true probabilities,3091,466,0.0431220550354442
-true probabilities,3125,467,0.0426636124457431
-true probabilities,3159,469,0.0421879727738367
-true probabilities,3192,469,0.041721842985084
-true probabilities,3226,470,0.0413660044994511
-true probabilities,3259,471,0.0408475051342241
-true probabilities,3293,473,0.0404711558692694
-true probabilities,3327,476,0.0399951632699962
-true probabilities,3360,477,0.0395628100237658
-true probabilities,3394,477,0.0392323904077261
-true probabilities,3428,479,0.0387835926011186
-true probabilities,3461,479,0.0383632881692888
-true probabilities,3495,480,0.0379612652241782
-true probabilities,3528,481,0.0376057238418995
-true probabilities,3562,482,0.0372152561899353
-true probabilities,3596,485,0.036826182079519
-true probabilities,3629,487,0.0364466976564747
-true probabilities,3663,490,0.036110552112993
-true probabilities,3696,491,0.0358072248251334
-true probabilities,3730,493,0.0354881881444092
-true probabilities,3764,493,0.0352081738093828
-true probabilities,3797,493,0.0348988810845069
-true probabilities,3831,497,0.0345528911991948
-true probabilities,3864,497,0.0341938361055343
-true probabilities,3898,499,0.0339474650276987
-true probabilities,3932,502,0.0336166243537772
-true probabilities,3965,504,0.0332613673962053
-true probabilities,3999,506,0.0330237416555997
-true probabilities,4032,507,0.0327670953598986
-true probabilities,4066,507,0.0324353761874803
-true probabilities,4100,510,0.032222962506486
-true probabilities,4133,512,0.0319424220912388
-true probabilities,4167,514,0.0317022771647788
-true probabilities,4200,517,0.0314426338499128
-true probabilities,4234,518,0.0311643039087783
-true probabilities,4268,519,0.0308176503454105
-true probabilities,4301,520,0.0304847452465177
-true probabilities,4335,521,0.0302363954081799
-true probabilities,4368,522,0.0299525581719283
-true probabilities,4402,525,0.0296682104967061
-true probabilities,4436,525,0.0294541952619967
-true probabilities,4469,526,0.0291710257988288
-true probabilities,4503,527,0.0289489648170712
-true probabilities,4536,528,0.0286882683220184
-true probabilities,4570,529,0.0283499264193986
-true probabilities,4604,530,0.0280610588577415
-true probabilities,4637,530,0.0277754975397471
-true probabilities,4671,532,0.0275195021804535
-true probabilities,4704,533,0.0272947714579457
-true probabilities,4738,533,0.0270535610081117
-true probabilities,4772,533,0.0268069854727363
-true probabilities,4805,535,0.0265786273410418
-true probabilities,4839,537,0.0263396227185428
-true probabilities,4872,537,0.0261126012151488
-true probabilities,4906,537,0.0258324391501917
-true probabilities,4940,537,0.0255586945224342
-true probabilities,4973,537,0.02534466000181
-true probabilities,5007,537,0.0250633873029761
-true probabilities,5040,537,0.0248623055372482
-true probabilities,5074,538,0.0246345251837119
-true probabilities,5108,539,0.0243739332152776
-true probabilities,5141,541,0.0241802590726281
-true probabilities,5175,542,0.0239272508883358
-true probabilities,5208,544,0.0237385868069161
-true probabilities,5242,545,0.023521481270853
-true probabilities,5276,547,0.0232984555879918
-true probabilities,5309,550,0.023131973958507
-true probabilities,5343,550,0.0229133520765107
-true probabilities,5376,551,0.0227238554871493
-true probabilities,5410,552,0.0224831304049604
-true probabilities,5444,552,0.0222579201988343
-true probabilities,5477,552,0.0220415278282253
-true probabilities,5511,553,0.0217902536363568
-true probabilities,5544,553,0.0216043250984302
-true probabilities,5578,554,0.0213607817980201
-true probabilities,5612,554,0.0212412409225278
-true probabilities,5645,554,0.0211105983241332
-true probabilities,5679,555,0.0209423871927158
-true probabilities,5713,556,0.0207163086223384
-true probabilities,5746,556,0.0205256998527739
-true probabilities,5780,558,0.0203316303644221
-true probabilities,5813,559,0.0201586138695454
-true probabilities,5847,560,0.0199167741299543
-true probabilities,5881,560,0.0197333536127176
-true probabilities,5914,560,0.0195601856482898
-true probabilities,5948,560,0.0193516869490655
-true probabilities,5981,560,0.0191168019830253
-true probabilities,6015,561,0.0188426294437473
-true probabilities,6049,563,0.0186430863026301
-true probabilities,6082,563,0.0184365274674803
-true probabilities,6116,564,0.0182430908312388
-true probabilities,6149,565,0.0181194818221049
-true probabilities,6183,565,0.0179347346934222
-true probabilities,6217,565,0.0176263511274307
-true probabilities,6250,565,0.0174522060310442
-true probabilities,6284,565,0.0172486049820526
-true probabilities,6317,565,0.0168515830122592
-true probabilities,6351,565,0.0165088444570854
-true probabilities,6385,565,0.016179880886218
-true probabilities,6418,565,0.0157333167863521
-true probabilities,6452,565,0.0153261022120569
-true probabilities,6485,566,0.0147739856258708
-true probabilities,6519,566,0.0141951232231023
-true probabilities,6553,568,0.0136511230173053
-true probabilities,6586,569,0.012972137740365
-true probabilities,6620,569,0.0120997002955241
-true probabilities,6653,572,0.0112108470282414
-true probabilities,6687,573,0.00861495638487031
+true probabilities,34,26,0.650999888076631
+true probabilities,68,45,0.582283760004158
+true probabilities,101,62,0.534673357042003
+true probabilities,135,77,0.486799022831353
+true probabilities,169,93,0.454446148769773
+true probabilities,203,106,0.430639069855059
+true probabilities,237,116,0.390174662987264
+true probabilities,271,126,0.367289510337567
+true probabilities,304,139,0.343381650969669
+true probabilities,338,154,0.328016991651757
+true probabilities,372,164,0.315463263369625
+true probabilities,406,168,0.298851790640181
+true probabilities,440,175,0.283719421361269
+true probabilities,473,187,0.274201685371049
+true probabilities,507,198,0.264447663235714
+true probabilities,541,210,0.251341145335624
+true probabilities,575,218,0.242651732892096
+true probabilities,609,225,0.234781418965487
+true probabilities,643,236,0.227444579809816
+true probabilities,676,240,0.219398927627812
+true probabilities,710,249,0.208417089319549
+true probabilities,744,254,0.201137622074812
+true probabilities,778,261,0.192040996714957
+true probabilities,812,267,0.185999063184574
+true probabilities,845,272,0.178920626606144
+true probabilities,879,277,0.170417395872361
+true probabilities,913,284,0.164689888740256
+true probabilities,947,287,0.160689756518234
+true probabilities,981,293,0.154652792137035
+true probabilities,1015,297,0.14932938514794
+true probabilities,1048,304,0.143254852588981
+true probabilities,1082,306,0.139673184121727
+true probabilities,1116,311,0.135434685332738
+true probabilities,1150,316,0.132340390605287
+true probabilities,1184,321,0.128244451770181
+true probabilities,1217,323,0.12427019933871
+true probabilities,1251,326,0.120990022974382
+true probabilities,1285,328,0.117684454635368
+true probabilities,1319,330,0.114493342483237
+true probabilities,1353,332,0.111272321233511
+true probabilities,1387,336,0.108083273304242
+true probabilities,1420,341,0.105449323145127
+true probabilities,1454,346,0.103016986509672
+true probabilities,1488,346,0.100782981267409
+true probabilities,1522,350,0.0989334705322622
+true probabilities,1556,355,0.0970432201128284
+true probabilities,1589,358,0.0949935807761265
+true probabilities,1623,362,0.0930905751859061
+true probabilities,1657,364,0.090989544049569
+true probabilities,1691,365,0.0887781153315652
+true probabilities,1725,369,0.0869851100153735
+true probabilities,1759,372,0.0851356702664414
+true probabilities,1792,373,0.0829771435054176
+true probabilities,1826,376,0.0812719427184876
+true probabilities,1860,378,0.0802002454269034
+true probabilities,1894,381,0.0788762124502441
+true probabilities,1928,386,0.0771846691830899
+true probabilities,1962,390,0.0761445912201039
+true probabilities,1995,393,0.074542980802506
+true probabilities,2029,394,0.0728865716785302
+true probabilities,2063,397,0.0716442831609372
+true probabilities,2097,403,0.0702771837416023
+true probabilities,2131,403,0.0691942540047106
+true probabilities,2164,407,0.0678302432338228
+true probabilities,2198,407,0.0661652730232666
+true probabilities,2232,411,0.0647192387717813
+true probabilities,2266,416,0.06348865438945
+true probabilities,2300,416,0.0623966545792959
+true probabilities,2334,419,0.0613298377038882
+true probabilities,2367,422,0.0602698319241587
+true probabilities,2401,423,0.0594310243660519
+true probabilities,2435,426,0.0585900858877949
+true probabilities,2469,426,0.0575418150166678
+true probabilities,2503,427,0.0565538399869492
+true probabilities,2536,428,0.055579357562078
+true probabilities,2570,429,0.0547603272182087
+true probabilities,2604,429,0.053964019137843
+true probabilities,2638,432,0.0529036975790067
+true probabilities,2672,437,0.0521230066454133
+true probabilities,2706,438,0.0514002632424188
+true probabilities,2739,439,0.0509006054166591
+true probabilities,2773,441,0.0503410475444909
+true probabilities,2807,443,0.0493322679674671
+true probabilities,2841,444,0.0486238556003121
+true probabilities,2875,445,0.048006782826671
+true probabilities,2908,446,0.0474561937107528
+true probabilities,2942,448,0.0468114587412813
+true probabilities,2976,452,0.0462443365333368
+true probabilities,3010,454,0.0456259249937622
+true probabilities,3044,458,0.0450407717903808
+true probabilities,3078,459,0.044330365279455
+true probabilities,3111,459,0.0439467279217773
+true probabilities,3145,463,0.0434763537494214
+true probabilities,3179,466,0.0431005608198104
+true probabilities,3213,467,0.0426193371314529
+true probabilities,3247,470,0.0422005781668193
+true probabilities,3280,471,0.0416113457910242
+true probabilities,3314,472,0.041156537658181
+true probabilities,3348,476,0.040824436090606
+true probabilities,3382,476,0.0404512384734481
+true probabilities,3416,478,0.0399500787539
+true probabilities,3450,479,0.0395598415142804
+true probabilities,3483,480,0.0391041842754488
+true probabilities,3517,480,0.038745462021354
+true probabilities,3551,482,0.0382767950607644
+true probabilities,3585,483,0.0378143599667493
+true probabilities,3619,484,0.0374030254088735
+true probabilities,3652,485,0.0370163134712473
+true probabilities,3686,485,0.0367014141924971
+true probabilities,3720,487,0.0364210153248506
+true probabilities,3754,487,0.0361252107826722
+true probabilities,3788,488,0.0357409623989936
+true probabilities,3822,489,0.0353523052288136
+true probabilities,3855,490,0.0350396275570544
+true probabilities,3889,494,0.0348016523599629
+true probabilities,3923,496,0.0345449375791591
+true probabilities,3957,498,0.0343367184393104
+true probabilities,3991,499,0.0339230665245622
+true probabilities,4024,500,0.0336143295591577
+true probabilities,4058,501,0.0332753116563278
+true probabilities,4092,503,0.0329911949925084
+true probabilities,4126,503,0.0326486155048806
+true probabilities,4160,503,0.0324085683474999
+true probabilities,4194,504,0.0321701932113612
+true probabilities,4227,504,0.0318743015016928
+true probabilities,4261,506,0.0316116661148299
+true probabilities,4295,507,0.031268755485617
+true probabilities,4329,509,0.0310659031651991
+true probabilities,4363,510,0.0308186154074618
+true probabilities,4396,511,0.030557356646653
+true probabilities,4430,511,0.0302516257281246
+true probabilities,4464,512,0.0299245153416036
+true probabilities,4498,513,0.0296863747075727
+true probabilities,4532,513,0.0293264997124232
+true probabilities,4566,516,0.0289870435408043
+true probabilities,4599,517,0.0286447318416656
+true probabilities,4633,519,0.0283771469824019
+true probabilities,4667,519,0.0280842774767101
+true probabilities,4701,520,0.0277773184320942
+true probabilities,4735,523,0.0274498293307561
+true probabilities,4768,523,0.0271133618199941
+true probabilities,4802,523,0.0266548195113756
+true probabilities,4836,525,0.0262075335901144
+true probabilities,4870,526,0.0258558805005177
+true probabilities,4904,528,0.0255544961665141
+true probabilities,4938,532,0.0252048839044906
+true probabilities,4971,532,0.0248198384336328
+true probabilities,5005,532,0.0243863584981596
+true probabilities,5039,532,0.0240246225858702
+true probabilities,5073,533,0.0235449065984797
+true probabilities,5107,533,0.0232035119074753
+true probabilities,5141,533,0.0227615979700825
+true probabilities,5174,533,0.0222702868984653
+true probabilities,5208,533,0.0220293341381874
+true probabilities,5242,534,0.0217434221069236
+true probabilities,5276,534,0.0214589144969112
+true probabilities,5310,535,0.0211015410401096
+true probabilities,5343,535,0.0207593886713107
+true probabilities,5377,535,0.020526959332802
+true probabilities,5411,536,0.0203080060564249
+true probabilities,5445,537,0.0200405761689018
+true probabilities,5479,538,0.0197532941662193
+true probabilities,5513,539,0.0194790888902291
+true probabilities,5546,540,0.0193221714977988
+true probabilities,5580,540,0.019066730531801
+true probabilities,5614,542,0.0189095608668904
+true probabilities,5648,542,0.0186913626160565
+true probabilities,5682,543,0.0184908655244165
+true probabilities,5715,545,0.0182357315142475
+true probabilities,5749,546,0.0179684955303853
+true probabilities,5783,547,0.0176617518051735
+true probabilities,5817,550,0.0173122968072649
+true probabilities,5851,550,0.0170053707539988
+true probabilities,5885,551,0.0167772503348851
+true probabilities,5918,551,0.0164149631425805
+true probabilities,5952,551,0.0161612471518182
+true probabilities,5986,551,0.0159504111023802
+true probabilities,6020,551,0.0155668688172513
+true probabilities,6054,552,0.0152013566443241
+true probabilities,6087,553,0.014938642789473
+true probabilities,6121,554,0.0145831922791303
+true probabilities,6155,554,0.0142782758612819
+true probabilities,6189,554,0.014042650582197
+true probabilities,6223,554,0.0137799134756781
+true probabilities,6257,554,0.0135069441162461
+true probabilities,6290,554,0.0133379950426012
+true probabilities,6324,555,0.0131079601116726
+true probabilities,6358,556,0.0128518178060739
+true probabilities,6392,557,0.0125161798559142
+true probabilities,6426,557,0.0122270830754073
+true probabilities,6459,557,0.011807717634572
+true probabilities,6493,558,0.0114714265349599
+true probabilities,6527,558,0.011136349097649
+true probabilities,6561,560,0.0107832486693473
+true probabilities,6595,560,0.01032945144939
+true probabilities,6629,560,0.00999766227156729
+true probabilities,6662,561,0.00971988426492876
+true probabilities,6696,561,0.00932854426991936
+true probabilities,6730,563,0.00820327518531494
 uniform forecast,0,0,Inf
-uniform forecast,2810,247,0.0879003558718862
-uniform forecast,6687,573,0.084085633221563
+uniform forecast,3080,401,0.130194805194805
+uniform forecast,6730,563,0.0443835616438356

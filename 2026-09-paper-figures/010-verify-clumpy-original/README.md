@@ -11,7 +11,7 @@ Both displace change when patches must not touch, more than `evoland.plus` does,
 
 ## Set-up
 
-The landscape, transitions, patch parameters and random-forest potentials in `data/` are those of Fig. 2.
+The landscape, transitions, patch parameters and random-forest potentials in `data/` are those of an earlier Fig. 2, whose synthetic process had forest instead of arable land on the better sites.
 Each variant runs on two sets of potentials, those and CLUMPY's own kernel density estimates.
 
 | Part | Commit in [mmyrte/clumpy](https://github.com/mmyrte/clumpy) |

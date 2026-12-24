@@ -344,13 +344,13 @@ markers <- rbind(ensembles, rank_and_fill)
 # uSAM and uPAM score about alike, so their labels go above the reference lines, with a leader
 marker_labels <- rowwiseDT(
   allocator=      , x=    , y=    , hjust= , has_leader= ,
-  "uSAM"          , 0.147 ,  0.38 ,    0.5 , TRUE        ,
+  "uSAM"          , 0.150 ,  0.38 ,    0.5 , TRUE        ,
   UPAM_AVOIDED    , 0.075 ,  0.38 ,    0.5 , TRUE        ,
   UPAM_ALLOWED    , 0.205 ,  0.29 ,    0.5 , TRUE        ,
-  "Dinamica"      , 0.167 ,  0.10 ,    0   , FALSE       ,
-  "CLUE-S"        , 0.162 , -0.05 ,    0   , FALSE       ,
-  "CLUMondo"      , 0.167 , -0.20 ,    0   , FALSE       ,
-  "rank-and-fill" , 0.234 , -0.25 ,    0.5 , FALSE
+  "Dinamica"      , 0.139 ,  0.06 ,    0   , FALSE       ,
+  "CLUE-S"        , 0.133 , -0.124,    0   , FALSE       ,
+  "CLUMondo"      , 0.154 , -0.289,    0   , FALSE       ,
+  "rank-and-fill" , 0.194 , -0.39 ,    0.5 , FALSE
 )[markers, on = "allocator"]
 
 REALISATION <- glue::glue("single realisation ({scalars[['n_realisations']]} per allocator)")
@@ -385,7 +385,8 @@ p_scores <-
     hjust = 0,
     vjust = -0.5
   ) +
-  reference_line(0, "Brier null: uniform forecast", "solid", vjust = -0.5) +
+  geom_hline(yintercept = 0, colour = COL_REFERENCE, linewidth = 0.4) +
+  annotate_text(0.267, 0, "Brier null: uniform forecast", hjust = 1, vjust = 1.5) +
   reference_line(skill_potentials, "potentials (no allocation)", "22", vjust = 1.5) +
   reference_line(skill_truth, "true process (maximum)", "11", vjust = -0.5) +
   geom_jitter(

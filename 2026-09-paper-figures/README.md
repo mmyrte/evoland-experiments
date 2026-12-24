@@ -57,8 +57,8 @@ The ceiling itself is low, because the events are rare.
 | uPAM, growing one patch | CLUMPY's patcher | `evoland.plus`'s patch is always one the published algorithm can produce; CLUMPY adds a connectedness step and approximates the elongation moments |
 | rank-and-fill | lulcc's Ordered model | identical wherever each growing class has a single source |
 | uSAM, whole ensemble | the potentials (Kolmogorov–Smirnov) | not rejected |
-| uPAM, whole ensemble, aggregation allowed | the potentials (Kolmogorov–Smirnov) | not rejected, p = 0.06 |
-| uPAM, whole ensemble, aggregation avoided | the potentials (Kolmogorov–Smirnov) | rejected, for the reasons below |
+| uPAM, whole ensemble, aggregation allowed | the potentials (Kolmogorov–Smirnov) | narrowly rejected: D = 0.006, p = 0.01 |
+| uPAM, whole ensemble, aggregation avoided | the potentials (Kolmogorov–Smirnov) | rejected: D = 0.016, p = 0.002 |
 
 **uPAM is unbiased cell by cell only if patches are single cells.**
 Nearly all patches estimated on the Fig. 2 landscape are, so there uPAM is biased mostly by avoiding aggregation.
