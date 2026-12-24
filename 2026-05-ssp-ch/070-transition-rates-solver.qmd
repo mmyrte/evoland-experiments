@@ -27,7 +27,7 @@ lulc_data <- as_lulc_data_t(
 stopifnot(
   "no extrapolated periods" = length(step_periods) > 0L,
   "trans_meta_t is empty - run 040 (and 060, which reconciles viability)" =
-    nrow(db$trans_meta_t[is_viable == TRUE]) > 0L
+    nrow(trans_meta_v(db)[is_viable == TRUE]) > 0L
 )
 ```
 
@@ -126,21 +126,12 @@ We need to override the transition viability flag: the rate _is_ actually achiev
 
 ```{r}
 #| label: trans-rates-bounds
-trans_manip <- db$trans_meta_t
-
-
-deglaciation_id <- trans_manip[
-  id_lulc_anterior == db$lulc_meta_t[name == "glacier", id_lulc] &
-    id_lulc_posterior == db$lulc_meta_t[name == "static", id_lulc],
+lulc_ids <- db$lulc_meta_t[, setNames(id_lulc, name)]
+deglaciation_id <- db$trans_meta_t[
+  id_lulc_anterior == lulc_ids[["glacier"]] & id_lulc_posterior == lulc_ids[["static"]],
   id_trans
 ]
-trans_manip[deglaciation_id == id_trans, is_viable := TRUE]
-
-bounds <- trans_rate_bounds(
-  obs_rates = db$get_obs_trans_rates(),
-  periods = db$periods_t,
-  trans_meta = trans_manip
-)
+bounds <- trans_rate_bounds(db)[id_trans == deglaciation_id, is_viable := TRUE]
 
 # expect to see persistence on top
 bounds[order(-max_rate)][1:15]
@@ -162,11 +153,12 @@ bounds[order(-max_rate)][1:15]
 
 ```{r}
 #| label: trans-rates-reachability
-reachability <- trans_rate_reachability(
+# trans_rate_reachability() would read the viability from the database, without deglaciation
+reachability <- trans_rate_lp$new(
   lulc_data = lulc_data,
   bounds = bounds,
   periods = db$periods_t
-)
+)$reachability
 
 # How far outside the historic envelope does each scenario ask each class to go?
 reach_by_ssp_2060 <-
@@ -210,21 +202,22 @@ reach_by_ssp_2060[
 
 ```{r}
 #| label: trans-rates-solve
-solutions <- vector("list", length(ssp_list))
-names(solutions) <- ssp_list
-
-for (s in ssp_list) {
-  d <- targets_by_ssp[ssp == s]
-  message("Solving ", s, " ...")
-  solutions[[s]] <- solve_trans_rates(
+# trans_rate_lp rather than derive_trans_demand_t(method = "targets"): the bounds count
+# deglaciation as viable, and the horizon ends with the 2060 targets, not with periods_t
+solve_ssp <- function(targets) {
+  message("Solving ", targets$ssp[1L], " ...")
+  trans_rate_lp$new(
     lulc_data = lulc_data,
-    targets = d[, .(id_lulc, area = final_2060)],
-    shapes = d[, .(id_lulc, shape)],
     bounds = bounds,
     periods = db$periods_t[end_date < "2060-01-01"],
+    targets = targets[, .(id_lulc, area = final_2060)],
+    shapes = targets[, .(id_lulc, shape)],
     max_reachability_ratio = Inf
-  )
+  )$solve()
 }
+solutions <-
+  split(targets_by_ssp, by = "ssp")[ssp_list] |>
+  lapply(solve_ssp)
 
 solve_summary <- data.table::rbindlist(lapply(ssp_list, function(s) {
   sol <- solutions[[s]]
@@ -245,11 +238,11 @@ solve_summary
 ```
 
 `pct_flow_above_max` is the number to watch. It is how much of the solved change sits outside
-the historic envelope, and it propagates: `adjusted_trans_pot_v()` scales potentials by an
+the historic envelope, and it propagates: `trans_pot_v()` scales potentials by an
 **unbounded** `rate / mean_value` multiplier, so when the LP demands several times the observed
-rate the scaled probabilities exceed 1, the row-closure branch clips them, uPAM's quota cannot
-be met and the pool empties early. The scenario then silently under-delivers its own demand.
-`090d` should compare realised areas against `trans_rate_areas()` for exactly this reason.
+rate the scaled probabilities exceed 1 and the row closure clips them. If the potentials left
+cannot meet the demand, allocation stops with an error that names the transitions; `090` compares
+the realised areas against `trans_rate_areas()` for the smaller departures.
 
 ## Commit to the SSP runs
 
@@ -276,10 +269,10 @@ for (s in ssp_list) {
     next
   }
   for (run in run_ids) {
-    db$trans_rates_t <- solutions[[s]]$trans_rates_t(run)[id_trans != deglaciation_id]
+    db$trans_demand_t <- solutions[[s]]$trans_demand_t(run)[id_trans != deglaciation_id]
   }
 }
-db$trans_rates_t
+db$trans_demand_t
 ```
 
 ## Verify the trajectory round-trips
@@ -291,11 +284,7 @@ comparison in `090d` is impossible.
 #| label: trans-rates-roundtrip
 check_run <- ssp_runs[ssp == "SSP1", id_run][1]
 
-replayed <- trans_rate_areas(
-  lulc_data = lulc_data,
-  rates = db$trans_rates_t[id_run == check_run],
-  trans_meta = db$trans_meta_t
-)
+replayed <- trans_rate_areas(db, id_run = check_run)
 
 roundtrip <- merge(
   data.table::as.data.table(replayed),

@@ -30,7 +30,7 @@ dependencies = [
     "rmarkdown",
     "writexl",
     "svglite",
-    { name = "evoland.plus", git = "https://github.com/ethzplus/evoland.plus/", commit = "a9236fb17d54b27246a5ec64ed3fe94946374e38", install_suggestions = true },
+    { name = "evoland.plus", git = "https://github.com/ethzplus/evoland.plus/", commit = "bc815390af6ede0c5fccbe2ad1a0dcf4be409b81", install_suggestions = true },
     "mapview",
     "stars",
     "methods",
@@ -48,7 +48,8 @@ dependencies = [
     "viridis",
     # 2026-09-model-comparison: two-panel figures
     "patchwork",
-    # 2026-09-paper-figures: allocator labels in Fig. 2b
-    "ggrepel",
     "arrow",
+    "pkgload", # load_evoland_source() of evolandexp
+    # functions the experiments share, in this repository
+    { name = "evolandexp", path = "evolandexp" },
 ]

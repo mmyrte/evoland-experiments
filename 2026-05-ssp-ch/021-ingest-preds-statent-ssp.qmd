@@ -91,8 +91,9 @@ library(data.table)
 library(evoland.plus)
 
 source(file.path("2026-05-ssp-ch", "R", "fill.R"))
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
-coords_minimal <- db$coords_minimal
+coords_minimal <- as_coords_t(db$coords_minimal)
 
 # The CSV is not fetchable over HTTP from a reproducible URL we have been able to verify
 # (see the provenance note above), so it is expected in the evoland cache rather than
@@ -169,7 +170,7 @@ sources_boundaries <-
   ) |>
   download_and_verify(target_dir = getOption("evoland.plus.cachedir"))
 
-template_rast <- db$lulc_data_as_rast(1)
+template_rast <- lulc_rast(db, 1)
 
 cantons <- 
   terra::vect(
@@ -201,7 +202,7 @@ stopifnot(
 )
 
 coord_canton <-
-  extract_using_coords_t(cantons, domain_coords(db))[,
+  terra::extract(cantons, domain_coords(db))[,
     .(id_coord, kantonsnummer = as.integer(value))
   ][
     canton_abbr_by_number,
@@ -322,7 +323,7 @@ for (i in seq_len(nrow(runs_to_fill))) {
   gc(verbose = FALSE)
 }
 
-db$reporting_t <- as_reporting_t(data.table::rowwiseDT(
+commit_reporting(db, data.table::rowwiseDT(
   key =                          , value =,
   "statent_ssp_source",            "NCCS_future_FTE.csv (SSP-CH project internal)",
   "statent_ssp_source_md5sum",     fte_md5,

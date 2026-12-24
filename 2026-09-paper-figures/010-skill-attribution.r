@@ -4,228 +4,81 @@
 #' number-sections: true
 #' ---
 #'
-#' Figure 2's ensemble has almost no probabilistic skill: its multiclass Brier
-#' score barely beats the uniform forecast, which knows the quantity of change
-#' but not its location. This step asks where
-#' the skill is lost. The
-#' landscape is synthetic, so the true per-cell transition probabilities `q` for
-#' period 2 -> 3 are known. That allows a factorial experiment:
+#' Crosses the source of the potentials (estimated by a random forest, or the true probabilities)
+#' with the allocation (none, CLUMPY on single cells, CLUMPY with the estimated patches) on the
+#' synthetic process (`?evoland.plus::synthetic_landscape`), at two domain sizes, and scores each
+#' combination against the true probabilities (`?score_against_truth`).
 #'
-#' - **potentials**: estimated (ranger, as in Fig. 2) vs. oracle (the true `q`,
-#'   restricted to the viable transitions so that the allocator can use them);
-#' - **allocation**: none (score the potential surface itself) vs. CLUMPY with
-#'   mono-pixel uSAM vs. CLUMPY with the estimated patch parameters (uPAM).
-#'
-#' Knowing `q` also removes the noise of the single observed outcome. For a
-#' forecast `p`, the expected multiclass Brier score over outcomes drawn from
-#' `q` is
-#'
-#' E[BS] = sum_k (p_k - q_k)^2 + sum_k q_k (1 - q_k).
-#'
-#' The second term is irreducible and the same for every forecast. The first,
-#' the *distance to the truth* D, is what a forecast can improve on. So:
-#'
-#' - estimation loss = D(estimated potentials) - D(oracle potentials);
-#' - allocation loss = D(ensemble frequency) - D(the potentials it samples);
-#' - attainable skill = expected skill of `q` itself over the uniform forecast
-#'   (every cell of a class gets the class's demand rates).
-#'
-#' The experiment runs at two domain sizes with the same spatial scales, to see
-#' whether more training data shrinks the estimation loss. The synthetic
-#' process is the one in `010-fig2-ensembles.r`; keep the two in step.
+#' Reads nothing. Writes `figures/skill-attribution.csv` and one database per domain size.
 
 #| label: setup
 #| output: false
 library(evoland.plus)
+library(evolandexp)
 library(data.table)
-library(terra)
-library(ggplot2)
 library(mlr3learners)
 
-grid_sizes <- c(30L, 90L)
-n_members <- 100L
-out_dir <- "2026-09-paper-figures/figures"
-dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+GRID_SIZES <- c(30L, 90L)
+N_MEMBERS <- 100L
+SEED <- 1337L
+ID_RUN_OBSERVED <- 99L
+OUT_DIR <- "2026-09-paper-figures/figures"
+dir.create(OUT_DIR, showWarnings = FALSE, recursive = TRUE)
 
-#' # Synthetic process and scores
+#' # Calibration
 #'
-#' Defined in `000-synthetic-process.r`.
+#' As in `010-fig2-ensembles.r`, but with the four most important predictors of each transition.
 
-#| label: process
-options(synthetic_process.source_only = TRUE)
-source("2026-09-paper-figures/000-synthetic-process.r")
+#| label: calibration
+# returns the viable transitions; draws from the random number stream
+calibrate <- function(db, drivers) {
+  declare_predictors(names(drivers), db)
+  db$pred_data_t <- predictor_rows(drivers, db) |> as_pred_data_t()
+  add_predictor_neighbors(db, distance_breaks = c(0, 300, 1000))
 
-#' # One experiment per domain size
-
-#| label: experiment
-run_experiment <- function(n_grid, seed = 1337L) {
-  set.seed(seed)
-  db_path <- glue::glue(
-    "2026-09-paper-figures/skill-attribution-{n_grid}.evolanddb"
-  )
-  unlink(db_path, recursive = TRUE)
-  db <- evoland_db$new(path = db_path)
-
-  db$lulc_meta_t <- create_lulc_meta_t(list(
-    forest = list(pretty_name = "Forest"),
-    arable = list(pretty_name = "Arable Land"),
-    urban = list(pretty_name = "Urban Areas"),
-    static = list(pretty_name = "Immutable")
-  ))
-  template_rast <- terra::rast(
-    crs = "EPSG:2056",
-    extent = terra::ext(c(
-      xmin = 2697000,
-      xmax = 2697000 + n_grid * 100,
-      ymin = 1252000,
-      ymax = 1252000 + n_grid * 100
-    )),
-    resolution = 100
-  )
-  db$coords_t <- create_coords_t_square(
-    epsg = 2056L,
-    extent = terra::ext(template_rast),
-    resolution = 100
-  )
-  db$periods_t <- create_periods_t(
-    period_length_str = "P10Y",
-    start_observed = "2000-01-01",
-    end_observed = "2010-01-01",
-    end_extrapolated = "2020-01-01"
-  )
-
-  drivers <- make_drivers(template_rast)
-  lulc_1 <- make_landscape(template_rast, drivers)
-  lulc_2 <- step_process(lulc_1, drivers)
-  lulc_3 <- step_process(lulc_2, drivers)
-
-  lulc_long <- extract_using_coords_t(
-    c(lulc_1, lulc_2, lulc_3) |> setNames(paste0("id_period=", 1:3)),
-    db$coords_t
-  )[, .(
-    id_coord,
-    id_period = as.integer(sub(".*[^0-9]", "", layer)),
-    id_lulc = value
-  )]
-  db$lulc_data_t <- as_lulc_data_t(lulc_long[
-    id_period <= 2L,
-    .(id_run = 0L, id_coord, id_period, id_lulc)
-  ])
-
-  # raster cell -> id_coord, for the true probabilities
-  cell_of <- data.table(
-    id_coord = db$coords_minimal$id_coord,
-    cell = terra::cellFromXY(
-      template_rast,
-      as.matrix(db$coords_minimal[, .(lon, lat)])
-    )
-  )
-
-  # predictors and calibration on 1 -> 2, as in Fig. 2
-  db$pred_meta_t <- create_pred_meta_t(list(
-    accessibility = list(description = "synthetic driver", data_type = "float"),
-    site_quality = list(description = "synthetic driver", data_type = "float"),
-    random_nuisance = list(
-      description = "synthetic nuisance",
-      data_type = "float"
-    )
-  ))
-  db$pred_data_t <- extract_using_coords_t(
-    c(drivers$accessibility, drivers$site_quality, drivers$random_nuisance) |>
-      setNames(c("accessibility", "site_quality", "random_nuisance")),
-    db$coords_minimal
-  )[, layer := as.character(layer)][,
-    .(
-      id_coord,
-      id_run = 0L,
-      id_period = 0L,
-      id_pred = match(
-        layer,
-        c("accessibility", "site_quality", "random_nuisance")
-      ),
-      value
-    )
-  ] |>
-    as_pred_data_t()
-  db$set_neighbors(
-    max_distance = 1000,
-    distance_breaks = c(0, 300, 1000),
-    quiet = TRUE
-  )
-  db$generate_neighbor_predictors()
-
-  db$trans_meta_t <- create_trans_meta_t(
-    db$trans_v(),
+  db$trans_meta_t <- derive_trans_meta_t(db)
+  db$trans_viability_t <- derive_trans_viability_t(
+    db,
     min_cardinality_abs = 10,
     exclude_anterior = 4
   )
-  db$set_full_trans_preds()
-  trans_pred_scored <- db$get_pred_filter_score(
-    filter = mlr3filters::FilterImportance$new(
-      learner = mlr3::lrn("classif.rpart")
-    )
-  )
-  # keep each transition's four most important predictors
-  trans_pred_scored[, is_selected := frank(-importance, ties.method = "first") <= 4L, by = id_trans]
-  db$trans_preds_t <- trans_pred_scored
-  trans_models <- db$fit_full_models(
-    learner = mlr3::lrn("classif.ranger", num.trees = 200)
-  )
-  modeled <- unique(trans_models$id_trans[
-    !vapply(trans_models$learner_full, is.null, logical(1L))
-  ])
-  db$trans_models_t <- trans_models
-  trans_meta <- db$trans_meta_t
-  trans_meta[, is_viable := is_viable & id_trans %in% modeled]
-  db$trans_meta_t <- trans_meta
-  db$alloc_params_t <- db$create_alloc_params_t()
-  viable <- db$trans_meta_t[
-    is_viable == TRUE,
-    .(id_trans, id_lulc_anterior, id_lulc_posterior)
-  ]
+  db$trans_preds_t <- derive_trans_preds_t(db)
+  db$trans_preds_t <-
+    mlr3filters::FilterImportance$new(learner = mlr3::lrn("classif.rpart")) |>
+    derive_trans_preds_t(db, filter = _) |>
+    _[,
+      is_selected := frank(-importance, ties.method = "first") <= 4L,
+      by = id_trans
+    ]
 
-  # demand: observed quantities 2 -> 3 of the viable transitions
-  maps <- lulc_long[id_period == 2L, .(id_coord, anterior = id_lulc)][
-    lulc_long[id_period == 3L, .(id_coord, observed = id_lulc)],
-    on = "id_coord"
-  ]
-  counts <- maps[
-    anterior != observed,
-    .(count = .N),
-    by = .(id_lulc_anterior = anterior, id_lulc_posterior = observed)
-  ]
-  n_anterior <- maps[, .(n_anterior = .N), by = .(id_lulc_anterior = anterior)]
-  rates_3 <- viable[
-    counts,
-    on = .(id_lulc_anterior, id_lulc_posterior),
-    nomatch = NULL
-  ][n_anterior, on = "id_lulc_anterior", nomatch = NULL][,
-    .(id_run = 0L, id_period = 3L, id_trans, count, rate = count / n_anterior)
-  ]
-  db$trans_rates_t <- as_trans_rates_t(rates_3)
+  models <- fit_full_models(db, learner = mlr3::lrn("classif.ranger", num.trees = 200))
+  db$trans_models_t <- models
+  viable <- keep_modeled_transitions(db, models)
+  db$alloc_params_t <- derive_alloc_params_t(db)
+  viable
+}
 
-  # true probabilities for 2 -> 3, given the observed period-2 map
-  truth_all <- true_probs(lulc_2, drivers)[cell_of, on = "cell", nomatch = NULL]
-  truth_viable <- truth_all[
-    viable,
-    on = .(id_lulc_anterior, class = id_lulc_posterior),
-    nomatch = NULL
-  ]
+#' # Runs
+#'
+#' One parent run per combination of potentials and allocator, with the ensemble members below it.
 
-  # runs: one parent per (potentials x allocator) group, members below it
-  groups <- CJ(
+#| label: runs
+groups <-
+  CJ(
     potentials = c("estimated", "oracle"),
     allocator = c("uPAM (estimated patches)", "uSAM (single cells)")
-  )
-  groups[, id_parent := 10L * .I]
-  members <- groups[,
-    .(id_run = id_parent * 1000L + seq_len(n_members)),
-    by = .(id_parent, potentials, allocator)
+  )[,
+    id_parent := 10L * .I
   ]
-  id_run_observed <- 99L
-  runs <- rbind(
+members <- groups[,
+  .(id_run = id_parent * 1000L + seq_len(N_MEMBERS)),
+  by = .(id_parent, potentials, allocator)
+]
+
+register_runs <- function(db) {
+  rbind(
     data.table(
-      id_run = c(0L, id_run_observed),
+      id_run = c(0L, ID_RUN_OBSERVED),
       parent_id_run = c(NA_integer_, 0L),
       description = c("calibration base", "observed period 3")
     ),
@@ -234,195 +87,88 @@ run_experiment <- function(n_grid, seed = 1337L) {
       parent_id_run = 0L,
       description = paste(potentials, allocator, sep = " x ")
     )],
+    # a member branches off its group at period 3, on the group's potentials and parameters
     members[, .(
       id_run,
       parent_id_run = id_parent,
       description = paste("member of", id_parent),
-      # allocate() seeds each member from rng_seed, and lets it branch off its group at
-      # period 3, on the group's potentials and allocation parameters
-      rng_seed = seed + id_run,
+      rng_seed = SEED + id_run,
       id_period_eval_start = 3L
     )],
     fill = TRUE
-  )
-  db$commit(as_runs_t(runs), "runs_t", method = "overwrite")
-  db$lulc_data_t <- as_lulc_data_t(lulc_long[
-    id_period == 3L,
-    .(id_run = id_run_observed, id_coord, id_period, id_lulc)
-  ])
+  ) |>
+    as_runs_t() |>
+    db$commit("runs_t", method = "overwrite")
+}
 
-  # potentials per group parent: estimated ones predicted once, oracle ones injected
-  db$predict_trans_pot(
-    id_period_post = 3L,
-    select_score = "no.crossval",
-    select_maximize = TRUE,
-    id_run = groups[1, id_parent]
-  )
-  estimated_raw <- db$fetch(
-    "trans_pot_t",
-    id_run = groups[1, id_parent],
-    where = "id_period_post = 3"
-  )
-  oracle_raw <- truth_viable[, .(
-    id_trans,
-    id_period_post = 3L,
-    id_coord,
-    value = q
-  )]
-  params_base <- db$fetch("alloc_params_t", id_run = groups[1, id_parent])
-  for (g in seq_len(nrow(groups))) {
-    id_g <- groups[g, id_parent]
-    raw <- if (groups[g, potentials] == "estimated") {
-      estimated_raw
-    } else {
-      oracle_raw
-    }
-    if (id_g != groups[1, id_parent]) {
-      db$trans_pot_t <- as_trans_pot_t(raw[, .(
-        id_run = id_g,
-        id_trans,
-        id_period_post,
-        id_coord,
-        value
-      )])
-    }
-    if (startsWith(groups[g, allocator], "uSAM")) {
-      db$alloc_params_t <- as_alloc_params_t(copy(params_base)[, `:=`(
-        id_run = id_g,
-        mean_patch_size = 1,
-        patch_size_variance = 0
-      )][])
-    }
-  }
-
-  # adjusted (allocation-ready) potentials per potential source
-  adjusted_of <- function(id_g) {
-    db$adjusted_trans_pot_v(3L, id_run = id_g)[
-      viable,
-      on = "id_trans",
-      nomatch = NULL
-    ][, .(id_coord, class = id_lulc_posterior, p = value)]
-  }
-  adjusted <- list(
-    estimated = adjusted_of(groups[potentials == "estimated", id_parent][1]),
-    oracle = adjusted_of(groups[potentials == "oracle", id_parent][1])
-  )
-
-  # allocate the ensembles
-  allocate(
+# the estimated potentials are predicted for the first group and copied to the others
+predict_potentials <- function(db) {
+  id_first <- groups[1, id_parent]
+  predict_trans_pot(
     db,
-    id_periods = 3L,
-    allocator = alloc_clumpy_spec(avoid_aggregation = TRUE),
+    id_period_post = 3L,
     select_score = "no.crossval",
     select_maximize = TRUE,
-    id_run = members$id_run,
-    update_neighbors = FALSE
+    id_run = id_first
   )
-  simulated <- db$fetch(
-    "lulc_data_t",
-    where = glue::glue("id_run > 1000 and id_period = 3")
-  )[, .(id_run, id_coord, simulated = id_lulc)][
-    members[, .(id_run, potentials, allocator)],
-    on = "id_run"
-  ]
+  db$fetch("trans_pot_t", id_run = id_first, where = "id_period_post = 3")
+}
 
-  # scoring
-  classes <- sort(unique(c(maps$anterior, maps$observed)))
-  eligible <- maps[anterior %in% viable$id_lulc_anterior, id_coord]
-  bt <- brier_tables(
-    maps,
-    eligible,
-    classes,
-    with_persistence(
-      truth_all[, .(id_coord, class, p = q)],
-      maps[id_coord %in% eligible, .(id_coord, anterior)]
-    )[, .(id_coord, class, q = p)]
-  )
-  persist <- function(trans_p) with_persistence(trans_p, bt$anterior_of)
-  raw_long <- function(raw) {
-    raw[viable, on = "id_trans", nomatch = NULL][,
-      .(id_coord, class = id_lulc_posterior, p = value)
-    ]
+assign_potentials <- function(db, raw) {
+  for (group in split(groups[-1], by = "id_parent")) {
+    db$trans_pot_t <-
+      raw[[group[["potentials"]]]][,
+        .(id_run = group[["id_parent"]], id_trans, id_period_post = 3L, id_coord, value)
+      ] |>
+      as_trans_pot_t()
   }
+}
 
-  potential_rows <- rbindlist(
-    list(
-      cbind(
-        potentials = "estimated",
-        stage = "raw potentials",
-        score(persist(raw_long(estimated_raw)), bt)
-      ),
-      cbind(
-        potentials = "estimated",
-        stage = "adjusted potentials",
-        score(persist(adjusted$estimated), bt)
-      ),
-      cbind(
-        potentials = "oracle",
-        stage = "raw potentials",
-        score(persist(raw_long(oracle_raw)), bt)
-      ),
-      cbind(
-        potentials = "oracle",
-        stage = "adjusted potentials",
-        score(persist(adjusted$oracle), bt)
-      ),
-      cbind(
-        potentials = "oracle, all four transitions",
-        stage = "truth",
-        score(persist(truth_all[, .(id_coord, class, p = q)]), bt)
-      ),
-      cbind(
-        potentials = "none",
-        stage = "uniform forecast",
-        score(
-          persist(
-            bt$anterior_of[
-              viable[rates_3[, .(id_trans, rate)], on = "id_trans"],
-              on = c(anterior = "id_lulc_anterior"),
-              allow.cartesian = TRUE,
-              nomatch = NULL
-            ][, .(id_coord, class = id_lulc_posterior, p = rate)]
-          ),
-          bt
-        )
-      ),
-      cbind(
-        potentials = "none",
-        stage = "persistence",
-        score(bt$anterior_of[, .(id_coord, class = anterior, p = 1)], bt)
-      )
-    ),
-    use.names = TRUE
-  )
+# single cells are patches of one cell
+assign_single_cells <- function(db, alloc_params) {
+  for (id_group in groups[startsWith(allocator, "uSAM"), id_parent]) {
+    db$alloc_params_t <-
+      copy(alloc_params)[,
+        `:=`(id_run = id_group, mean_patch_size = 1, patch_size_variance = 0)
+      ] |>
+      as_alloc_params_t()
+  }
+}
 
-  # The ensembles are runs in the database: their realised (fair) Brier score comes from
-  # evoland's brier_score_v(), over the same cells (those whose class has a viable
-  # transition). The distance to the truth and the expected score need `q`, which the
-  # database does not hold, so they are computed here from the ensemble frequencies.
-  realised <- db$brier_score_v(
+#' # Scores
+
+#| label: scores
+score_ensembles <- function(simulated, outcomes) {
+  simulated[,
+    .(p = .N / N_MEMBERS),
+    by = .(
+      id_parent,
+      potentials,
+      stage = paste("ensemble,", allocator),
+      id_coord,
+      class = simulated
+    )
+  ][,
+    score_against_truth(.SD, outcomes, N_MEMBERS),
+    by = .(id_parent, potentials, stage),
+    .SDcols = c("id_coord", "class", "p")
+  ][,
+    # taken from brier_score_v(), which has every member's map
+    !"brier_realised"
+  ]
+}
+
+figure_of_merit_range <- function(db) {
+  figure_of_merit_v(
+    db,
     id_period_anterior = 2L,
     id_period_post = 3L,
-    id_run_reference = id_run_observed,
-    ensembles = lapply(split(members$id_run, members$id_parent), as.integer)
-  )[, .(id_parent = as.integer(ensemble), n_cells, brier_realised = brier_fair)]
-  stopifnot(
-    "brier_score_v() scored other cells than the local forecasts" = all(realised$n_cells == length(eligible))
-  )
-  ensemble_rows <- simulated[members[, .(id_run, id_parent)], on = "id_run"][,
-    {
-      freq <- .SD[, .(p = .N / n_members), by = .(id_coord, class = simulated)]
-      cbind(stage = paste("ensemble,", allocator), score(freq, bt, n_members)[, !"brier_realised"])
-    },
-    by = .(id_parent, potentials, allocator)
-  ][realised[, .(id_parent, brier_realised)], on = "id_parent"][, !c("allocator", "id_parent")]
-
-  fom_rows <- simulated[
-    maps,
-    on = "id_coord"
-  ][,
-    .(fom = fom_counts(anterior, observed, simulated)),
-    by = .(potentials, allocator, id_run)
+    id_run_reference = ID_RUN_OBSERVED,
+    id_run_simulated = members[["id_run"]]
+  )[
+    members,
+    on = "id_run",
+    .(potentials, allocator, fom = figure_of_merit)
   ][,
     .(
       fom_median = median(fom),
@@ -431,99 +177,205 @@ run_experiment <- function(n_grid, seed = 1337L) {
     ),
     by = .(potentials, stage = paste("ensemble,", allocator))
   ]
-
-  scores <- rbind(potential_rows, ensemble_rows, use.names = TRUE)
-  ref <- scores[stage == "uniform forecast"]
-  scores[, `:=`(
-    n_grid = n_grid,
-    skill_realised = 1 - brier_realised / ref$brier_realised,
-    skill_expected = 1 - brier_expected / ref$brier_expected
-  )]
-  scores <- fom_rows[scores, on = .(potentials, stage)]
-
-  context <- data.table(
-    n_grid = n_grid,
-    eligible_cells = length(eligible),
-    observed_change = maps[id_coord %in% eligible & anterior != observed, .N],
-    unmodelled_change = maps[id_coord %in% eligible & anterior != observed][
-      !viable,
-      on = c(anterior = "id_lulc_anterior", observed = "id_lulc_posterior")
-    ][, .N],
-    viable_transitions = paste(
-      viable[, paste(id_lulc_anterior, id_lulc_posterior, sep = "->")],
-      collapse = ", "
-    ),
-    mean_patch_size = paste(
-      round(params_base$mean_patch_size, 2),
-      collapse = ", "
-    )
-  )
-  list(scores = scores, context = context)
 }
 
-results <- lapply(grid_sizes, run_experiment)
-scores <- rbindlist(lapply(results, `[[`, "scores"), use.names = TRUE)
-context <- rbindlist(lapply(results, `[[`, "context"))
-fwrite(scores, file.path(out_dir, "skill-attribution.csv"))
+#' # One experiment per domain size
+
+#| label: experiment
+run_experiment <- function(n_grid) {
+  set.seed(SEED)
+  landscape <- synthetic_landscape(n_periods = 3L, n_cells = n_grid)
+  db <-
+    glue::glue("2026-09-paper-figures/skill-attribution-{n_grid}.evolanddb") |>
+    create_synthetic_db(landscape[["lulc"]])
+
+  lulc <- maps_to_long(landscape[["lulc"]], db)
+  db$lulc_data_t <-
+    lulc[id_period <= 2L, .(id_run = 0L, id_coord, id_period, id_lulc)] |>
+    as_lulc_data_t()
+
+  viable <- calibrate(db, landscape[["drivers"]])
+
+  # demand: the observed quantities 2 -> 3 of the viable transitions
+  cells <- lulc[id_period == 2L, .(id_coord, anterior = id_lulc)][
+    lulc[id_period == 3L, .(id_coord, observed = id_lulc)],
+    on = "id_coord"
+  ]
+  rates <- viable[
+    observed_transitions(cells),
+    on = .(id_lulc_anterior, id_lulc_posterior),
+    nomatch = NULL
+  ]
+  db$trans_demand_t <-
+    rates[, .(id_run = 0L, id_period = 3L, id_trans, rate)] |>
+    as_trans_demand_t()
+
+  truth <- true_probabilities(landscape, db, id_period = 3L)
+
+  register_runs(db)
+  db$lulc_data_t <-
+    lulc[id_period == 3L, .(id_run = ID_RUN_OBSERVED, id_coord, id_period, id_lulc)] |>
+    as_lulc_data_t()
+
+  raw <- list(
+    estimated = predict_potentials(db),
+    oracle = truth[
+      viable,
+      on = .(id_lulc_anterior, class = id_lulc_posterior),
+      .(id_trans, id_coord, value = q),
+      nomatch = NULL
+    ]
+  )
+  alloc_params <- db$fetch("alloc_params_t", id_run = groups[1, id_parent])
+  assign_potentials(db, raw)
+  assign_single_cells(db, alloc_params)
+
+  allocate(
+    db,
+    id_periods = 3L,
+    allocator = alloc_clumpy_spec(avoid_aggregation = TRUE),
+    select_score = "no.crossval",
+    select_maximize = TRUE,
+    id_run = members[["id_run"]]
+  )
+  simulated <-
+    db$fetch("lulc_data_t", where = "id_run > 1000 and id_period = 3")[,
+      .(id_run, id_coord, simulated = id_lulc)
+    ][
+      members,
+      on = "id_run"
+    ]
+
+  # scored on the cells whose class has a viable transition
+  eligible <- cells[anterior %in% viable[["id_lulc_anterior"]]]
+  outcomes <- scored_outcomes(cells, eligible[["id_coord"]], truth)
+
+  forecasts <- list(
+    `raw potentials` = lapply(raw, potentials_long, viable),
+    `adjusted potentials` = groups[, .(id_parent = id_parent[1]), by = potentials][,
+      setNames(id_parent, potentials)
+    ] |>
+      lapply(\(id) trans_pot_v(db, 3L, id_run = id) |> potentials_long(viable)),
+    truth = list(`oracle, all four transitions` = truth[, .(id_coord, class, p = q)]),
+    `uniform forecast` = list(none = uniform_forecast(eligible, rates)),
+    persistence = list(none = truth[0, .(id_coord, class, p = q)])
+  )
+  potential_scores <-
+    lapply(forecasts, function(by_source) {
+      lapply(by_source, \(p) with_persistence(p, eligible) |> score_against_truth(outcomes)) |>
+        rbindlist(idcol = "potentials")
+    }) |>
+    rbindlist(idcol = "stage")
+
+  realised <- brier_score_v(
+    db,
+    id_period_anterior = 2L,
+    id_period_post = 3L,
+    id_run_reference = ID_RUN_OBSERVED,
+    ensembles = split(members[["id_run"]], members[["id_parent"]])
+  )[,
+    .(id_parent = as.integer(ensemble), n_cells, brier_realised = brier_fair)
+  ]
+  stopifnot(
+    "brier_score_v() scored other cells than score_against_truth()" = {
+      realised[, all(n_cells == nrow(eligible))]
+    }
+  )
+  ensemble_scores <- score_ensembles(simulated, outcomes)[
+    realised[, .(id_parent, brier_realised)],
+    on = "id_parent"
+  ][,
+    !"id_parent"
+  ]
+
+  scores <-
+    rbind(potential_scores, ensemble_scores, use.names = TRUE)[,
+      `:=`(
+        n_grid = n_grid,
+        skill_realised = 1 - brier_realised / brier_realised[stage == "uniform forecast"],
+        skill_expected = 1 - brier_expected / brier_expected[stage == "uniform forecast"]
+      )
+    ]
+
+  changed <- eligible[anterior != observed]
+  context <- data.table(
+    n_grid = n_grid,
+    eligible_cells = nrow(eligible),
+    observed_change = nrow(changed),
+    unmodelled_change = changed[
+      !viable,
+      on = c(anterior = "id_lulc_anterior", observed = "id_lulc_posterior"),
+      .N
+    ],
+    viable_transitions = viable[, paste0(id_lulc_anterior, "->", id_lulc_posterior)] |> toString(),
+    mean_patch_size = round(alloc_params[["mean_patch_size"]], 2) |> toString()
+  )
+  list(
+    scores = figure_of_merit_range(db)[scores, on = .(potentials, stage)],
+    context = context
+  )
+}
+
+results <- lapply(GRID_SIZES, run_experiment)
+scores <- lapply(results, `[[`, "scores") |> rbindlist(use.names = TRUE)
+fwrite(scores, file.path(OUT_DIR, "skill-attribution.csv"))
 
 #' # Results
 #'
-#' Context: how much change there is to score, and how much of it the
-#' calibrated model cannot produce.
+#' How much change there is to score, and how much of it the calibrated model cannot produce:
 
 #| label: context
-knitr::kable(context)
+lapply(results, `[[`, "context") |> rbindlist() |> knitr::kable()
 
-#' Scores per domain size, over the cells that can change. Brier scores are
-#' multiclass (0 to 2, lower is better); ensemble scores carry the fair
-#' correction for a finite ensemble. `distance_to_truth` is what a forecast
-#' could still improve; `skill_*` is relative to the uniform forecast.
+#' Scores over the cells that can change. `skill_*` is relative to the uniform forecast.
 
 #| label: results
-knitr::kable(
-  scores[
-    order(n_grid, potentials, stage),
-    .(
-      n_grid,
-      potentials,
-      stage,
-      distance_to_truth,
-      brier_expected,
-      skill_expected,
-      brier_realised,
-      skill_realised,
-      fom_median,
-      fom_q05,
-      fom_q95
-    )
-  ],
-  digits = 4
-)
+scores[
+  order(n_grid, potentials, stage),
+  .(
+    n_grid,
+    potentials,
+    stage,
+    distance_to_truth,
+    brier_expected,
+    skill_expected,
+    brier_realised,
+    skill_realised,
+    fom_median,
+    fom_q05,
+    fom_q95
+  )
+] |>
+  knitr::kable(digits = 4)
 
-#' Decomposition: estimation loss is the distance the estimated potentials add
-#' over the oracle ones; allocation loss is the distance an ensemble adds over
-#' the adjusted potentials it samples from.
+#' The estimation loss is the distance to the truth that the estimated potentials add over the
+#' oracle ones, the allocation loss the distance an ensemble adds over the potentials it samples.
 
 #| label: decomposition
-adjusted_d <- scores[
+adjusted <- scores[
   stage == "adjusted potentials",
   .(n_grid, potentials, d_potentials = distance_to_truth)
 ]
-decomposition <- rbind(
+rbind(
   scores[
     stage == "truth",
     .(n_grid, component = "attainable skill of the truth", value = skill_expected)
   ],
-  dcast(adjusted_d, n_grid ~ potentials, value.var = "d_potentials")[,
+  dcast(adjusted, n_grid ~ potentials, value.var = "d_potentials")[,
     .(n_grid, component = "estimation loss", value = estimated - oracle)
   ],
-  scores[startsWith(stage, "ensemble")][
-    adjusted_d,
-    on = .(n_grid, potentials)
-  ][, .(
-    n_grid,
-    component = paste("allocation loss:", potentials, sub("ensemble, ", "", stage)),
-    value = distance_to_truth - d_potentials
-  )]
-)
-knitr::kable(decomposition[order(n_grid, component)], digits = 4)
+  scores[
+    startsWith(stage, "ensemble")
+  ][
+    adjusted,
+    on = .(n_grid, potentials),
+    .(
+      n_grid,
+      component = paste("allocation loss:", potentials, sub("ensemble, ", "", stage)),
+      value = distance_to_truth - d_potentials
+    )
+  ]
+)[
+  order(n_grid, component)
+] |>
+  knitr::kable(digits = 4)

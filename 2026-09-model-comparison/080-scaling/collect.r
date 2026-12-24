@@ -4,53 +4,48 @@
 #' number-sections: true
 #' ---
 #'
-#' Collects the scaling runs of `080-scaling/run.sh`: PIE tiled k × k (k = 1, 2, 3, 4, 6, i.e.
-#' 0.11 to 4.1 million cells; k = 6 is about the size of the Swiss 100 m grid), one realisation per
-#' tool, each pipeline step its own process. Per step: wall time and peak resident memory of the
-#' largest process (`/usr/bin/time -v`); per stage within a step: the wall times the steps record
-#' themselves (`timings-*.csv`). Single machine: 4 cores, 16 GiB, R's vector heap capped at 12 GiB
-#' (`R_MAX_VSIZE`) so that a step runs out of memory cleanly instead of taking the machine down.
+#' Collects the scaling runs of `080-scaling/run.sh`: PIE tiled k × k, 0.11 to 4.1 million cells, one
+#' realisation per tool, on a machine with 4 cores and 16 GiB. Reads from `outputs-k<k>/` the wall
+#' time and peak resident memory of each step (`scaling/*.done`) and the wall times the steps
+#' record per stage (`timings-*.csv`). Writes `figures/scaling-steps.csv`, `scaling-stages.csv` and
+#' `scaling.pdf`.
 
 #| label: setup
 #| output: false
 library(data.table)
-pie_dir <- "2026-09-model-comparison"
-figures_dir <- file.path(pie_dir, "figures")
-scales <- c(1L, 2L, 3L, 4L, 6L)
+
+PIE_DIR <- "2026-09-model-comparison"
+FIGURES_DIR <- file.path(PIE_DIR, "figures")
+SCALES <- c(1L, 2L, 3L, 4L, 6L)
+N_CELLS_PIE <- 113563
+MEMORY_LIMIT_GIB <- 12 # R_MAX_VSIZE in run.sh
+outputs_dir <- \(k) file.path(PIE_DIR, paste0("outputs-k", k))
+
+#' # Steps
 
 #| label: steps
-read_steps <- function(k) {
-  marks <- list.files(
-    file.path(pie_dir, paste0("outputs-k", k), "scaling"),
-    pattern = "\\.done$",
-    full.names = TRUE
-  )
-  rbindlist(lapply(marks, function(f) {
-    x <- strsplit(readLines(f, warn = FALSE)[1], ",")[[1]]
-    length(x) <- 5
-    data.table(
-      k = as.integer(x[1]),
-      step = x[2],
-      status = x[3],
-      wall = x[4],
-      peak_rss_kb = as.numeric(x[5])
-    )
-  }))
+# "s", "m:s" or "h:m:s"; NA for a step that did not run
+wall_seconds <- function(wall) {
+  strsplit(wall, ":") |>
+    vapply(\(part) sum(as.numeric(part) * 60^(rev(seq_along(part)) - 1)), numeric(1))
 }
-wall_seconds <- function(w) {
-  vapply(
-    strsplit(ifelse(is.na(w) | w == "", "NA", w), ":"),
-    function(p) {
-      p <- suppressWarnings(as.numeric(p))
-      if (anyNA(p)) NA_real_ else sum(p * 60^(rev(seq_along(p)) - 1))
-    },
-    numeric(1)
+steps <-
+  file.path(outputs_dir(SCALES), "scaling") |>
+  list.files(pattern = "\\.done$", full.names = TRUE) |>
+  vapply(readLines, character(1), n = 1L) |>
+  fread(
+    text = _,
+    sep = ",",
+    header = FALSE,
+    na.strings = "",
+    colClasses = "character",
+    col.names = c("k", "step", "status", "wall", "peak_rss_kb")
   )
-}
-steps <- rbindlist(lapply(scales, read_steps))
 steps[,
+  `:=`(k = as.integer(k), peak_rss_kb = as.numeric(peak_rss_kb))
+][,
   `:=`(
-    cells = 113563 * k^2,
+    cells = N_CELLS_PIE * k^2,
     seconds = wall_seconds(wall),
     peak_rss_gib = peak_rss_kb / 2^20,
     outcome = fcase(
@@ -61,93 +56,82 @@ steps[,
     )
   )
 ]
+fwrite(steps, file.path(FIGURES_DIR, "scaling-steps.csv"))
 steps[order(step, k), .(step, k, cells, outcome, seconds, peak_rss_gib = round(peak_rss_gib, 2))]
 
-#| label: stages
-stages <- rbindlist(
-  lapply(scales, function(k) {
-    files <- list.files(
-      file.path(pie_dir, paste0("outputs-k", k)),
-      "^timings-.*\\.csv$",
-      full.names = TRUE
-    )
-    rbindlist(lapply(files, fread))[, k := k]
-  }),
-  fill = TRUE
-)
-stage_table <- dcast(
-  stages[, .(seconds = sum(seconds)), by = .(tool, stage, k)],
-  tool + stage ~ k,
-  value.var = "seconds"
-)
-stage_table
+#' # Stages within the steps
 
-#| label: write
-fwrite(steps, file.path(figures_dir, "scaling-steps.csv"))
-fwrite(stages, file.path(figures_dir, "scaling-stages.csv"))
+#| label: stages
+stages <-
+  setNames(outputs_dir(SCALES), SCALES) |>
+  lapply(list.files, pattern = "^timings-.*\\.csv$", full.names = TRUE) |>
+  lapply(\(paths) lapply(paths, fread) |> rbindlist()) |>
+  rbindlist(idcol = "k") |>
+  _[, k := as.integer(k)] |>
+  setcolorder("k", after = "timestamp")
+fwrite(stages, file.path(FIGURES_DIR, "scaling-stages.csv"))
+dcast(stages, tool + stage ~ k, value.var = "seconds", fun.aggregate = sum, fill = NA)
 
 #| label: fig
 #| fig-width: 9
 #| fig-height: 4
-# the scaling results so far were run before the steps were renumbered (estimator x allocator
-# crossing); the new names map onto the same labels
-step_aliases <- c(
-  `030-alloc-evoland-clumpy.r` = "020-alloc-evoland-clumpy.r",
-  `030-alloc-evoland-dinamica.r` = "020-alloc-evoland-dinamica.r",
-  `015-dinamica-woe.r` = "030-dinamica-native.r",
-  `040-alloc-lulcc.r` = "030-lulcc.r",
-  `040-alloc-cluinpy.r` = "030-cluinpy.r"
+# scaling runs from before the steps were renumbered have the old names
+CURRENT_NAMES <- c(
+  "020-alloc-evoland-clumpy.r" = "030-alloc-evoland-clumpy.r",
+  "020-alloc-evoland-dinamica.r" = "030-alloc-evoland-dinamica.r",
+  "030-dinamica-native.r" = "015-dinamica-woe.r",
+  "030-lulcc.r" = "040-alloc-lulcc.r",
+  "030-cluinpy.r" = "040-alloc-cluinpy.r"
 )
-steps[step %in% names(step_aliases), step := step_aliases[step]]
-step_labels <- c(
-  `010-evoland-calibrate.r` = "evoland: set-up, neighbours, fit, predict",
-  `020-alloc-evoland-clumpy.r` = "evoland: CLUMPY allocation",
-  `020-alloc-evoland-dinamica.r` = "evoland: Dinamica allocation",
-  `030-dinamica-native.r` = "Dinamica: WoE calibration + allocation",
-  `030-lulcc.r` = "lulcc: GLM, CLUE-S, Ordered",
-  `030-cluinpy.r` = "CLUinPy: suitability + CLUMondo"
+STEP_STYLE <- rowwiseDT(
+  step=                          , label=                                     , color=    ,
+  "010-evoland-calibrate.r"      , "evoland: set-up, neighbours, fit, predict" , "#2a78d6" ,
+  "030-alloc-evoland-clumpy.r"   , "evoland: CLUMPY allocation"                , "#1baf7a" ,
+  "030-alloc-evoland-dinamica.r" , "evoland: Dinamica allocation"              , "#eb6834" ,
+  "015-dinamica-woe.r"           , "Dinamica: WoE calibration + allocation"    , "#eda100" ,
+  "040-alloc-lulcc.r"            , "lulcc: GLM, CLUE-S, Ordered"               , "#e87ba4" ,
+  "040-alloc-cluinpy.r"          , "CLUinPy: suitability + CLUMondo"           , "#4a3aa7"
 )
-colours <- setNames(
-  c("#2a78d6", "#1baf7a", "#eb6834", "#eda100", "#e87ba4", "#4a3aa7"),
-  names(step_labels)
-)
-plot_scaling <- function() {
-  op <- par(mfrow = c(1, 2), mar = c(4, 4.5, 1, 1), cex = 0.8, las = 1)
-  on.exit(par(op))
-  ok <- steps[step %in% names(step_labels)]
-  for (what in c("seconds", "peak_rss_gib")) {
-    plot(
-      NA,
-      log = "xy",
-      xlim = range(ok$cells),
-      ylim = range(ok[[what]][ok$outcome == "ok"], na.rm = TRUE),
-      xlab = "cells",
-      ylab = if (what == "seconds") "wall time (s)" else "peak resident memory (GiB)"
-    )
-    if (what == "peak_rss_gib") {
-      abline(h = 12, lty = 2, col = "grey50")
-    }
-    for (s in names(step_labels)) {
-      d <- ok[step == s][order(cells)]
-      d_ok <- d[outcome == "ok"]
-      lines(d_ok$cells, d_ok[[what]], col = colours[s], lwd = 2)
-      points(d_ok$cells, d_ok[[what]], col = colours[s], pch = 16)
-      d_fail <- d[outcome %in% c("failed", "timeout")]
-      if (nrow(d_fail) > 0 && what == "peak_rss_gib") {
-        points(
-          d_fail$cells,
-          pmin(d_fail[[what]], 16),
-          col = colours[s],
-          pch = 4,
-          cex = 1.5,
-          lwd = 2
-        )
-      }
-    }
-  }
-  legend("topleft", legend = step_labels, col = colours, lwd = 2, bty = "n", cex = 0.75)
+drawn <- steps[
+  step %in% names(CURRENT_NAMES),
+  step := CURRENT_NAMES[step]
+][
+  STEP_STYLE,
+  on = "step",
+  nomatch = NULL
+][
+  order(cells)
+]
+
+plot_measure <- function(measure, ylab) {
+  finished <- drawn[outcome == "ok"]
+  plot(
+    NA,
+    log = "xy",
+    xlim = range(drawn[["cells"]]),
+    ylim = range(finished[[measure]], na.rm = TRUE),
+    xlab = "cells",
+    ylab = ylab
+  )
+  finished[, lines(cells, get(measure), col = color[1], lwd = 2), by = step]
+  finished[, points(cells, get(measure), col = color, pch = 16)]
 }
-plot_scaling()
-cairo_pdf(file.path(figures_dir, "scaling.pdf"), width = 9, height = 4)
-plot_scaling()
+plot_scaling <- function() {
+  previous <- par(mfrow = c(1, 2), mar = c(4, 4.5, 1, 1), cex = 0.8, las = 1)
+  on.exit(par(previous))
+  plot_measure("seconds", "wall time (s)")
+  plot_measure("peak_rss_gib", "peak resident memory (GiB)")
+  abline(h = MEMORY_LIMIT_GIB, lty = 2, col = "grey50")
+  # crosses: the memory of steps that ran out of it or of time
+  drawn[
+    outcome %in% c("failed", "timeout"),
+    points(cells, pmin(peak_rss_gib, 16), col = color, pch = 4, cex = 1.5, lwd = 2)
+  ]
+  STEP_STYLE[,
+    legend("topleft", legend = label, col = color, lwd = 2, bty = "n", cex = 0.75)
+  ]
+}
+invisible(plot_scaling())
+cairo_pdf(file.path(FIGURES_DIR, "scaling.pdf"), width = 9, height = 4)
+invisible(plot_scaling())
 invisible(dev.off())

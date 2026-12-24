@@ -4,131 +4,120 @@
 #' number-sections: true
 #' ---
 #'
-#' The crossing hinges on this step: each estimator's surface ends up in two forms that every
-#' allocator can read, so that any estimator can be paired with any allocator.
+#' Brings the potentials of every estimator into the two forms the allocators read:
 #'
-#' 1. **Transition potentials** in evoland's `trans_pot_t`, under the estimator's run. evoland's
-#'    learners (logistic regression, random forest, naive Bayes) wrote theirs in `010`, clumpy's
-#'    Bayes-eKDE into run 5000 in `015-clumpy-kde.r`. Here Dinamica's Weights of Evidence
-#'    probability maps (`015-dinamica-woe.r`) are written into run 3000 the same way, so CLUMPY,
-#'    Dinamica and the greedy allocator (`030`) read all five alike.
-#' 2. **Class probability maps** for the allocators that work on class totals rather than
-#'    transitions (CLUE-S, Ordered, CLUMondo; `040`). They take a suitability per class and
-#'    cell. Here that is the estimator's probability that the cell is of class k in 1999:
-#'    from a cell of class i, the adjusted potential of i → k (scaled to the demanded rate,
-#'    row-closed by `adjusted_trans_pot_v()`) for k ≠ i, and one minus their sum for staying in
-#'    i. One GeoTIFF per estimator, band k for class k, in `outputs/suitability/`.
-#'
-#' The class-total allocators thus get the same information as the transition allocators,
-#' including the demand split between anterior classes, in the form they are built for.
+#' 1. Transition potentials in evoland's `trans_pot_t`, under the run of the estimator. Those of
+#'    `010` and `015-clumpy-kde.r` are there already; this step adds Dinamica's Weights of Evidence
+#'    probabilities (`015-dinamica-woe.r`) as run 3000.
+#'    Potentials that `trans_pot_v()` cannot scale to the demand, because it caps them at a sum of
+#'    1 per cell, are replaced by ones that meet it.
+#' 2. Class probabilities (`?class_probability_raster`) for the allocators of class totals (`040`),
+#'    from the potentials scaled to the demand: `outputs/suitability/<estimator>.tif`, one band per
+#'    class.
 
 #| label: setup
 #| output: false
 library(evoland.plus)
-library(data.table)
+library(evolandexp)
 source("2026-09-model-comparison/common.r")
-db <- evoland_db$new(path = db_path)
-maps_dir <- file.path(outputs_dir, "maps")
-suitability_dir <- file.path(outputs_dir, "suitability")
+db <- evoland_db$new(path = DB_PATH)
+suitability_dir <- file.path(OUTPUTS_DIR, "suitability")
 dir.create(suitability_dir, recursive = TRUE, showWarnings = FALSE)
 
-viable <- db$trans_meta_t[is_viable == TRUE][order(id_lulc_anterior, id_lulc_posterior)]
+viable <- viable_transitions(db)[order(id_lulc_anterior, id_lulc_posterior)]
 viable
-anterior <-
-  db$fetch("lulc_data_t", where = "id_run = 0 and id_period = 2")[,
-    .(id_coord, id_lulc_anterior = id_lulc)
-  ]
+cells <- db$fetch("lulc_data_t", where = "id_run = 0 and id_period = 2")[,
+  .(id_coord, anterior = id_lulc)
+]
 
 #' # Weights of Evidence into `trans_pot_t`
 
 #| label: woe
-if ("woe" %in% estimators$estimator) {
-  # Dinamica writes one layer per transition, in the order of the transition set in
-  # probabilities.ego, which is the order of `viable`
-  woe <- terra::rast(file.path(maps_dir, "dinamica-native", "probabilities.tif"))
-  # numeric layer names do not survive extraction, hence the prefixes
-  names(woe) <- paste0("trans_", viable$id_trans)
-  woe_pot <-
-    extract_using_coords_t(woe, as_coords_t(db$fetch("coords_t")))[,
-      .(
-        id_trans = as.integer(sub("trans_", "", as.character(layer))),
-        id_coord,
-        value
-      )
-    ]
-  # a transition's potential only matters in the cells of its anterior class
-  woe_pot <-
-    woe_pot[
-      viable[, .(id_trans, id_lulc_anterior)],
-      on = "id_trans"
-    ][
-      anterior,
-      on = .(id_coord, id_lulc_anterior),
-      nomatch = NULL
-    ][
-      !is.na(value)
-    ]
-  id_run_woe <- estimators[estimator == "woe", id_run]
-  db$commit(
-    as_trans_pot_t(woe_pot[, .(
-      id_run = id_run_woe,
-      id_trans,
-      id_period_post = 3L,
-      id_coord,
-      value
-    )]),
-    "trans_pot_t",
-    method = "upsert"
-  )
-  woe_pot[, .(n = .N, min = min(value), mean = mean(value), max = max(value)), by = id_trans]
+if ("woe" %in% ESTIMATORS[["estimator"]]) {
+  # one layer per transition, in the order of `viable`; the prefix is needed because numeric layer
+  # names do not survive the extraction
+  woe <-
+    terra::rast(file.path(OUTPUTS_DIR, "maps", "dinamica-native", "probabilities.tif")) |>
+    setNames(paste0("trans_", viable[["id_trans"]])) |>
+    terra::extract(as_coords_t(db$coords_minimal)) |>
+    _[, .(id_trans = as.integer(sub("trans_", "", layer)), id_coord, value)] |>
+    # only the cells that can make the transition
+    _[viable, on = "id_trans"] |>
+    _[cells, on = .(id_coord, id_lulc_anterior = anterior), nomatch = NULL] |>
+    _[!is.na(value)]
+  woe[, .(
+    id_run = ESTIMATORS[estimator == "woe", id_run],
+    id_trans,
+    id_period_post = 3L,
+    id_coord,
+    value
+  )] |>
+    as_trans_pot_t() |>
+    db$commit("trans_pot_t", method = "upsert")
+  print(woe[, .(n = .N, min = min(value), mean = mean(value), max = max(value)), by = id_trans])
 }
 
+#' # Potentials that meet the demand
+#'
+#' `trans_pot_v()` scales the potentials of a transition to its demand once, then caps the sum of
+#' each cell at 1. An estimator that puts many cells at the cap falls short of the demand, and
+#' `allocate()` refuses its potentials. Scaling and capping in turn until both hold lets the other
+#' cells make up for it. The table gives the cells an estimator fell short by.
+
+#| label: meet-demand
+demand <-
+  db$fetch("trans_demand_t", id_run = 0L, where = "id_period = 3")[
+    viable,
+    on = "id_trans"
+  ][
+    cells[, .N, by = .(id_lulc_anterior = anterior)],
+    on = "id_lulc_anterior",
+    nomatch = NULL
+  ][,
+    .(id_trans, cells = rate * N)
+  ]
+meet_demand <- function(id_run) {
+  potentials <- trans_pot_v(db, 3L, id_run = id_run)
+  shortfall <-
+    potentials[, .(reachable = sum(value)), by = id_trans][
+      demand,
+      on = "id_trans",
+      .(id_trans, demanded = cells, short_by = cells - reachable)
+    ]
+  if (shortfall[, any(short_by > 0.01)]) {
+    scale_to_demand(potentials, demand)[,
+      .(id_run = ..id_run, id_trans, id_period_post = 3L, id_coord, value)
+    ] |>
+      as_trans_pot_t() |>
+      db$commit("trans_pot_t", method = "upsert")
+  }
+  shortfall
+}
+ESTIMATORS[, meet_demand(id_run), by = .(estimator, id_run)] |>
+  dcast(estimator ~ id_trans, value.var = "short_by") |>
+  knitr::kable(digits = 2)
+
 #' # Class probability maps
+#'
+#' The expected number of cells per class should equal the demanded total of 1999.
 
 #| label: class-probabilities
 #| fig-asp: 0.35
-class_probabilities <- function(id_run) {
-  adjusted <-
-    db$adjusted_trans_pot_v(3L, id_run = id_run)[
-      viable[, .(id_trans, id_lulc_anterior, id_lulc_posterior)],
-      on = "id_trans",
-      nomatch = NULL
-    ]
-  # every cell, every class: zero unless a viable transition leads there
-  cells <- CJ(id_coord = anterior$id_coord, id_lulc = lulc_classes)[anterior, on = "id_coord"]
-  cells[
-    adjusted,
-    on = .(id_coord, id_lulc_anterior, id_lulc = id_lulc_posterior),
-    p := i.value
-  ][
-    is.na(p),
-    p := 0
-  ]
-  # staying in the anterior class takes what the transitions leave
-  cells[, p_change := sum(p[id_lulc != id_lulc_anterior]), by = id_coord]
-  cells[id_lulc == id_lulc_anterior, p := pmax(0, 1 - p_change)]
-  cells[, .(id_coord, id_lulc, p)]
-}
-
-for (i in seq_len(nrow(estimators))) {
-  probs <- class_probabilities(estimators$id_run[i])
-  stopifnot(probs[, all(abs(sum(p) - 1) < 1e-6), by = id_coord]$V1)
-  stack <- terra::rast(lapply(lulc_classes, function(k) {
-    tabular_to_raster(
-      probs[id_lulc == k, .(id_coord, value = p)],
-      db$coords_minimal,
-      value_col = "value"
-    )
-  }))
-  names(stack) <- names(lulc_classes)
+write_class_probabilities <- function(estimator, id_run, label) {
+  probs <-
+    trans_pot_v(db, 3L, id_run = id_run) |>
+    potentials_long(viable) |>
+    class_probability_raster(cells, LULC_CLASSES, db$coords_minimal) |>
+    setNames(names(LULC_CLASSES))
   terra::writeRaster(
-    stack,
-    file.path(suitability_dir, paste0(estimators$estimator[i], ".tif")),
+    probs,
+    file.path(suitability_dir, paste0(estimator, ".tif")),
     overwrite = TRUE
   )
-  terra::plot(stack, nc = 3, main = paste(estimators$label[i], names(lulc_classes)))
-  # the expected number of cells per class equals the demanded 1999 totals
-  print(probs[, .(expected_1999 = round(sum(p))), by = id_lulc][,
-    estimator := estimators$estimator[i]
-  ][])
+  terra::plot(probs, nc = 3, main = paste(label, names(LULC_CLASSES)))
+  terra::global(probs, "sum", na.rm = TRUE)[["sum"]] |>
+    round() |>
+    setNames(names(LULC_CLASSES)) |>
+    as.list()
 }
+ESTIMATORS[, write_class_probabilities(estimator, id_run, label), by = .(estimator, id_run, label)]

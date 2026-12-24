@@ -4,221 +4,207 @@
 #' number-sections: true
 #' ---
 #'
-#' `020-verify-placement.r` rejects uPAM on Fig. 2: its changed cells do not follow the
-#' potentials, cell by cell. Is that a defect, or outside what uPAM promises?
+#' Allocates one transition on a 100 x 100 grid with evoland's C++ CLUMPY backend
+#' (`allocate_clumpy_cpp()`), on potentials that vary from cell to cell (white) and on potentials
+#' that vary over about 15 cells (smooth), with uSAM, with single-cell uPAM, and with uPAM patches
+#' of 4 and 9 cells with and without aggregation avoidance. Tests whether the change of the pooled
+#' realisations follows the potentials (`?transition_percentiles`), cell by cell and on the
+#' potentials averaged over a 7 x 7 window.
 #'
-#' **What Mazy (2022) proves.** uPAM's pivot cells are drawn without bias (App. 3.B.2), and so
-#' are the patch sizes and elongations, if patches do not merge with other patches of the same
-#' step (App. 3.D.1.2). The other cells of a patch are not drawn from the potentials: the grower
-#' adds, one at a time, the neighbour with the best score (potential over distance to the target
-#' elongation), a deterministic choice among the cells next to the patch. That the allocated
-#' cells as a whole still follow the transition probabilities rests on an assumption (App. 3.A.2):
-#' the patch scale Lp = E(sigma)^(1/2) is small against the scale Lz over which the explanatory
-#' variables, and hence the potentials, change, so that "the probability density distribution
-#' of all pixels is the same in any patch, and this includes the pivot-cell". The unbiasedness
-#' is then one in explanatory-variable space, at the scale Lz, not cell by cell.
-#'
-#' **The experiment.** One transition 1 -> 2 on a 100 x 100 grid of class 1, potentials with the
-#' same marginal distribution (logit-normal, mean rate 0.03) and two spatial structures:
-#'
-#' - **white**: independent per cell (Lz = 1 cell, Fig. 2's situation in the extreme: its
-#'   process changes cells independently, and its potentials vary from cell to cell);
-#' - **smooth**: a Gaussian random field with a correlation length of about 15 cells
-#'   (Lp << Lz for the patch sizes below).
-#'
-#' Allocated by evoland's C++ backend (`allocate_clumpy_cpp`), 100 realisations each:
-#'
-#' - **uSAM** (control);
-#' - **uPAM, mono-pixel** (area 1): the iteration (quota, pool without replacement) without
-#'   patches;
-#' - **uPAM, patches** of mean area 4 and 9 cells (normal, sd 1 resp. 2), with and without
-#'   aggregation avoidance.
-#'
-#' For each, the Kolmogorov-Smirnov distance D of the pooled changed cells' percentiles of the
-#' potentials to the potential mass up to each percentile (as in `020-verify-placement.r`), with
-#' its null distribution simulated from independent draws per cell. And, for the scale
-#' argument, the same test on the potentials smoothed over a 7 x 7 window: "is change placed
-#' where the potentials are high *in the neighbourhood*?"
-#'
-#' Needs an evoland.plus source checkout (`EVOLAND_PLUS_SRC`, default `../evoland.plus`).
-#' Writes `results/verification/upam-bias.csv` and `upam-bias-deciles.csv`.
+#' Needs an evoland.plus source checkout (`?load_evoland_source`). Writes
+#' `results/verification/upam-bias.csv` and `upam-bias-deciles.csv`.
 
 #| label: setup
 #| output: false
 library(data.table)
-evoland_src <- normalizePath(Sys.getenv("EVOLAND_PLUS_SRC", "../evoland.plus"))
-pkgload::load_all(evoland_src, quiet = TRUE, export_all = TRUE, helpers = FALSE)
+library(evolandexp)
+invisible(load_evoland_source())
 
-out_dir <- "2026-09-paper-figures/results/verification"
-dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+OUT_DIR <- "2026-09-paper-figures/results/verification"
+dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 
-set.seed(20261119)
-n_side <- 100L
-n <- n_side^2
-n_members <- 100L
-n_null <- 200L
+N_SIDE <- 100L
+N_CELLS <- N_SIDE^2
+N_MEMBERS <- 100L
+N_NULL <- 200L
+MEAN_RATE <- 0.03
 
 #' # Potentials
 
 #| label: potentials
-# a field with the given correlation length (cells), standardised
+# standardized Gaussian noise, smoothed with a kernel of standard deviation `length_scale` cells.
+# The vectors are in row-major order, as allocate_clumpy_cpp() expects.
 gaussian_field <- function(length_scale) {
-  z <- matrix(stats::rnorm(n), n_side, n_side)
+  z <- matrix(stats::rnorm(N_CELLS), N_SIDE, N_SIDE)
   if (length_scale > 0) {
     r <- terra::rast(z)
-    w <- terra::focalMat(r, length_scale, type = "Gauss")
-    z <- terra::as.matrix(terra::focal(r, w, fun = "sum", na.rm = TRUE), wide = TRUE)
+    z <-
+      terra::focal(
+        r,
+        terra::focalMat(r, length_scale, type = "Gauss"),
+        fun = "sum",
+        na.rm = TRUE
+      ) |>
+      terra::as.matrix(wide = TRUE)
   }
-  as.vector(t((z - mean(z)) / sd(z))) # row-major, as allocate_clumpy_cpp expects
+  as.vector(t((z - mean(z)) / sd(z)))
 }
 to_potential <- function(z) {
   p <- stats::plogis(-3.8 + 1.2 * z)
-  p * 0.03 / mean(p) # mean rate 0.03
+  p * MEAN_RATE / mean(p)
 }
-potentials <- list(white = to_potential(gaussian_field(0)), smooth = to_potential(gaussian_field(5)))
-vapply(potentials, function(p) c(mean = mean(p), max = max(p)), numeric(2))
-
-# the same potentials smoothed over a 7 x 7 window: the neighbourhood's potential
-smooth_7 <- function(p) {
-  r <- terra::rast(matrix(p, n_side, n_side, byrow = TRUE))
-  as.vector(t(terra::as.matrix(terra::focal(r, w = 7, fun = mean, na.rm = TRUE), wide = TRUE)))
+window_mean <- function(p) {
+  matrix(p, N_SIDE, N_SIDE, byrow = TRUE) |>
+    terra::rast() |>
+    terra::focal(w = 7, fun = mean, na.rm = TRUE) |>
+    terra::values(mat = FALSE)
 }
 
-#' # Test
+set.seed(20261119)
+potentials <- list(white = gaussian_field(0), smooth = gaussian_field(5)) |> lapply(to_potential)
+vapply(potentials, \(p) c(mean = mean(p), max = max(p)), numeric(2))
+
+#' # Where change is placed
 
 #| label: test
-ref_cdf <- function(p, weight = p) {
-  rank <- frank(p, ties.method = "average") / length(p)
-  mass <- data.table(rank, weight)[, .(w = sum(weight)), keyby = rank]
-  list(rank = rank, support = mass$rank, cdf = cumsum(mass$w) / sum(mass$w))
-}
-ks_distance <- function(sample_rank, ref) {
-  max(abs(findInterval(ref$support, sort(sample_rank)) / length(sample_rank) - ref$cdf))
-}
-# null of a pooled ensemble: n_members maps of independent Bernoulli(p) draws
-null_pooled <- function(p, ref) {
-  vapply(seq_len(n_null), function(i) {
-    ks_distance(unlist(lapply(seq_len(n_members), function(m) ref$rank[stats::runif(n) < p])), ref)
-  }, numeric(1))
+allocate_clumpy <- function(
+  p,
+  method,
+  area = 1,
+  sd = 0,
+  avoid_aggregation = FALSE,
+  batch_size = 0L
+) {
+  allocate_clumpy_cpp(
+    landscape = rep(1L, N_CELLS),
+    nrow = N_SIDE,
+    ncol = N_SIDE,
+    transitions = data.table(
+      id_trans = 1L,
+      id_lulc_anterior = 1L,
+      id_lulc_posterior = 2L,
+      quota = as.integer(round(sum(p))),
+      mean_patch_size = area,
+      patch_size_variance = sd^2,
+      patch_elongation = 0.3
+    ),
+    potentials = data.table(id_trans = 1L, cell = seq_len(N_CELLS), value = p),
+    method = method,
+    area_dist = "normal",
+    avoid_aggregation = avoid_aggregation,
+    batch_size = batch_size,
+    n_bins = 100L
+  )
 }
 
-configs <- rbind(
-  data.table(method = "uSAM", area = 1, sd = 0, avoid = FALSE),
-  data.table(method = "uPAM", area = 1, sd = 0, avoid = FALSE),
-  CJ(method = "uPAM", area = c(4, 9), avoid = c(FALSE, TRUE))[, sd := sqrt(area) / 2]
+# per scale: the percentile of each cell, and its distribution if change follows the potentials
+references <- lapply(potentials, function(p) {
+  list(cell = p, neighborhood = window_mean(p)) |>
+    lapply(function(ranked_by) {
+      percentile <- frank(ranked_by, ties.method = "average") / N_CELLS
+      list(percentile = percentile, cdf = mass_cdf(percentile, p))
+    })
+})
+distance_of <- function(cells, reference) {
+  ks_distance(reference[["percentile"]][cells], reference[["cdf"]])
+}
+
+configs <- rowwiseDT(
+  method= , area= , sd= , avoid= ,
+  "uSAM"  ,     1 ,   0 , FALSE  ,
+  "uPAM"  ,     1 ,   0 , FALSE  ,
+  "uPAM"  ,     4 ,   1 , FALSE  ,
+  "uPAM"  ,     4 ,   1 , TRUE   ,
+  "uPAM"  ,     9 , 1.5 , FALSE  ,
+  "uPAM"  ,     9 , 1.5 , TRUE
 )
-
-run <- function(field, cfg) {
-  p <- potentials[[field]]
-  cells <- seq_len(n)
-  maps <- lapply(seq_len(n_members), function(m) {
-    allocate_clumpy_cpp(
-      landscape = rep(1L, n),
-      nrow = n_side,
-      ncol = n_side,
-      trans_from = 1L,
-      trans_to = 2L,
-      prob_cell = list(cells),
-      prob_value = list(p),
-      area_mean = cfg$area,
-      area_var = cfg$sd^2,
-      elongation = 0.3,
-      target_rate = mean(p),
-      method = if (cfg$method == "uSAM") 0L else 1L,
-      batch_size = 0L,
-      rarefy = TRUE,
-      shuffle = TRUE,
-      avoid_aggregation = cfg$avoid,
-      area_dist = 1L
-    )
-  })
-  changed <- unlist(lapply(maps, function(x) which(x == 2L)))
-  ref_cell <- ref_cdf(p)
-  ref_local <- ref_cdf(smooth_7(p), weight = p)
+test_config <- function(p, reference, method, area, sd, avoid) {
+  changed <-
+    replicate(
+      N_MEMBERS,
+      which(allocate_clumpy(p, method, area, sd, avoid) == 2L),
+      simplify = FALSE
+    ) |>
+    unlist()
   data.table(
-    field,
-    cfg,
-    mean_changes = length(changed) / n_members,
+    mean_changes = length(changed) / N_MEMBERS,
     expected_changes = sum(p),
-    d_cell = ks_distance(ref_cell$rank[changed], ref_cell),
-    d_neighbourhood = ks_distance(ref_local$rank[changed], ref_local)
+    d_cell = distance_of(changed, reference[["cell"]]),
+    d_neighbourhood = distance_of(changed, reference[["neighborhood"]])
   )
 }
+results <-
+  Map(
+    \(p, reference) {
+      configs[, test_config(p, reference, method, area, sd, avoid), by = .(method, area, sd, avoid)]
+    },
+    potentials,
+    references
+  ) |>
+  rbindlist(idcol = "field")
 
-results <- rbindlist(lapply(names(potentials), function(field) {
-  rbindlist(lapply(seq_len(nrow(configs)), function(i) run(field, configs[i])))
-}))
-
-# null distributions of D for the pooled ensembles (depend on the field only)
-nulls <- rbindlist(lapply(names(potentials), function(field) {
-  p <- potentials[[field]]
-  ref_cell <- ref_cdf(p)
-  ref_local <- ref_cdf(smooth_7(p), weight = p)
-  data.table(
-    field,
-    null_cell = null_pooled(p, ref_cell),
-    null_neighbourhood = null_pooled(p, ref_local)
+# distances of ensembles in which every cell changes independently with its potential
+null_distances <- function(p, reference) {
+  replicate(
+    N_NULL,
+    replicate(N_MEMBERS, which(stats::runif(N_CELLS) < p), simplify = FALSE) |>
+      unlist() |>
+      distance_of(reference)
   )
-}))
-results[, `:=`(
-  p_cell = mapply(function(f, d) (1 + sum(nulls[field == f, null_cell] >= d)) / (1 + n_null), field, d_cell),
-  p_neighbourhood = mapply(
-    function(f, d) (1 + sum(nulls[field == f, null_neighbourhood] >= d)) / (1 + n_null),
-    field, d_neighbourhood
-  )
-)]
-null_summary <- nulls[, .(null_q95_cell = quantile(null_cell, 0.95), null_q95_neighbourhood = quantile(null_neighbourhood, 0.95)), by = field]
-results <- results[null_summary, on = "field"]
-fwrite(results, file.path(out_dir, "upam-bias.csv"))
-knitr::kable(results[, .(field, method, area, avoid, mean_changes, expected_changes, d_cell, p_cell, d_neighbourhood, p_neighbourhood)], digits = 3)
+}
+nulls <- Map(\(p, by_scale) lapply(by_scale, \(x) null_distances(p, x)), potentials, references)
 
-#' # The iteration alone: inclusion by decile of the potential
+results[,
+  `:=`(
+    p_cell = simulated_p_value(d_cell, nulls[[field]][["cell"]]),
+    p_neighbourhood = simulated_p_value(d_neighbourhood, nulls[[field]][["neighborhood"]]),
+    null_q95_cell = quantile(nulls[[field]][["cell"]], 0.95),
+    null_q95_neighbourhood = quantile(nulls[[field]][["neighborhood"]], 0.95)
+  ),
+  by = field
+]
+fwrite(results, file.path(OUT_DIR, "upam-bias.csv"))
+results[, .(
+  field,
+  method,
+  area,
+  avoid,
+  mean_changes,
+  expected_changes,
+  d_cell,
+  p_cell,
+  d_neighbourhood,
+  p_neighbourhood
+)] |>
+  knitr::kable(digits = 3)
+
+#' # The iteration alone: change frequency by decile of the potential
 #'
-#' Without patches (area 1), uSAM draws each cell once; uPAM re-draws from the same potentials
-#' over the shrinking pool until the quota is met. The second is successive sampling, whose
-#' inclusion probabilities are not proportional to the potentials: the most probable cells
-#' saturate. Change frequency over potential by decile of the potential (white field), for uSAM
-#' and for uPAM with the three batch settings (auto: ~1 % of the pool per pass; 1: one pivot per
-#' pass; -1: all candidates of a pass). 300 realisations each.
+#' Single cells on the white field. uSAM draws each cell once; uPAM draws repeatedly from the
+#' remaining cells until the quota is met, in batches of about 1 % of the cells (auto), of one
+#' pivot, or in one pass. The table gives the change frequency over the potential, 300
+#' realisations each.
 
 #| label: deciles
-p <- potentials$white
-p_decile <- cut(p, stats::quantile(p, seq(0, 1, 0.1)), include.lowest = TRUE, labels = FALSE)
-frequency <- function(method, batch_size) {
-  counts <- integer(n)
-  for (m in seq_len(300L)) {
-    x <- allocate_clumpy_cpp(
-      landscape = rep(1L, n),
-      nrow = n_side,
-      ncol = n_side,
-      trans_from = 1L,
-      trans_to = 2L,
-      prob_cell = list(seq_len(n)),
-      prob_value = list(p),
-      area_mean = 1,
-      area_var = 0,
-      elongation = 0.3,
-      target_rate = mean(p),
-      method = method,
-      batch_size = batch_size,
-      rarefy = TRUE,
-      shuffle = TRUE,
-      avoid_aggregation = FALSE,
-      area_dist = 1L
-    )
-    counts <- counts + (x == 2L)
-  }
-  counts / 300
-}
-freq <- list(
-  uSAM = frequency(0L, 0L),
-  `uPAM, batch auto` = frequency(1L, 0L),
-  `uPAM, batch 1` = frequency(1L, 1L),
-  `uPAM, one pass` = frequency(1L, -1L)
+p <- potentials[["white"]]
+decile <- cut(p, stats::quantile(p, seq(0, 1, 0.1)), include.lowest = TRUE, labels = FALSE)
+mean_by_decile <- \(x) as.numeric(tapply(x, decile, mean))
+
+variants <- list(
+  uSAM = list(method = "uSAM", batch_size = 0L),
+  `uPAM, batch auto` = list(method = "uPAM", batch_size = 0L),
+  `uPAM, batch 1` = list(method = "uPAM", batch_size = 1L),
+  `uPAM, one pass` = list(method = "uPAM", batch_size = -1L)
 )
-deciles <- data.table(decile = 1:10, mean_potential = as.numeric(tapply(p, p_decile, mean)))
-for (a in names(freq)) {
-  deciles[, (a) := as.numeric(tapply(freq[[a]], p_decile, mean)) / mean_potential]
-}
-fwrite(deciles, file.path(out_dir, "upam-bias-deciles.csv"))
+deciles <- data.table(decile = 1:10, mean_potential = mean_by_decile(p))
+deciles[,
+  names(variants) := lapply(variants, function(variant) {
+    is_changed <- replicate(
+      300L,
+      allocate_clumpy(p, variant[["method"]], batch_size = variant[["batch_size"]]) == 2L
+    )
+    mean_by_decile(rowSums(is_changed) / 300) / mean_potential
+  })
+]
+fwrite(deciles, file.path(OUT_DIR, "upam-bias-deciles.csv"))
 knitr::kable(deciles, digits = 3)

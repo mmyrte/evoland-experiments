@@ -35,13 +35,14 @@ RUN curl -fsSL -o /tmp/quarto.deb \
   && apt-get install -y /tmp/quarto.deb \
   && rm /tmp/quarto.deb
 
-# The R packages of rproject.toml, evoland-plus at its pinned commit included. The repo's rv
-# setup is not used in here: without the rv binary, the .Rprofile's activation warns once and
-# leaves the library paths alone, so R finds these system-wide packages.
+# The R packages of rproject.toml, evoland.plus at its pinned commit and evolandexp included. The
+# repo's rv setup is not used in here: without the rv binary, the .Rprofile's activation warns
+# once and leaves the library paths alone, so R finds these system-wide packages.
 COPY rproject.toml /tmp/rproject.toml
+COPY evolandexp /tmp/evolandexp
 COPY .devcontainer/install_rproject_via_r2u.py /tmp/install_rproject_via_r2u.py
 RUN python3 /tmp/install_rproject_via_r2u.py /tmp/rproject.toml \
-  && rm -rf /tmp/rproject.toml /tmp/install_rproject_via_r2u.py /var/lib/apt/lists/*
+  && rm -rf /tmp/rproject.toml /tmp/evolandexp /tmp/install_rproject_via_r2u.py /var/lib/apt/lists/*
 
 # Dinamica EGO, set up as in the ghcr.io/mmyrte/evoland image, with its bundled R package for the
 # R bridge (CalculateRExpression)
@@ -65,8 +66,8 @@ ENV LD_LIBRARY_PATH="${DINAMICA_DIR}/usr/lib/" \
 # The repository's Python environment (pyproject.toml, uv.lock), on the system Python, in
 # /opt/venv rather than the workspace's .venv: a venv on the macOS bind mount would be slow.
 # `uv sync` in the container keeps it in step with the lock file. CLUinPy itself is not an
-# installable package; python-env.r clones it at its pinned commit into the workspace's .cache/
-# on first use, so the image needs neither a clone nor CLUINPY_* variables.
+# installable package; evolandexp::cluinpy_repo() clones it at its pinned commit into the
+# workspace's .cache/ on first use, so the image needs neither a clone nor CLUINPY_* variables.
 COPY --from=uv /uv /uvx /usr/local/bin/
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
   UV_PYTHON=/usr/bin/python3 \

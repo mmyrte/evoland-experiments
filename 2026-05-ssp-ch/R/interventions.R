@@ -1,5 +1,5 @@
 # Allocation-stage interventions, replicating NCCS-SSP-scenarios'
-# `Scripts/Functions/implement_spatial_interventions.R` on evoland's transition potentials.
+# `Scripts/Functions/implement_spatial_interventions.R` on the transition potentials of evoland.plus.
 #
 # The specification is `interventions/allocation-interventions.csv`, a translation of
 # `NCCS-SSP-scenarios/Tools/SSP*_interventions.yml` into ssp-ch's class names and mask names;
@@ -18,7 +18,7 @@
 #   `threshold_pct` in magnitude). The cells above the percentile on the side named by the
 #   valency are then multiplied by (1 +/- perc_diff / 100).
 #
-# Both are per-cell multiplicative edits of the raw potentials. `adjusted_trans_pot_v()` then
+# Both are per-cell multiplicative edits of the raw potentials. `trans_pot_v()` then
 # rescales each transition to its demanded rate, so an intervention relocates change; it does
 # not alter how much land changes (that belongs in the demand, `070`).
 
@@ -30,7 +30,7 @@ as_intrv_mask_t <- function(x) {
     id_coord = as.integer(id_coord),
     value = as.numeric(value)
   )]
-  evoland::as_ducklake_db_t(
+  evoland.plus::as_ducklake_db_t(
     x,
     class_name = intrv_mask_table,
     key_cols = c("mask", "id_coord"),
@@ -40,21 +40,27 @@ as_intrv_mask_t <- function(x) {
 
 read_intervention_spec <- function(path) {
   spec <- data.table::fread(path, na.strings = "", colClasses = list(character = "ranking"))
-  split_list <- function(x) lapply(x, function(v) if (is.na(v)) character(0) else strsplit(v, ";")[[1]])
+  split_list <- function(x) {
+    lapply(x, function(v) if (is.na(v)) character(0) else strsplit(v, ";")[[1]])
+  }
   spec[, `:=`(
     ranking = suppressWarnings(as.integer(ranking)),
     target_classes = split_list(target_classes),
     from_classes = split_list(from_classes)
   )]
   stopifnot(
-    "adjust_type must be absolute or relative" = all(spec$adjust_type %in% c("absolute", "relative")),
+    "adjust_type must be absolute or relative" = all(
+      spec$adjust_type %in% c("absolute", "relative")
+    ),
     "zone must be inside or outside" = all(spec$zone %in% c("inside", "outside")),
     "unknown valency" = all(
       spec[adjust_type == "relative", valency] %in%
         c("increase", "decrease", "increase_inside_decrease_outside")
     ),
-    "increase_inside_decrease_outside needs zone = inside" =
-      nrow(spec[valency == "increase_inside_decrease_outside" & zone != "inside"]) == 0L
+    "increase_inside_decrease_outside needs zone = inside" = nrow(spec[
+      valency == "increase_inside_decrease_outside" & zone != "inside"
+    ]) ==
+      0L
   )
   spec[]
 }
@@ -100,10 +106,18 @@ relative_factors <- function(pots, valency, pct_in, pct_out, threshold) {
   upper_out <- !pots$in_zone & pots$value > outside$cut
   if (valency == "increase") {
     # raise the zone if it already leads; otherwise lower its competition
-    if (perc_diff > 0) factor[upper_in] <- 1 + magnitude / 100 else factor[upper_out] <- 1 - magnitude / 100
+    if (perc_diff > 0) {
+      factor[upper_in] <- 1 + magnitude / 100
+    } else {
+      factor[upper_out] <- 1 - magnitude / 100
+    }
   } else if (valency == "decrease") {
     # lower the zone if it leads; otherwise raise its competition
-    if (perc_diff > 0) factor[upper_in] <- 1 - magnitude / 100 else factor[upper_out] <- 1 + magnitude / 100
+    if (perc_diff > 0) {
+      factor[upper_in] <- 1 - magnitude / 100
+    } else {
+      factor[upper_out] <- 1 + magnitude / 100
+    }
   } else {
     factor[upper_in] <- 1 + magnitude / 100
     factor[upper_out] <- 1 - magnitude / 100
@@ -111,20 +125,34 @@ relative_factors <- function(pots, valency, pct_in, pct_out, threshold) {
   list(factor = factor, perc_diff = sign(perc_diff) * magnitude)
 }
 
-# Edit the potentials of `id_period_post`, as read through the active run's lineage, by the
-# given interventions (rows of the spec, already filtered to the scenario and period), and
-# write the edited transitions back onto the active run -- each transition's whole slice, since
-# a run inherits its ancestors' potentials slice-wise. Returns a log, one row per intervention
-# and target class.
-apply_allocation_interventions <- function(db, id_period_post, interventions) {
-  if (nrow(interventions) == 0L) {
-    return(data.table::data.table())
+# Edit the potentials of a run in `id_period_post`, as read through its lineage, by the given
+# interventions (rows of the spec, already filtered to the scenario and period), and write the
+# edited transitions back onto the run -- each transition's whole slice, since a run inherits its
+# ancestors' potentials slice-wise. Returns a log, one row per intervention and target class.
+apply_allocation_interventions <- function(db, id_run, id_period_post, interventions) {
+  if (NROW(interventions) == 0L) {
+    return(data.table::data.table(
+      intervention = character(),
+      target_class = character(),
+      n_trans = integer(),
+      perc_diff = numeric(),
+      n_cells_edited = integer(),
+      id_run = integer(),
+      id_period_post = integer()
+    ))
   }
   lulc_names <- db$lulc_meta_t[, .(id_lulc, name)]
-  viable <- db$trans_meta_t[is_viable == TRUE, .(id_trans, id_lulc_anterior, id_lulc_posterior)][
-    lulc_names, on = c(id_lulc_anterior = "id_lulc"), name_anterior := i.name
+  viable <- evoland.plus::trans_meta_v(db, id_run)[
+    is_viable == TRUE,
+    .(id_trans, id_lulc_anterior, id_lulc_posterior)
   ][
-    lulc_names, on = c(id_lulc_posterior = "id_lulc"), name_posterior := i.name
+    lulc_names,
+    on = c(id_lulc_anterior = "id_lulc"),
+    name_anterior := i.name
+  ][
+    lulc_names,
+    on = c(id_lulc_posterior = "id_lulc"),
+    name_posterior := i.name
   ]
   unknown <- setdiff(
     unlist(c(interventions$target_classes, interventions$from_classes)),
@@ -134,7 +162,7 @@ apply_allocation_interventions <- function(db, id_period_post, interventions) {
 
   pots <- db$get_query(
     "select id_trans, id_coord, value from {pot_read_expr} where id_period_post = {id_period_post}",
-    pot_read_expr = db$get_read_expr("trans_pot_t")
+    pot_read_expr = db$get_read_expr("trans_pot_t", id_run = id_run)
   )[viable, on = "id_trans", nomatch = NULL]
   stopifnot("no transition potentials for this period - predict them first" = nrow(pots) > 0L)
 
@@ -169,7 +197,7 @@ apply_allocation_interventions <- function(db, id_period_post, interventions) {
       if (is.null(anterior)) {
         anterior <- db$get_query(
           "select id_coord, id_lulc from {lulc_read_expr} where id_period = {id_period_post - 1L}",
-          lulc_read_expr = db$get_read_expr("lulc_data_t")
+          lulc_read_expr = db$get_read_expr("lulc_data_t", id_run = id_run)
         )[lulc_names, on = "id_lulc", name := i.name]
       }
       mask <- mask[anterior[name %in% from, .(id_coord)], on = "id_coord", nomatch = NULL]
@@ -230,10 +258,12 @@ apply_allocation_interventions <- function(db, id_period_post, interventions) {
   }
 
   if (length(edited) > 0L) {
-    db$trans_pot_t <- evoland::as_trans_pot_t(pots[
-      id_trans %in% edited,
-      .(id_run = db$id_run, id_trans, id_period_post = id_period_post, id_coord, value)
-    ])
+    db$trans_pot_t <-
+      pots[id_trans %in% edited, .(id_trans, id_coord, value)][, `:=`(
+        id_run = id_run,
+        id_period_post = id_period_post
+      )] |>
+      evoland.plus::as_trans_pot_t()
   }
-  data.table::rbindlist(log)[, `:=`(id_run = db$id_run, id_period_post = id_period_post)][]
+  data.table::rbindlist(log)[, `:=`(id_run = id_run, id_period_post = id_period_post)][]
 }

@@ -3,6 +3,7 @@
 # ad-hoc via git-LFS: they are large, self-contained HTML with base64-embedded
 # figures. Requires `git lfs install` on the machine that commits them.
 **/html-reports/**/*.html filter=lfs diff=lfs merge=lfs -text -diff
+**/html-reports-*/**/*.html filter=lfs diff=lfs merge=lfs -text -diff
 **/html-reports/**/*.png filter=lfs diff=lfs merge=lfs -text
 2026-05-ssp-ch/**/*.png filter=lfs diff=lfs merge=lfs -text
 # Results of the expensive steps, written for plotting elsewhere (e.g. on macOS): the maps of

@@ -9,30 +9,15 @@ nearby) that point predictors miss.
 Currently only **land-use categories** are used as the neighbour signal; extending this to
 other predictors is open (see `TODO.md`).
 
-## Neighbour relations
-
-`set_neighbors` builds, for every coordinate, the set of neighbours out to `max_distance`,
-bucketed into the given distance bands. This is the expensive part (a few minutes over the
-full grid); it is stored in the DB so downstream steps reuse it.
+evoland.plus stores the definition of a neighbour predictor (class and distance interval) in
+`pred_meta_t`, not its values: it counts the neighbours in the anterior land use whenever the
+predictors are read. The counts of simulated periods therefore need no update step.
 
 ```{r}
-#| label: neighbors-relations
+#| label: neighbors-register
 library(evoland.plus)
 
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
 
-# attn this may take a couple minutes
-db$set_neighbors(
-  max_distance = 1000,
-  distance_breaks = c(0, 100, 500, 1000)
-)
-```
-
-## Derive predictors
-
-Given the stored relations, deriving the neighbour predictors themselves is fast.
-
-```{r}
-#| label: neighbors-generate
-db$generate_neighbor_predictors()
+add_predictor_neighbors(db, distance_breaks = c(0, 100, 500, 1000))
 ```

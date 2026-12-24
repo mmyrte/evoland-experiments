@@ -19,7 +19,7 @@ one-step allocation skill. The models (`060`'s hold-out run) and the allocation 
 have not seen the 2009 → 2018 change; the predictor *selection* in `050` has, which is the one
 remaining leak.
 
-The rates fed to the backcast are the **observed** ones (`get_obs_trans_rates()`), so the
+The rates fed to the backcast are the **observed** ones (`derive_trans_demand_t()`), so the
 *quantity* of change per transition is prescribed, not predicted. What is on trial is therefore
 only the **allocation** — whether the model puts the right changes in the right places — plus the
 allocator's ability to deliver the prescribed quantity at all.
@@ -28,7 +28,7 @@ Two consequences worth stating before any number is read:
 
 - **Non-viable transitions bound the score from above.** Observed change belonging to a
   transition that `040`/`060` dropped can never be reproduced, because `predict_trans_pot()` only
-  predicts for viable transitions and `adjusted_trans_pot_v()` inner-joins potentials to rates.
+  predicts for viable transitions and `trans_pot_v()` inner-joins potentials to rates.
   The `unmodellable` share below quantifies that ceiling.
 - **Persistence is not skill.** The great majority of Swiss hectares keep their class across a
   survey interval, so any whole-map agreement statistic is dominated by cells nobody had to get
@@ -51,18 +51,17 @@ Memory per daemon is roughly one copy of the adjusted potentials plus two maps; 
 ```{r}
 #| label: backcast-params
 library(data.table)
-library(evoland)
+library(evoland.plus)
 
-# relative, as the catalog was created: DuckLake rejects the same data path spelled
-# differently, so the daemons open it from the same working directory (see `everywhere()`)
+# relative, as the catalog was created: DuckLake rejects the same data path spelled differently
 db_path <- "ssp-ch.evolanddb"
-helpers <- normalizePath(file.path("2026-05-ssp-ch", "R", "allocation.R"))
+helpers <- normalizePath(file.path("2026-05-ssp-ch", "R", c("allocation.R", "interventions.R")))
 
 n_perturbations <- 3L # perturbed parameter sets *in addition to* the best estimate
 perturb_sd <- 0.05 # sd of the frac_expander perturbation
 n_replicates <- 5L # stochastic allocations per parameter set
 seed <- 42L
-fuzzy_window <- 11L # odd; evoland's default, ~1 km at 100 m resolution
+fuzzy_window <- 11L # odd; evoland.plus's default, ~1 km at 100 m resolution
 select_score <- "classif.auc" # must match 060
 select_maximize <- TRUE
 n_workers <- 8L # mirai daemons for allocation and scoring
@@ -75,9 +74,9 @@ param_run_id <- function(p) id_run_holdout + 100L * as.integer(p)
 member_run_id <- function(p, r) param_run_id(p) + as.integer(r)
 backcast_kinds <- c("backcast parameters", "backcast replicate")
 
-source(helpers)
+for (helper in helpers) source(helper)
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = db_path)
-db$id_run <- 0L
 
 obs_periods <- sort(db$periods_t[is_extrapolated == FALSE & id_period > 0, id_period])
 id_period_final <- max(obs_periods) # the backcast period
@@ -87,7 +86,7 @@ calibration_periods <- setdiff(obs_periods[obs_periods > min(obs_periods)], id_p
 stopifnot(
   "need at least three observed periods" = length(calibration_periods) >= 1L,
   "no viable transitions - run 040 (and 060, which reconciles viability)" =
-    nrow(db$trans_meta_t[is_viable == TRUE]) > 0L,
+    nrow(trans_meta_v(db)[is_viable == TRUE]) > 0L,
   "no hold-out run - run 060-transition-modelling.qmd first" =
     nrow(db$runs_t[id_run == id_run_holdout & kind == "calibration hold-out"]) == 1L
 )
@@ -117,22 +116,18 @@ glacier_trans <- db$trans_meta_t[
   id_lulc_anterior %in% id_lulc_glacier | id_lulc_posterior %in% id_lulc_glacier,
   id_trans
 ]
-obs_rates <- db$get_obs_trans_rates()[id_period == id_period_final]
-db$trans_rates_t <- as_trans_rates_t(
-  copy(obs_rates)[id_trans %in% glacier_trans, `:=`(rate = 0, count = 0L)]
-)
+obs_rates <- derive_trans_demand_t(db)[id_period == id_period_final]
+db$trans_demand_t <-
+  copy(obs_rates)[id_trans %in% glacier_trans, rate := 0] |>
+  as_trans_demand_t()
 
-viable_trans <- db$trans_meta_t[is_viable == TRUE]
+viable_trans <- trans_meta_v(db)[is_viable == TRUE]
 lulc_names <- db$lulc_meta_t[, .(id_lulc, name)]
-trans_names <- db$trans_meta_t[
-  lulc_names, on = c(id_lulc_anterior = "id_lulc"), name_anterior := i.name
-][
-  lulc_names, on = c(id_lulc_posterior = "id_lulc"), name_posterior := i.name
-][, .(id_trans, id_lulc_anterior, id_lulc_posterior, name_anterior, name_posterior, is_viable)]
+trans_names <- name_transitions(db)
 
-unmodellable <- as.data.table(obs_rates)[trans_names, on = "id_trans", nomatch = NULL][
+unmodellable <- trans_rates_v(db, id_run = 0L)[id_period == id_period_final][trans_names, on = "id_trans", nomatch = NULL][
   ,
-  .(cells = sum(count), cells_viable = sum(count[is_viable])),
+  .(cells = sum(count_realized), cells_viable = sum(count_realized[is_viable])),
   by = .(id_trans, name_anterior, name_posterior, is_viable)
 ][, unmodellable_pct := round(100 * (1 - cells_viable / cells), 2)][]
 unmodellable[is_viable == FALSE & cells > 1000][order(-cells)]
@@ -140,12 +135,12 @@ unmodellable[is_viable == FALSE & cells > 1000][order(-cells)]
 
 ## (a) Allocation parameters
 
-`create_alloc_params_t(id_period_post = )` measures, per viable transition and per observed
+`derive_alloc_params_t(id_period_post = )` measures, per viable transition and per observed
 period pair ending in `calibration_periods`, the mean and variance of new-patch area, patch
-elongation, and the split between cells that **expand** an existing patch of the target class and
-cells that start a **new** patch; it averages over the pairs and returns that best estimate. The
+elongation, and the share of cells that **expand** an existing patch of the target class rather
+than start a **new** one; it averages over the pairs and returns that best estimate. The
 `n_perturbations` further sets each jitter `frac_expander` by a normal draw with sd `perturb_sd`,
-clamped to [0, 1], with `frac_patcher` following as `1 - frac_expander`.
+clamped to [0, 1].
 
 Only `frac_expander` is perturbed, so this sweep explores the expander/patcher split and nothing
 else. A poor `mean_patch_size` estimate will not show up as parameter sensitivity here; widening
@@ -153,13 +148,15 @@ the sweep is a change to `perturb_alloc_params()` only.
 
 ```{r}
 #| label: backcast-alloc-params
-db$id_run <- id_run_holdout
-best_estimate <- db$create_alloc_params_t(id_period_post = calibration_periods)
-db$id_run <- 0L
+best_estimate <- derive_alloc_params_t(
+  db,
+  id_period_post = calibration_periods,
+  id_run = id_run_holdout
+)
 
+clamp01 <- function(x) pmin(1, pmax(0, x))
 perturb_alloc_params <- function(params, sd) {
-  jittered <- pmin(1, pmax(0, params$frac_expander + rnorm(nrow(params), sd = sd)))
-  copy(params)[, `:=`(frac_expander = jittered, frac_patcher = 1 - jittered)]
+  copy(params)[, frac_expander := clamp01(frac_expander + rnorm(.N, sd = sd))]
 }
 
 # `param_set` 1 is the best estimate
@@ -179,14 +176,14 @@ alloc_params[, .(
 ```
 
 A transition that never produced a new patch (all conversions expanded existing ones) comes back
-with `patch_elongation = NA`; `alloc_clumpy_one_period()` substitutes `0.5`, and
-`mean_patch_size = 0` is handled as a mono-pixel draw in the C++ patcher. Both are safe, but a
+with `patch_elongation = NA` and no patch size; `alloc_clumpy_spec()` substitutes its
+`default_elongation` and single-cell patches. Both are safe, but a
 transition in that state has no estimated patch geometry at all — worth knowing before reading
 its similarity.
 
 ```{r}
 #| label: backcast-alloc-params-gaps
-alloc_params[param_set == 1L & (is.na(patch_elongation) | mean_patch_size <= 1)][
+alloc_params[param_set == 1L & (is.na(patch_elongation) | is.na(mean_patch_size) | mean_patch_size <= 1)][
   trans_names,
   on = "id_trans",
   nomatch = NULL
@@ -206,7 +203,7 @@ alloc_params[param_set == 1L & (is.na(patch_elongation) | mean_patch_size <= 1)]
 
 One run per parameter set holding its `alloc_params_t`, and one child run per stochastic
 replicate holding only its simulated `lulc_data_t`. The only thing that differs between replicates
-of a set is the RNG state.
+of a set is the RNG state: `allocate_one_period()` seeds each run with its `rng_seed`.
 
 ```{r}
 #| label: backcast-register-runs
@@ -228,7 +225,7 @@ member_runs <- CJ(param_set = param_sets, replicate = seq_len(n_replicates))[, .
   kind = "backcast replicate",
   param_set = param_set,
   replicate = replicate,
-  seed = seed + 1000L * param_set + replicate
+  rng_seed = seed + 1000L * param_set + replicate
 )]
 
 # Re-running replaces this step's own runs; anything else in the block is a hard error.
@@ -251,7 +248,7 @@ db$commit(
     fill = TRUE
   )),
   "runs_t",
-  "overwrite" # may add columns
+  "overwrite" # drops the runs of an earlier execution
 )
 
 db$alloc_params_t <- as_alloc_params_t(
@@ -280,7 +277,7 @@ glacier_change <- db$get_query(
   where post.id_period = {id_period_final}
     and ant.id_lulc != post.id_lulc
     and (ant.id_lulc in ({id_lulc_glacier*}) or post.id_lulc in ({id_lulc_glacier*}))",
-  lulc_read_expr = db$get_read_expr("lulc_data_t")
+  lulc_read_expr = db$get_read_expr("lulc_data_t", id_run = 0L)
 )
 if (nrow(glacier_change) > 0L) {
   db$commit(
@@ -299,54 +296,40 @@ glacier_change[, .N, by = id_lulc][lulc_names, on = "id_lulc", nomatch = NULL]
 ```{r}
 #| label: backcast-predict
 #| output: false
-options("evoland.use_prefetch_predict" = TRUE)
 future::plan(future.mirai::mirai_multisession, workers = n_predict_workers)
-db$id_run <- id_run_holdout
-db$predict_trans_pot(
+predict_trans_pot(
+  db,
   id_period_post = id_period_final,
   select_score = select_score,
   select_maximize = select_maximize,
-  force = repredict
+  force = repredict,
+  id_run = id_run_holdout
 )
-db$id_run <- 0L
 future::plan("sequential")
 ```
 
 ### Allocation
 
-One task per member, dispatched to `n_workers` daemons. `allocate_member()` (in
-`R/allocation.R`) opens its own connection under the member run, seeds R's RNG with the member's
-registered seed — CLUMPY draws through it, so each member is reproducible and independent of the
-others and of the scheduling order — allocates, imposes `det_change_t` and commits.
+One task per member, dispatched to `n_workers` daemons: `allocate_member()` (in
+`R/allocation.R`) allocates on the potentials of the hold-out run, imposes `det_change_t` and
+commits. Each member is reproducible and independent of the others and of the scheduling order.
 
 ```{r}
 #| label: backcast-allocate
 #| output: false
-mirai::daemons(n_workers)
-mirai::everywhere({
-  setwd(wd)
-  source(helpers)
-}, wd = getwd(), helpers = helpers)
-allocation_tasks <- mirai::mirai_map(
-  member_runs[, .(id_run, seed)],
-  function(id_run, seed, db_path, id_period_final, select_score, select_maximize) {
-    allocate_member(
-      db_path = db_path,
-      id_run = id_run,
-      id_periods = id_period_final,
-      seed = seed,
-      select_score = select_score,
-      select_maximize = select_maximize
-    )
-  },
-  .args = list(
-    db_path = db_path,
-    id_period_final = id_period_final,
+start_workers(n_workers, helpers)
+allocation_log <-
+  member_runs[, .(id_run)] |>
+  split(by = "id_run") |>
+  map_evoland(
+    worker_fun = allocate_member,
+    parent_db = db,
+    id_period_post = id_period_final,
     select_score = select_score,
-    select_maximize = select_maximize
-  )
-)
-allocation_log <- rbindlist(allocation_tasks[.stop])
+    select_maximize = select_maximize,
+    potentials_ancestor = 2L # member -> parameter set -> hold-out run
+  ) |>
+  rbindlist()
 ```
 
 ```{r}
@@ -360,17 +343,15 @@ Every member must cover the observed grid.
 
 ```{r}
 #| label: backcast-maps
-db$id_run <- NULL # the lineage-free read expression spans all runs
-simulated_cells <- db$get_query(
+simulated_cells <- db$get_query( # without an id_run, the rows of every run as stored
   "select id_run, count(*)::integer as n_cells from {lulc_read_expr}
   where id_run in ({member_runs$id_run*}) and id_period = {id_period_final}
   group by id_run",
   lulc_read_expr = db$get_read_expr("lulc_data_t")
 )
-db$id_run <- 0L
 n_observed_cells <- db$get_query(
   "select count(*)::integer from {lulc_read_expr} where id_period = {id_period_final}",
-  lulc_read_expr = db$get_read_expr("lulc_data_t"),
+  lulc_read_expr = db$get_read_expr("lulc_data_t", id_run = 0L),
   as_atomic = TRUE
 )
 
@@ -384,40 +365,23 @@ simulated_cells[, .N, by = n_cells]
 
 ## Quantity check: did the allocator deliver the prescribed change?
 
-The first thing to establish is that the allocator hit the demand it was given. uPAM draws
-patches without replacement from the source pool; when the prescribed rate is large relative to
-the pool, or `avoid_aggregation` rejects many candidate patches, the pool empties before the quota
-is met and the run silently under-delivers. `070` flags the same failure mode for the scenario
-rates, where it is worse because the LP pushes rates above the historic envelope.
+The first thing to establish is that the allocator hit the demand it was given. evoland.plus stops
+if the potentials of a transition cannot meet its demand, but patches drawn without replacement can
+still exhaust the pool, or `avoid_aggregation` reject many candidate patches.
 
-The realised counts come from `lulc_crosstab_v()`: the member's simulated map against the observed
-anterior map it inherits. Glacier transitions are left out: their quantity is imposed, not allocated.
+`trans_rates_v()` counts the realised change of each member against the demand it inherits.
+Glacier transitions are left out: their quantity is imposed, not allocated.
 
 ```{r}
 #| label: backcast-quantity
-realised_counts <- rbindlist(lapply(member_runs$id_run, function(r) {
-  db$lulc_crosstab_v(
-    id_period_anterior = id_period_initial,
-    id_period_post = id_period_final,
-    id_run_anterior = r
-  )[, id_run := r]
-}))[trans_names, on = c("id_lulc_anterior", "id_lulc_posterior"), id_trans := i.id_trans][
-  !is.na(id_trans), .(id_run, id_trans, count_realised = n_cells)
+quantity <- trans_rates_v(db, id_run = member_runs$id_run)[
+  id_period == id_period_final & id_trans %in% setdiff(viable_trans$id_trans, glacier_trans),
+  .(id_run, id_trans, count_prescribed = count_demanded, count_realised = count_realized)
+][
+  count_prescribed > 0
+][,
+  shortfall_pct := 100 * (count_prescribed - count_realised) / count_prescribed
 ]
-
-quantity <- merge(
-  CJ(id_run = member_runs$id_run, id_trans = setdiff(viable_trans$id_trans, glacier_trans))[
-    as.data.table(obs_rates)[, .(id_trans, count_prescribed = count)],
-    on = "id_trans",
-    nomatch = NULL
-  ],
-  realised_counts,
-  by = c("id_run", "id_trans"),
-  all.x = TRUE
-)
-quantity[is.na(count_realised), count_realised := 0L]
-quantity[, shortfall_pct := 100 * (count_prescribed - count_realised) / count_prescribed]
-
 quantity[
   ,
   .(
@@ -433,7 +397,7 @@ quantity[
 
 ## (c1) Fuzzy similarity of differences
 
-`calc_transition_similarity()` is evoland's port of Dinamica's "similarity of differences"
+`trans_similarity_v()` is evoland.plus's port of Dinamica's "similarity of differences"
 (Hagen 2003): for one transition it builds the observed and simulated **change** maps, and gives
 each changed cell a membership in the other map's change that decays with the distance to the
 nearest change there (`exp(-d / 2)` within the window, 1 in the same cell), so a patch placed one
@@ -445,48 +409,16 @@ The focal operations dominate this step, so it runs on the daemons too, one memb
 
 ```{r}
 #| label: backcast-fuzzy
-fuzzy_one_run <- function(id_run_member, db_path, viable_trans, id_period_initial,
-                          id_period_final, fuzzy_window) {
-  db <- evoland::evoland_db$new(path = db_path, id_run = 0L, read_only = TRUE)
-  rast_initial <- db$lulc_data_as_rast(id_period = id_period_initial)
-  rast_observed <- db$lulc_data_as_rast(id_period = id_period_final)
-  db$id_run <- id_run_member
-  rast_simulated <- db$lulc_data_as_rast(id_period = id_period_final)
-
-  res <- mapply(
-    FUN = evoland::calc_transition_similarity,
-    from_class = viable_trans$id_lulc_anterior,
-    to_class = viable_trans$id_lulc_posterior,
-    MoreArgs = list(
-      initial_map = rast_initial,
-      observed_map = rast_observed,
-      simulated_map = rast_simulated,
-      window_size = fuzzy_window,
-      use_exp_decay = TRUE,
-      decay_divisor = 2.0
-    ),
-    SIMPLIFY = FALSE
-  )
-  data.table::data.table(
-    id_run = id_run_member,
-    id_trans = viable_trans$id_trans,
-    similarity = vapply(res, \(x) as.numeric(x$similarity), numeric(1L)),
-    n_observed = vapply(res, \(x) as.numeric(x$n_observed), numeric(1L)),
-    n_simulated = vapply(res, \(x) as.numeric(x$n_simulated), numeric(1L))
-  )
-}
-
-fuzzy_dt <- mirai::mirai_map(
-  member_runs$id_run,
-  fuzzy_one_run,
-  .args = list(
-    db_path = db_path,
-    viable_trans = viable_trans[, .(id_trans, id_lulc_anterior, id_lulc_posterior)],
-    id_period_initial = id_period_initial,
-    id_period_final = id_period_final,
-    fuzzy_window = fuzzy_window
-  )
-)[.stop] |>
+fuzzy_dt <-
+  map_evoland(
+    items = as.list(member_runs$id_run),
+    worker_fun = \(item, db, ...) evoland.plus::trans_similarity_v(db, id_run_simulated = item, ...),
+    parent_db = db,
+    id_period_anterior = id_period_initial,
+    id_period_post = id_period_final,
+    id_run_reference = 0L,
+    window_size = fuzzy_window
+  ) |>
   rbindlist()
 mirai::daemons(0)
 
@@ -524,14 +456,15 @@ starts or ends as glacier is a hit by construction and says nothing about the mo
 ```{r}
 #| label: backcast-fom
 fom_args <- list(
+  db = db,
   id_period_anterior = id_period_initial,
   id_period_post = id_period_final,
   id_run_reference = 0L,
   id_run_simulated = member_runs$id_run,
   exclude_id_lulc = id_lulc_glacier
 )
-fom_by_run <- do.call(db$figure_of_merit_v, fom_args)
-fom_by_trans_run <- do.call(db$figure_of_merit_v, c(fom_args, by_transition = TRUE))
+fom_by_run <- do.call(figure_of_merit_v, fom_args)
+fom_by_trans_run <- do.call(figure_of_merit_v, c(fom_args, by_transition = TRUE))
 
 fom_by_run[order(-figure_of_merit), .(
   id_run, hits, wrong_hits, misses, false_alarms,
@@ -548,7 +481,8 @@ the best-estimate set, shows where the misses go:
 ```{r}
 #| label: backcast-crosstab
 crosstab_obs_sim <- rbindlist(lapply(member_runs[param_set == 1L, id_run], function(r) {
-  db$lulc_crosstab_v(
+  lulc_crosstab_v(
+    db,
     id_period_anterior = id_period_final,
     id_period_post = id_period_final,
     id_run_anterior = 0L,
@@ -684,7 +618,7 @@ param_score
 #| label: backcast-commit-params
 # Record each set's measured similarity alongside its parameters
 db$alloc_params_t <- as_alloc_params_t(merge(
-  copy(alloc_params)[, id_run := param_run_id(param_set)][, -"similarity"],
+  copy(alloc_params)[, id_run := param_run_id(param_set)],
   fuzzy_by_param[, .(param_set, id_trans, similarity)],
   by = c("param_set", "id_trans"),
   all.x = TRUE
@@ -696,29 +630,25 @@ expander_offset <- merge(
   by = "id_trans"
 )[, .(id_trans, offset = frac_expander - frac_expander_best)]
 
-db$id_run <- 0L
-promoted <- db$create_alloc_params_t()[expander_offset, on = "id_trans", offset := i.offset][
-  is.na(offset), offset := 0
-][, frac_expander := pmin(1, pmax(0, frac_expander + offset))][
-  , frac_patcher := 1 - frac_expander
-][, -"offset"]
-db$alloc_params_t <- as_alloc_params_t(merge(
-  promoted[, -"similarity"],
-  fuzzy_by_param[param_set == best_param, .(id_trans, similarity)],
-  by = "id_trans",
-  all.x = TRUE
-))
-db$alloc_params_t
+promoted <- derive_alloc_params_t(db)[
+  expander_offset,
+  on = "id_trans",
+  frac_expander := clamp01(frac_expander + i.offset)
+]
+db$alloc_params_t <-
+  merge(
+    promoted,
+    fuzzy_by_param[param_set == best_param, .(id_trans, similarity)],
+    by = "id_trans",
+    all.x = TRUE
+  ) |>
+  as_alloc_params_t()
+db$fetch("alloc_params_t", id_run = 0L)
 ```
-
-> **Why not `eval_alloc_params_t()`?** The upstream helper does this loop — allocate the
-> observed periods per parameter set, then score with `calc_transition_similarity()` — but it
-> calls `alloc_dinamica()`, does not use the `runs_t` hierarchy, runs one realisation per set and
-> reports no figure of merit. See `TODO.md`, upstream asks.
 
 ```{r}
 #| label: backcast-report
-db$reporting_t <- as_reporting_t(data.table::rowwiseDT(
+commit_reporting(db, data.table::rowwiseDT(
   key = , value = ,
   "backcast_period", as.character(id_period_final),
   "backcast_initial_period", as.character(id_period_initial),

@@ -1,18 +1,18 @@
 learner,forecast,brier,skill
-CLUMPY,ensemble frequency (fair),0.132405073616379,0.164896724145701
-CLUMPY,single realisation (median),0.256168685509197,-0.61570325514744
-uPAM,ensemble frequency (fair),0.134802277296669,0.149777117384252
-uPAM,single realisation (median),0.262449528936743,-0.655317695728989
-uPAM merging,ensemble frequency (fair),0.133115603470022,0.160415281009398
-uPAM merging,single realisation (median),0.258860475549574,-0.632680872539533
-Dinamica,ensemble frequency (fair),0.13674568324187,0.13751969682759
-Dinamica,single realisation (median),0.243756542545237,-0.537417574950571
-CLUE-S,ensemble frequency (fair),0.163900104680724,-0.0337482589851692
-CLUE-S,single realisation (median),0.163900104680724,-0.0337482589851692
-CLUMondo,ensemble frequency (fair),0.187103757781192,-0.1800979885441
-CLUMondo,single realisation (median),0.187228951697323,-0.180887609716635
-random forest,adjusted potentials,0.133188569398314,0.159955071411097
-random forest,deterministic,0.206071481979961,-0.29973093146128
-reference,true probabilities,0.128211749399584,0.191344795163814
-reference,uniform forecast,0.158549340476399,0
-reference,persistence,0.171377299237326,-0.0809083072965362
+CLUMPY,ensemble frequency (fair),0.135780389331652,0.108102092727733
+CLUMPY,single realisation (median),0.266121842496285,-0.748069184145043
+uPAM,ensemble frequency (fair),0.135925045402013,0.107151893313338
+uPAM,single realisation (median),0.267756315007429,-0.7588055107925
+uPAM merging,ensemble frequency (fair),0.135767721794467,0.108185301723975
+uPAM merging,single realisation (median),0.266716196136701,-0.751973302925937
+Dinamica,ensemble frequency (fair),0.139839794677833,0.0814371586319428
+Dinamica,single realisation (median),0.25408618127786,-0.669010778831951
+CLUE-S,ensemble frequency (fair),0.171122517898149,-0.124049035002601
+CLUE-S,single realisation (median),0.171173848439822,-0.124386208897314
+CLUMondo,ensemble frequency (fair),0.196290512855149,-0.289369536312682
+CLUMondo,single realisation (median),0.196433878157504,-0.290311257085286
+random forest,adjusted potentials,0.135713903172825,0.108538819019445
+random forest,deterministic,0.223774145616642,-0.469900721006385
+reference,true probabilities,0.132695027969346,0.12836884373474
+reference,uniform forecast,0.152237591572465,0
+reference,persistence,0.167310549777117,-0.0990094368215066

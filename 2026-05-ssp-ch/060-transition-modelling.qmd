@@ -6,7 +6,7 @@ Fit one transition-potential model per viable transition: a binary classifier an
 cell in the anterior class, did it transition?", trained on the predictors `050` retained. The
 fitted models go to `trans_models_t` and are what `predict_trans_pot()` calls at allocation time.
 
-Two passes, following the evoland-plus workflow:
+Two passes, following the evoland.plus workflow:
 
 1. **Partial models** — trained on a stratified subsample, scored on the held-out remainder.
    These produce the goodness-of-fit numbers and the held-out predictions that `060d` plots.
@@ -39,7 +39,7 @@ a first pass:
 - It handles the `factor` predictors (`bioregion`) natively, without contrast coding.
 
 AUC as the criterion is the natural fit for what allocation actually consumes. `predict_trans_pot()`
-stores per-cell probabilities, and `adjusted_trans_pot_v()` then column-scales them so the mean
+stores per-cell probabilities, and `trans_pot_v()` then column-scales them so the mean
 over the source class matches the target rate — a monotone transformation. What matters is
 therefore the *ranking* of cells by transition propensity, not the calibration of the absolute
 probabilities, and AUC scores exactly that ranking. It is also insensitive to class imbalance,
@@ -59,7 +59,7 @@ full pass, so the comparators can win where the forest overfits.
 ```{r}
 #| label: transition-modelling-params
 library(data.table)
-library(evoland)
+library(evoland.plus)
 library(mlr3learners)
 
 sample_frac <- 0.7 # stratified train fraction; the remainder is the held-out scoring split
@@ -70,12 +70,12 @@ n_workers <- 21L
 id_run_holdout <- 2000L # calibration hold-out for the backcast; 080 hangs its runs below it
 holdout_kind <- "calibration hold-out"
 
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
-db$id_run <- 0L
 
 stopifnot(
   "trans_preds_t is empty - run 050-covariate-selection.qmd first" =
-    nrow(db$trans_preds_t) > 0L
+    db$row_count("trans_preds_t") > 0L
 )
 
 learners <- list(
@@ -108,8 +108,7 @@ message(
 ## The hold-out run
 
 Registered here, not in `001`, because it exists only to carry these models. It shares run `0`'s
-predictor selection: `fit_partial_models()` labels its output with the `id_run` of the
-`trans_preds_t` rows it reads, so the selection is copied onto the hold-out run.
+predictor selection and viability through the run lineage.
 
 ```{r}
 #| label: transition-modelling-holdout-run
@@ -120,31 +119,19 @@ stopifnot(
     nrow(clash) == 0L || identical(clash[["kind"]], holdout_kind)
 )
 if (nrow(clash) == 0L) {
-  db$commit(
-    as_runs_t(rbind(
-      existing_runs,
-      data.table(
-        id_run = id_run_holdout,
-        parent_id_run = 0L,
-        description = paste0(
-          "Calibration hold-out: models and allocation parameters without the transition ",
-          "from period ", max(id_period_anterior_all)
-        ),
-        kind = holdout_kind
+  db$runs_t <-
+    data.table(
+      id_run = id_run_holdout,
+      parent_id_run = 0L,
+      description = paste0(
+        "Calibration hold-out: models and allocation parameters without the transition ",
+        "from period ", max(id_period_anterior_all)
       ),
-      fill = TRUE
-    )),
-    "runs_t",
-    "overwrite" # may add the `kind` column
-  )
+      kind = holdout_kind
+    ) |>
+    rbind(existing_runs, fill = TRUE) |>
+    as_runs_t()
 }
-
-# upsert explicitly: the trans_preds_t binding overwrites the whole table, run 0 included
-db$commit(
-  as_trans_preds_t(copy(db$trans_preds_t)[, id_run := id_run_holdout]),
-  "trans_preds_t",
-  method = "upsert"
-)
 ```
 
 ## Partial models
@@ -156,24 +143,23 @@ transition, which is what makes `060d` possible.
 ```{r}
 #| label: transition-modelling-partial
 fit_partial_all_learners <- function(id_run, id_period_anterior) {
-  db$id_run <- id_run
-  cluster <- if (is.null(n_workers)) NULL else mirai::make_cluster(n = n_workers)
-  on.exit(if (!is.null(cluster)) mirai::stop_cluster(cluster), add = TRUE)
   for (learner in learners) {
-    db$trans_models_t <- db$fit_partial_models(
+    db$trans_models_t <- fit_partial_models(
+      db,
       learner = learner,
       measures = measures,
       sample_frac = sample_frac,
       seed = seed,
-      cluster = cluster,
-      id_period_anterior = id_period_anterior
+      id_period_anterior = id_period_anterior,
+      id_run = id_run
     )
   }
-  db$id_run <- 0L
 }
 
+mirai::daemons(n_workers)
 fit_partial_all_learners(0L, id_period_anterior_all)
 fit_partial_all_learners(id_run_holdout, id_period_anterior_holdout)
+mirai::daemons(0)
 ```
 
 ## Does the forest beat the baseline?
@@ -185,22 +171,10 @@ is worth catching here rather than inferring it from an odd-looking map in `090d
 
 ```{r}
 #| label: transition-modelling-compare
-# crossval_score is a MAP column: one named list per row, e.g. list(classif.auc = 0.83, ...),
-# not a long-format (measure_id, score) pair.
-partial <- db$trans_models_t
-partial[, auc := vapply(
-  crossval_score,
-  function(s) if (is.null(s[["classif.auc"]])) NA_real_ else as.numeric(s[["classif.auc"]]),
-  numeric(1L)
-)]
-
-# max() over an empty group returns -Inf with a warning, which would then be silently
-# compared against the 0.6 threshold below; collapse missing combinations to NA instead.
-max_or_na <- function(z) if (length(z)) max(z) else NA_real_
-
+# a transition that a learner could not be fitted for has no AUC and shows as NA
 auc_by_learner <-
-  partial[!is.na(auc) & learner_id != "error"] |>
-  data.table::dcast(id_trans ~ learner_id, value.var = "auc", fun.aggregate = max_or_na)
+  crossval_scores_v(db, id_run = 0L)[measure == "classif.auc"] |>
+  data.table::dcast(id_trans ~ learner_id, value.var = "score")
 
 auc_cols <- setdiff(names(auc_by_learner), "id_trans")
 ranger_col <- grep("ranger", auc_cols, value = TRUE)
@@ -239,22 +213,22 @@ partial model per transition and refits it on all available data.
 ```{r}
 #| label: transition-modelling-full
 fit_full_best <- function(id_run, id_period_anterior) {
-  db$id_run <- id_run
-  cluster <- if (is.null(n_workers)) NULL else mirai::make_cluster(n = n_workers)
-  on.exit(if (!is.null(cluster)) mirai::stop_cluster(cluster), add = TRUE)
-  trans_models_full <- db$fit_full_models(
+  fit_full_models(
+    db,
     select_score = "classif.auc",
     select_maximize = TRUE,
-    cluster = cluster,
-    id_period_anterior = id_period_anterior
+    id_period_anterior = id_period_anterior,
+    id_run = id_run
   )
-  db$trans_models_t <- trans_models_full
-  db$id_run <- 0L
-  trans_models_full
 }
 
+mirai::daemons(n_workers)
 trans_models_full <- fit_full_best(0L, id_period_anterior_all)
 trans_models_holdout <- fit_full_best(id_run_holdout, id_period_anterior_holdout)
+mirai::daemons(0)
+
+db$trans_models_t <- trans_models_full
+db$trans_models_t <- trans_models_holdout
 ```
 
 ## Reconcile viability with what actually trained
@@ -264,47 +238,42 @@ transition can fail to train, leaving `learner_full` NULL. Such a transition wou
 `is_viable == TRUE` with no model, and allocation aborts with *"No fitted model for viable
 transition(s)"*. We keep the two in lockstep by demoting any transition whose full model did not
 train, reading the result returned by `fit_full_models()` directly rather than re-querying the
-DB (per the evoland-plus stochastic-allocation vignette).
+DB.
 
 ```{r}
 #| label: transition-modelling-reconcile
-modeled_trans <- unique(
-  trans_models_full$id_trans[
-    !vapply(trans_models_full$learner_full, is.null, logical(1L))
-  ]
-)
+has_full_model <- function(models) {
+  models[!vapply(learner_full, is.null, logical(1L)), unique(id_trans)]
+}
 
-trans_meta_reconciled <- db$trans_meta_t
-demoted <- trans_meta_reconciled[is_viable == TRUE & !id_trans %in% modeled_trans, id_trans]
+modeled_trans <- has_full_model(trans_models_full)
+demoted <- setdiff(trans_meta_v(db)[is_viable == TRUE, id_trans], modeled_trans)
 
 if (length(demoted) > 0L) {
   warning(
     "Demoting viable transition(s) whose full model did not train: ",
-    paste(demoted, collapse = ", ")
+    toString(demoted)
+  )
+  db$trans_viability_t <- as_trans_viability_t(
+    data.table(id_run = 0L, id_trans = demoted, is_viable = FALSE)
   )
 }
 
-trans_meta_reconciled[, is_viable := is_viable & id_trans %in% modeled_trans]
-db$trans_meta_t <- trans_meta_reconciled
-
 message(
   "Modelled ", length(modeled_trans), " transitions; ",
-  nrow(db$trans_meta_t[is_viable == TRUE]), " remain viable."
+  nrow(trans_meta_v(db)[is_viable == TRUE]), " remain viable."
 )
 ```
 
-`trans_meta_t` is shared by all runs, so the hold-out run cannot demote a transition on its own.
-A viable transition whose hold-out model did not train — typically one that is too rare in the
+The hold-out run keeps run `0`'s viable transitions, so that the backcast covers what the
+extrapolation allocates. A viable transition whose hold-out model did not train — typically one that is too rare in the
 earlier periods alone — falls back to run `0`'s full model. That transition is then scored in
 `080` with the last transition in its training data, so the fallbacks are listed.
 
 ```{r}
 #| label: transition-modelling-reconcile-holdout
-has_full_model <- function(models) {
-  unique(models$id_trans[!vapply(models$learner_full, is.null, logical(1L))])
-}
 holdout_fallback <- setdiff(
-  db$trans_meta_t[is_viable == TRUE, id_trans],
+  trans_meta_v(db)[is_viable == TRUE, id_trans],
   has_full_model(trans_models_holdout)
 )
 if (length(holdout_fallback) > 0L) {
@@ -321,7 +290,7 @@ holdout_fallback
 
 ```{r}
 #| label: transition-modelling-report
-db$reporting_t <- as_reporting_t(data.table::rowwiseDT(
+commit_reporting(db, data.table::rowwiseDT(
   key = , value = ,
   "model_learner", "classif.ranger",
   "model_select_score", "classif.auc (maximise)",

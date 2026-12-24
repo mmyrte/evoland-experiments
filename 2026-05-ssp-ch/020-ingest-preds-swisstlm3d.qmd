@@ -21,7 +21,7 @@ library(data.table)
 library(evoland.plus)
 
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
-coords_minimal <- db$coords_minimal
+coords_minimal <- as_coords_t(db$coords_minimal)
 extent_wide <- db$extent |> terra::extend(1000)
 
 sources_tlm3d <-
@@ -131,9 +131,10 @@ for (pred_name in names(pred_specs)) {
   r <- spec[["rast"]]
   terra::set.names(r, pred_name)
 
-  pred_data <- extract_using_coords_t(r, coords_minimal)
+  pred_data <- terra::extract(r, coords_minimal)
 
-  db$add_predictor(
+  add_predictor(
+    db,
     pred_data_raw = pred_data[, .(id_coord, id_period = 0L, value)],
     name = pred_name,
     fill_value = NA,

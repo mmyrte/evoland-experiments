@@ -3,162 +3,127 @@
 #' date: last-modified
 #' ---
 #'
-#' Plots the metrics of `020-validation-metrics.r` from `results/fig2/`; needs only data.table,
-#' arrow, ggplot2 and patchwork. Run from the repository root. Two figures:
+#' Draws from the results of `020-validation-metrics.r` in `results/fig2/`:
 #'
-#' - `figures/metric-relations.pdf`: every single-map metric against how concentrated the map's
-#'   change is (share in the top 5 % of the true probabilities), one dot per map. The observed
-#'   change sets the reference: an unbiased allocator of the true probabilities sits on that line.
-#'   A metric that keeps rising to the right of it rewards allocation bias.
-#' - `figures/metric-agreement.pdf`: (a) Spearman correlations between the metrics over all
-#'   maps; (b) the ensembles and surfaces as probabilistic forecasts.
+#' - `figures/metric-relations.pdf`: every single-map metric against the share of the map's change
+#'   in the top 5 % of the true probabilities;
+#' - `figures/metric-agreement.pdf`: the rank correlations between the metrics, and the ensembles
+#'   and surfaces as probabilistic forecasts.
 
 #| label: setup
 #| output: false
 library(data.table)
+library(evolandexp)
 library(ggplot2)
 library(patchwork)
 
-res_dir <- "2026-09-paper-figures/results/fig2"
-out_dir <- "2026-09-paper-figures/figures"
-per_run <- fread(file.path(res_dir, "metrics-per-run.csv"))
-forecast <- fread(file.path(res_dir, "metrics-forecast.csv"))
+RES_DIR <- "2026-09-paper-figures/results/fig2"
+OUT_DIR <- "2026-09-paper-figures/figures"
 
-# Okabe-Ito, fixed order; shapes as a second encoding (validated: CVD separation needs it)
-allocator_cols <- c(
-  "CLUMPY" = "#0072B2",
-  "Dinamica" = "#E69F00",
-  "CLUE-S" = "#009E73",
-  "CLUMondo" = "#CC79A7",
-  "rank-and-fill" = "#D55E00"
+ALLOCATOR_COLORS <- c(
+  "CLUMPY" = OKABE_ITO[["blue"]],
+  "uPAM merging" = OKABE_ITO[["sky_blue"]],
+  "uPAM" = "#882255",
+  "Dinamica" = OKABE_ITO[["orange"]],
+  "CLUE-S" = OKABE_ITO[["green"]],
+  "CLUMondo" = OKABE_ITO[["purple"]],
+  "rank-and-fill" = OKABE_ITO[["vermilion"]]
 )
-allocator_shapes <- c("CLUMPY" = 16, "Dinamica" = 17, "CLUE-S" = 15, "CLUMondo" = 18, "rank-and-fill" = 23)
-ink <- "#1a1a1a"
-muted <- "#555555"
-
-metrics <- data.table(
-  metric = c(
-    "figure_of_merit",
-    "ksim",
-    "fks_r4",
-    "similarity_of_differences",
-    "auc_transition",
-    "allocation_disagreement",
-    "brier"
-  ),
-  label = c(
-    "Figure of merit",
-    "Kappa Simulation",
-    "Fuzzy Kappa Simulation (r = 4)",
-    "Similarity of differences",
-    "TOC AUC, per transition",
-    "Allocation disagreement (lower is better)",
-    "Brier score (lower is better)"
-  )
+ALLOCATOR_SHAPES <- c(
+  "CLUMPY" = 16,
+  "uPAM merging" = 1,
+  "uPAM" = 2,
+  "Dinamica" = 17,
+  "CLUE-S" = 15,
+  "CLUMondo" = 18,
+  "rank-and-fill" = 23
 )
 
-theme_fig <- theme_minimal(base_size = 9) +
-  theme(
-    plot.title = element_text(size = 9, face = "bold", hjust = 0),
-    plot.subtitle = element_text(size = 7.5, colour = muted),
-    strip.text = element_text(size = 7.5, hjust = 0),
-    panel.grid.minor = element_blank(),
-    panel.grid.major = element_line(colour = "#e6e6e6", linewidth = 0.3),
-    legend.position = "bottom",
-    legend.title = element_blank(),
-    legend.text = element_text(size = 7)
-  )
+per_run <- fread(file.path(RES_DIR, "metrics-per-run.csv"))
+maps <- per_run[allocator != "observed"]
+top5_observed <- per_run[allocator == "observed", top5_truth]
+metrics <- metric_labels()
 
 #| label: relations
 #| fig-width: 7.2
 #| fig-height: 6
-maps <- per_run[allocator != "observed"]
-obs_top5 <- per_run[allocator == "observed", top5_truth]
-long <- melt(
-  maps,
-  id.vars = c("id_run", "allocator", "top5_truth"),
-  measure.vars = metrics$metric,
-  variable.name = "metric"
-)[metrics, on = "metric"]
-long[, label := factor(label, levels = metrics$label)]
-long[, allocator := factor(allocator, levels = names(allocator_cols))]
-
-p_rel <- ggplot(long, aes(top5_truth, value, colour = allocator, shape = allocator)) +
-  geom_vline(xintercept = obs_top5, colour = ink, linewidth = 0.4, linetype = "22") +
+p_relations <-
+  maps |>
+  melt(
+    id.vars = c("id_run", "allocator", "top5_truth"),
+    measure.vars = metrics[["metric"]],
+    variable.name = "metric"
+  ) |>
+  _[metrics, on = "metric"] |>
+  _[,
+    `:=`(
+      label = factor(label, levels = metrics[["label"]]),
+      allocator = factor(allocator, levels = names(ALLOCATOR_COLORS))
+    )
+  ] |>
+  ggplot(aes(top5_truth, value, colour = allocator, shape = allocator)) +
+  geom_vline(xintercept = top5_observed, colour = COL_INK, linewidth = 0.4, linetype = "22") +
   geom_point(size = 1.1, alpha = 0.6) +
   facet_wrap(~label, scales = "free_y", ncol = 3) +
-  scale_colour_manual(values = allocator_cols) +
-  scale_shape_manual(values = allocator_shapes) +
-  scale_x_continuous(labels = function(v) paste0(round(v * 100), " %")) +
+  scale_colour_manual(values = ALLOCATOR_COLORS) +
+  scale_shape_manual(values = ALLOCATOR_SHAPES) +
+  scale_x_continuous(labels = \(share) paste0(round(share * 100), " %")) +
   labs(
     title = "Single-map metrics against how concentrated the simulated change is",
     subtitle = sprintf(
       "one point per map; dashed: the observed change (%.0f %% in the top 5 %%), where an unbiased allocator of the truth sits",
-      100 * obs_top5
+      100 * top5_observed
     ),
     x = "share of simulated change in the top 5 % of the true probabilities",
     y = NULL
   ) +
-  theme_fig +
+  theme_metrics() +
   guides(colour = guide_legend(nrow = 1, override.aes = list(size = 2, alpha = 1)))
-ggsave(file.path(out_dir, "metric-relations.pdf"), p_rel, width = 7.2, height = 6)
-p_rel
+ggsave(file.path(OUT_DIR, "metric-relations.pdf"), p_relations, width = 7.2, height = 6)
+p_relations
 
 #| label: agreement
 #| fig-width: 7.2
 #| fig-height: 3.8
-cor_cols <- c(metrics$metric, "top5_truth")
-cor_labels <- c(
-  "FoM",
-  "KSim",
-  "FKS",
-  "SoD",
-  "AUC",
-  "alloc. disagr.",
-  "Brier",
-  "concentration"
-)
-cm <- cor(as.matrix(maps[, ..cor_cols]), method = "spearman")
-dimnames(cm) <- list(cor_labels, cor_labels)
-cm_long <- as.data.table(as.table(cm))[, setNames(.SD, c("a", "b", "rho"))]
-cm_long[, `:=`(a = factor(a, levels = cor_labels), b = factor(b, levels = rev(cor_labels)))]
-p_cor <- ggplot(cm_long, aes(a, b, fill = rho)) +
-  geom_tile(colour = "white", linewidth = 0.6) +
-  geom_text(aes(label = sprintf("%.2f", rho)), size = 2.2, colour = ink) +
-  scale_fill_gradient2(low = "#b2182b", mid = "#f1f0ed", high = "#2166ac", limits = c(-1, 1), name = "Spearman") +
-  labs(title = "(a) Rank correlation between metrics", subtitle = "over all maps of the four ensembles and rank-and-fill", x = NULL, y = NULL) +
-  coord_equal() +
-  theme_fig +
-  theme(
-    panel.grid = element_blank(),
-    axis.text.x = element_text(angle = 45, hjust = 1),
-    legend.position = "right",
-    legend.title = element_text(size = 7)
-  )
-
-fc <- melt(
-  forecast,
-  id.vars = "forecast",
-  measure.vars = c("auc_transition", "brier_skill"),
-  variable.name = "metric"
-)
-fc[, metric := fcase(
-  metric == "auc_transition", "TOC AUC per transition",
-  metric == "brier_skill", "Brier skill"
-)]
-fc[, forecast := factor(forecast, levels = rev(unique(forecast)))]
-# no-skill references: AUC 0.5 (random ranking), Brier skill 0 (the uniform forecast)
-baseline <- data.table(metric = c("TOC AUC per transition", "Brier skill"), x = c(0.5, 0))
-p_fc <- ggplot(fc, aes(value, forecast)) +
-  geom_vline(data = baseline, aes(xintercept = x), colour = muted, linewidth = 0.4, linetype = "22") +
-  geom_segment(
-    data = fc[baseline, on = "metric"],
-    aes(x = x, xend = value, yend = forecast),
-    colour = "#c8c8c8",
-    linewidth = 0.5
+p_correlations <-
+  plot_metric_correlations(
+    maps,
+    c(metrics[, setNames(metric, short)], concentration = "top5_truth")
   ) +
-  geom_point(size = 2.2, colour = ink) +
-  facet_wrap(~metric, scales = "free_x") +
+  labs(
+    title = "(a) Rank correlation between metrics",
+    subtitle = "over all maps of the six ensembles and rank-and-fill"
+  ) +
+  theme(legend.title = element_text(size = 7))
+
+# without skill, the AUC is that of a random ranking and the Brier skill that of the uniform
+# forecast
+FORECAST_SCORES <- rowwiseDT(
+  score=           , label=                   , no_skill= ,
+  "auc_transition" , "TOC AUC per transition" , 0.5       ,
+  "brier_skill"    , "Brier skill"            , 0
+)
+forecast_scores <-
+  fread(file.path(RES_DIR, "metrics-forecast.csv")) |>
+  melt(
+    id.vars = "forecast",
+    measure.vars = FORECAST_SCORES[["score"]],
+    variable.name = "score"
+  ) |>
+  _[FORECAST_SCORES, on = "score"] |>
+  _[, forecast := factor(forecast, levels = rev(unique(forecast)))]
+p_forecasts <-
+  ggplot(forecast_scores, aes(value, forecast)) +
+  geom_vline(
+    data = FORECAST_SCORES,
+    aes(xintercept = no_skill),
+    colour = COL_MUTED,
+    linewidth = 0.4,
+    linetype = "22"
+  ) +
+  geom_segment(aes(x = no_skill, xend = value), colour = "#c8c8c8", linewidth = 0.5) +
+  geom_point(size = 2.2, colour = COL_INK) +
+  facet_wrap(~label, scales = "free_x") +
   scale_x_continuous(breaks = scales::breaks_pretty(n = 3)) +
   labs(
     title = "(b) Ensembles and surfaces as forecasts",
@@ -166,7 +131,8 @@ p_fc <- ggplot(fc, aes(value, forecast)) +
     x = NULL,
     y = NULL
   ) +
-  theme_fig
-fig_agree <- p_cor + p_fc + plot_layout(widths = c(1, 1.25))
-ggsave(file.path(out_dir, "metric-agreement.pdf"), fig_agree, width = 7.2, height = 3.8)
-fig_agree
+  theme_metrics()
+
+fig_agreement <- p_correlations + p_forecasts + plot_layout(widths = c(1, 1.25))
+ggsave(file.path(OUT_DIR, "metric-agreement.pdf"), fig_agreement, width = 7.2, height = 3.8)
+fig_agreement

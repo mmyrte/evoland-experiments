@@ -28,7 +28,7 @@ See the allocation section for what is left out.
 ```{r}
 #| label: extrapolate-params
 library(data.table)
-library(evoland)
+library(evoland.plus)
 
 ssp_subset <- c("SSP1", "SSP3") # widen once the runtime per leaf is known
 climate_subset <- "current" # "current" | "gwl"; see 001-setup-db.qmd
@@ -39,15 +39,14 @@ select_maximize <- TRUE
 n_workers <- 6L # mirai daemons, one realisation each; size against memory, not cores
 apply_interventions <- TRUE # the SSP's allocation-stage interventions; needs 052
 
-# relative, as the catalog was created: DuckLake rejects the same data path spelled
-# differently, so the daemons open it from the same working directory (see `everywhere()`)
+# relative, as the catalog was created: DuckLake rejects the same data path spelled differently
 db_path <- "ssp-ch.evolanddb"
 helpers <- normalizePath(file.path("2026-05-ssp-ch", "R", c("allocation.R", "interventions.R")))
 intervention_spec_path <- file.path("2026-05-ssp-ch", "interventions", "allocation-interventions.csv")
 
 for (h in helpers) source(h)
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = db_path)
-db$id_run <- 0L
 
 # Summaries derived from an evoland table inherit its class and print with the wrong header
 # ("Run metadata table" over an area table); strip it. Same helper as in 080.
@@ -56,15 +55,14 @@ plain <- function(x) {
 }
 
 anchor_period <- max(db$periods_t[is_extrapolated == FALSE & id_period > 0, id_period])
-lulc_anchor <- db$lulc_data_t[id_period == anchor_period]
 
 stopifnot(
   "no allocation parameters on run 0 - run 080-validate-backcasting.qmd first" =
-    nrow(db$alloc_params_t) > 0L,
+    db$row_count("alloc_params_t", where = "id_run = 0") > 0L,
   "no viable transitions - run 040 and 060" =
-    nrow(db$trans_meta_t[is_viable == TRUE]) > 0L,
+    nrow(trans_meta_v(db)[is_viable == TRUE]) > 0L,
   "no fitted models - run 060-transition-modelling.qmd first" =
-    nrow(db$trans_models_t) > 0L
+    db$row_count("trans_models_t") > 0L
 )
 ```
 
@@ -104,21 +102,19 @@ scenario_runs[, .(id_run, parent_id_run, ssp, climate_framing, gwl_trajectory)]
 ## Which periods carry rates
 
 The allocator walks contiguous periods, and every period it walks must have a rate for every
-viable transition, or `adjusted_trans_pot_v()` silently drops that transition's potentials for
+viable transition, or `trans_pot_v()` silently drops that transition's potentials for
 that period (it inner-joins potentials to rates) and the transition simply does not happen.
 `070` solves up to the period containing 2060, so the sequence normally ends there.
 
 ```{r}
 #| label: extrapolate-periods
-db$id_run <- NULL # fetch() is lineage-filtered; NULL reads across runs
-rates_available <- db$fetch(
-  "trans_rates_t",
+rates_available <- db$fetch( # without an id_run, the rows of every run as stored
+  "trans_demand_t",
   where = glue::glue("id_run in ({toString(scenario_runs$id_run)})")
 )
-db$id_run <- 0L
 
 extrap_periods <- sort(db$periods_t[is_extrapolated == TRUE, id_period])
-viable_trans <- db$trans_meta_t[is_viable == TRUE]
+viable_trans <- trans_meta_v(db)[is_viable == TRUE]
 
 coverage <- rates_available[
   id_period %in% extrap_periods & id_trans %in% viable_trans$id_trans,
@@ -154,7 +150,7 @@ dcast(coverage, id_run ~ id_period, value.var = "n_trans")
 
 Each realisation is a child of its scenario run, so it inherits the rates, the projected
 predictors and the allocation parameters, and differs only in RNG state — the same pattern `080`
-uses for its replicates and the evoland stochastic-allocation vignette uses for its ensemble.
+uses for its replicates and the stochastic-allocation vignette of evoland.plus uses for its ensemble.
 Keeping the realisations off the scenario run also means re-running this step with a different
 `n_replicates` never overwrites an earlier ensemble member.
 
@@ -170,7 +166,7 @@ realisation_runs <- scenario_runs[, .(replicate = seq_len(n_replicates)), by = .
   ssp,
   climate_framing,
   replicate,
-  seed = seed + replicate
+  rng_seed = seed + replicate
 )]
 
 # As in 080: re-running replaces this step's own realisations, but never anything else.
@@ -192,21 +188,20 @@ db$commit(
     fill = TRUE
   )),
   "runs_t",
-  "overwrite" # adding columns
+  "overwrite"
 )
 realisations <- plain(realisation_runs)[, .(id_run, parent_id_run, ssp, replicate)]
-realisation_runs[, .(id_run, parent_id_run, ssp, replicate, seed)]
+realisation_runs[, .(id_run, parent_id_run, ssp, replicate, rng_seed)]
 ```
 
 ## Allocate
 
-Each realisation is one task on a mirai daemon running `allocate_member()` (in
-`R/allocation.R`), which opens its own DuckLake connection and walks the periods: predict the
-realisation's potentials from its own previous map, apply the SSP's allocation-stage
-interventions active in that period (`interventions/allocation-interventions.csv`, masks from
-`052`), allocate, impose `det_change_t` (glacier change from `052-ingest-glacier-projections`, inherited from the climate
-run), commit, and update the neighbour predictors before the next period. Prediction inside a
-daemon is sequential: the parallelism is across realisations.
+Each realisation is one task on a mirai daemon running `extrapolate_member()` (in
+`R/allocation.R`), which walks the periods: predict the realisation's potentials from its own
+previous map, apply the SSP's allocation-stage interventions active in that period
+(`interventions/allocation-interventions.csv`, masks from `052`), allocate, impose
+`det_change_t` (glacier change from `052-ingest-glacier-projections`, inherited from the climate
+run) and commit. Prediction inside a daemon is sequential: the parallelism is across realisations.
 
 ```{r}
 #| label: extrapolate-interventions
@@ -238,41 +233,25 @@ rbindlist(lapply(ssp_interventions, rbindlist, idcol = "id_period"), idcol = "ss
 ```{r}
 #| label: extrapolate-allocate
 #| output: false
-mirai::daemons(n_workers)
-mirai::everywhere({
-  setwd(wd)
-  for (h in helpers) source(h)
-}, wd = getwd(), helpers = helpers)
-realisation_tasks <- mirai::mirai_map(
-  realisation_runs[, .(id_run, seed, ssp)],
-  function(id_run, seed, ssp, db_path, alloc_periods, select_score, select_maximize,
-           ssp_interventions) {
-    allocate_member(
-      db_path = db_path,
-      id_run = id_run,
-      id_periods = alloc_periods,
-      seed = seed,
-      select_score = select_score,
-      select_maximize = select_maximize,
-      predict = TRUE,
-      interventions = ssp_interventions[[ssp]]
-    )
-  },
-  .args = list(
-    db_path = db_path,
-    alloc_periods = alloc_periods,
+start_workers(n_workers, helpers)
+allocation_log <-
+  realisation_runs[, .(id_run, ssp)] |>
+  split(by = "id_run") |>
+  map_evoland(
+    worker_fun = extrapolate_member,
+    parent_db = db,
+    id_periods = alloc_periods,
     select_score = select_score,
     select_maximize = select_maximize,
-    ssp_interventions = ssp_interventions
-  )
-)
-allocation_log <- rbindlist(realisation_tasks[.stop])
+    interventions = ssp_interventions
+  ) |>
+  rbindlist()
 mirai::daemons(0)
 ```
 
 ```{r}
 #| label: extrapolate-allocation-log
-skipped <- setdiff(unlist(strsplit(allocation_log$interventions_skipped, ",")), "")
+skipped <- setdiff(unlist(strsplit(allocation_log$interventions_skipped, ", ")), "")
 if (length(skipped) > 0L) {
   warning("Interventions skipped for a missing mask: ", paste(unique(skipped), collapse = ", "))
 }
@@ -296,30 +275,19 @@ the trajectory `070` intended. Comparing it against the realised areas isolates 
 contribution: any gap is the allocator failing to place the demanded change, not the LP or the
 demand.
 
-This is the check `070` explicitly defers to this step. Its concern is concrete: the LP is allowed
-to exceed the historic rate envelope, `adjusted_trans_pot_v()` scales potentials by an unbounded
-`rate / mean_value` factor, the row-closure branch then clips the result, and uPAM's pool empties
-before the quota is met. The scenario under-delivers its own demand, silently.
+The LP is allowed to exceed the historic rate envelope, and `trans_pot_v()` scales potentials by an
+unbounded `rate / mean_value` factor that the row closure then clips. Allocation stops where this
+leaves too little potential for the demand; this check covers what falls short after that.
 
 ```{r}
 #| label: extrapolate-verify
-db$id_run <- NULL
-realised_areas <- db$fetch(
-  "lulc_data_t",
-  where = glue::glue(
-    "id_run in ({toString(realisation_runs$id_run)}) ",
-    "and id_period in ({toString(alloc_periods)})"
-  )
-)[, .(area_realised = as.numeric(.N)), by = .(id_run, id_period, id_lulc)]
-db$id_run <- 0L
+realised_areas <- lulc_area_v(db, id_run = realisation_runs$id_run)[
+  id_period %in% alloc_periods,
+  .(id_run, id_period, id_lulc, area_realised = as.numeric(n_cells))
+]
 
 predicted_areas <- rbindlist(lapply(scenario_runs$id_run, function(r) {
-  replay <- trans_rate_areas(
-    lulc_data = lulc_anchor,
-    rates = as_trans_rates_t(rates_available[id_run == r & id_period %in% alloc_periods]),
-    trans_meta = db$trans_meta_t
-  )
-  as.data.table(replay)[, parent_id_run := r][]
+  trans_rate_areas(db, id_run = r)[, parent_id_run := r]
 }))
 
 area_check <- merge(
@@ -371,10 +339,9 @@ the realisations.
 
 ```{r}
 #| label: extrapolate-trajectory
-observed_areas <- db$fetch(
-  "lulc_data_t",
-  where = glue::glue("id_run = 0 and id_period <= {anchor_period} and id_period > 0")
-)[, .(area = as.numeric(.N)), by = .(id_period, id_lulc)][, scenario := "observed"]
+observed_areas <- lulc_area_v(db, id_run = 0L)[,
+  .(id_period, id_lulc, area = as.numeric(n_cells), scenario = "observed")
+]
 
 projected_areas <- realisations[realised_areas, on = "id_run"][
   ,
@@ -415,7 +382,7 @@ spread[order(-cv_pct)][, .(ssp, name, mean_area = round(mean_area), cv_pct = rou
 
 ```{r}
 #| label: extrapolate-report
-db$reporting_t <- as_reporting_t(data.table::rowwiseDT(
+commit_reporting(db, data.table::rowwiseDT(
   key = , value = ,
   "extrapolate_ssps", paste(sort(unique(scenario_runs$ssp)), collapse = ","),
   "extrapolate_climate_framings",

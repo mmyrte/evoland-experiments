@@ -22,11 +22,6 @@ each transition model's discrimination. What to look for:
   that encodes the outcome (a `static`-derived layer, or a neighbourhood predictor built from
   the posterior period).
 
-> **Why not `db$get_crossval_plots()`?** It exists and deserialises the same predictions, but
-> calls `mlr3viz::autoplot(prediction)` without a `type`, which yields the default
-> class-distribution bar plot rather than a ROC. It takes no `type` argument to pass through, so
-> this step deserialises directly.
-
 ```{r}
 #| label: roc-diagnostic-load
 library(data.table)
@@ -35,12 +30,11 @@ library(ggplot2)
 
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
 
-models <- db$fetch(
-  "trans_models_t",
-  cols = c("id_run", "id_trans", "learner_id", "crossval_score", "crossval_predictions")
-)
+# run 0: the models that the extrapolation inherits
+auc <- crossval_scores_v(db, id_run = 0L)[measure == "classif.auc", .(id_trans, learner_id, auc = score)]
+predictions <- crossval_predictions_v(db, id_run = 0L)
 
-stopifnot("no models with held-out predictions - run 060 first" = nrow(models) > 0L)
+stopifnot("no models with held-out predictions - run 060 first" = nrow(predictions) > 0L)
 
 # label transitions by class names rather than ids, so the panels are readable
 trans_labels <-
@@ -53,12 +47,6 @@ trans_labels <-
     on = .(id_lulc_posterior = id_lulc),
     nomatch = NULL
   ][, .(id_trans, trans_label = paste0(ant, " => ", post))]
-
-models[, auc := vapply(
-  crossval_score,
-  function(s) if (is.null(s[["classif.auc"]])) NA_real_ else as.numeric(s[["classif.auc"]]),
-  numeric(1L)
-)]
 ```
 
 ## ROC curves
@@ -71,43 +59,24 @@ nothing.
 #| label: roc-diagnostic-curves
 #| fig-width: 11
 #| fig-height: 9
-# Deserialise each held-out PredictionClassif and reduce it to (fpr, tpr) points. Doing the
-# arithmetic here rather than via mlr3viz::autoplot(type = "roc") keeps every transition in one
-# faceted figure instead of a list of separate plots.
-roc_points <- data.table::rbindlist(lapply(seq_len(nrow(models)), function(i) {
-  blob <- models$crossval_predictions[[i]]
-  if (is.null(blob)) {
-    return(NULL)
-  }
-  pred <- qs2::qs_deserialize(blob)
-
-  # evoland always builds the task with positive = "TRUE" and levels c("FALSE", "TRUE")
-  # (see fit_partial_models / fit_full_models in trans_models_t.R).
-  positive <- if ("TRUE" %in% colnames(pred$prob)) "TRUE" else colnames(pred$prob)[2L]
-  prob <- pred$prob[, positive]
-  truth <- pred$truth == positive
-
-  ord <- order(prob, decreasing = TRUE)
-  tp <- cumsum(truth[ord])
-  fp <- cumsum(!truth[ord])
-  n_pos <- sum(truth)
-  n_neg <- sum(!truth)
-  if (n_pos == 0L || n_neg == 0L) {
-    return(NULL) # a split with one class only has no ROC
-  }
-
-  # thin to at most 500 points per curve; these predictions run to ~10^5-10^6 rows
-  keep <- unique(round(seq(1, length(tp), length.out = min(500L, length(tp)))))
-
-  data.table(
-    id_trans = models$id_trans[i],
-    learner_id = models$learner_id[i],
-    fpr = c(0, fp[keep] / n_neg, 1),
-    tpr = c(0, tp[keep] / n_pos, 1)
-  )
-}))
-
-roc_points <- roc_points[trans_labels, on = "id_trans", nomatch = NULL]
+roc_points <-
+  predictions[
+    order(-prob.TRUE),
+    {
+      true_pos <- cumsum(truth == "TRUE")
+      false_pos <- cumsum(truth == "FALSE")
+      # thin to at most 500 points per curve; these predictions run to ~10^5-10^6 rows
+      keep <- unique(round(seq(1, .N, length.out = min(500L, .N))))
+      .(
+        fpr = c(0, false_pos[keep] / false_pos[.N], 1),
+        tpr = c(0, true_pos[keep] / true_pos[.N], 1)
+      )
+    },
+    by = .(id_trans, learner_id)
+  ][
+    # a split with one class only has no ROC
+    is.finite(fpr) & is.finite(tpr)
+  ][trans_labels, on = "id_trans", nomatch = NULL]
 
 p <-
   ggplot(
@@ -141,7 +110,7 @@ the retained predictor set from `050` is most likely to pay off.
 #| label: roc-diagnostic-auc
 #| fig-width: 9
 #| fig-height: 7
-auc_dt <- models[!is.na(auc) & learner_id != "error"][trans_labels, on = "id_trans", nomatch = NULL]
+auc_dt <- auc[trans_labels, on = "id_trans", nomatch = NULL]
 
 p2 <-
   ggplot(auc_dt, aes(x = reorder(trans_label, auc), y = auc, colour = learner_id)) +
@@ -163,14 +132,9 @@ ggsave("2026-05-ssp-ch/060d-auc-plot.png", p2, width = 9, height = 7)
 
 ```{r}
 #| label: roc-diagnostic-table
-# max() over an empty group returns -Inf with a warning; a missing (transition, learner)
-# combination should read as NA.
-max_or_na <- function(z) if (length(z)) max(z) else NA_real_
-
 data.table::dcast(
   auc_dt,
   trans_label ~ learner_id,
-  value.var = "auc",
-  fun.aggregate = max_or_na
+  value.var = "auc"
 )[order(trans_label)]
 ```

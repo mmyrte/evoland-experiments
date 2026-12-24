@@ -15,10 +15,9 @@ GRRF should handle redundancy: the first (unregularised) forest splits importanc
 predictors, and the regularisation penalty then suppresses the weaker ones, see if that actually
 carries a stronger signal.
 
-The learner is `classif.grrf` from [`mlr3-custom-learners/grrf.r`](../mlr3-custom-learners/README.md),
-which replaces the package's `LearnerClassifGrrf`. It implements the coefficient of Deng & Runger
-(2013), so importances differ from the committed report and CSV, which were computed with the
-package's learner; see that README for the differences.
+The learner is `classif.grrf` from [`evolandexp`](../evolandexp/), which implements the coefficient
+of Deng & Runger (2013). The committed report and CSV were computed with an earlier learner, so
+their importances differ.
 
 ## Score
 
@@ -27,11 +26,12 @@ package's learner; see that README for the differences.
 library(data.table)
 library(evoland.plus)
 library(ggplot2)
-source("mlr3-custom-learners/grrf.r")
+library(evolandexp) # registers classif.grrf
 
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
 
-db$set_full_trans_preds()
+db$trans_preds_t <- derive_trans_preds_t(db) # every predictor for every viable transition
 
 grrf_gamma <- 0.5
 grrf_lambda <- 1
@@ -44,23 +44,16 @@ grrf_learner <- mlr3::lrn(
   lambda = grrf_lambda,
   num.trees = grrf_num_trees,
   max.depth = grrf_max_depth,
-  # the package's learner always weighted classes equally; transitions are rare
+  # weight the classes equally: transitions are rare
   balance_classes = TRUE
 )
-#
-# ranger_lrn <- mlr3::lrn(
-#   "classif.ranger",
-#   num.trees = 100,
-#   max.depth = 20L,
-#   importance = "impurity"
-# )
 
-# get_pred_filter_score() maps the transitions over the daemons while they are set
+# the transitions are scored on the daemons while they are set
 mirai::daemons(21) # roughly ceiling(n_viable/2)
 
-imp_scored <- db$get_pred_filter_score(
-  filter = mlr3filters::FilterImportance$new(learner = grrf_learner),
-  ordered_pred_data = TRUE # deterministic across re-runs,
+imp_scored <- derive_trans_preds_t(
+  db,
+  filter = mlr3filters::FilterImportance$new(learner = grrf_learner)
 )
 
 mirai::daemons(0)
@@ -77,7 +70,7 @@ Check out the distribution of importance scores. Does not look like
 #| fig-width: 10
 #| fig-height: 7
 trans_labels <-
-  db$trans_meta_t[is_viable == TRUE][
+  trans_meta_v(db)[is_viable == TRUE][
     db$lulc_meta_t[, .(id_lulc, ant = name)],
     on = .(id_lulc_anterior = id_lulc),
     nomatch = NULL
@@ -133,13 +126,16 @@ silently prune hard-to-model transitions more aggressively than easy ones.
 
 ```{r}
 #| label: covariate-selection-select
+importance_rel_cut <- 0.3
 max_preds_per_trans <- 4
-trans_preds_selected <-
-  imp_scored[is.na(importance) | importance_rel >= 0.3][
-    order(-importance_rel),
-    head(.SD, max_preds_per_trans),
-    by = id_trans
-  ]
+
+imp_scored[
+  order(-importance_rel),
+  is_selected := (is.na(importance) | importance_rel >= importance_rel_cut) &
+    seq_len(.N) <= max_preds_per_trans,
+  by = id_trans
+]
+trans_preds_selected <- imp_scored[is_selected == TRUE]
 
 message(sprintf(
   "Kept %d of %d (transition, predictor) pairs (%.1f%%); median %.0f predictors per transition.",
@@ -159,7 +155,7 @@ survives `040` but ends up with an empty predictor set cannot be modelled in `06
 
 ```{r}
 #| label: covariate-selection-commit
-viable_trans <- db$trans_meta_t[is_viable == TRUE, id_trans]
+viable_trans <- trans_meta_v(db)[is_viable == TRUE, id_trans]
 covered_trans <- unique(trans_preds_selected$id_trans)
 
 missing_trans <- setdiff(viable_trans, covered_trans)
@@ -177,11 +173,8 @@ stopifnot(
     length(setdiff(covered_trans, viable_trans)) == 0L
 )
 
-db$commit(
-  as_trans_preds_t(trans_preds_selected[, .(id_run, id_pred, id_trans)]),
-  "trans_preds_t",
-  method = "overwrite"
-)
+# the whole scored table: a pair left out would keep its flag
+db$trans_preds_t <- as_trans_preds_t(imp_scored)
 
 # transitions down to one or two predictors are worth a second look before 06
 trans_preds_selected[, .(n_preds = .N), by = id_trans][order(n_preds)][1:10]
@@ -189,9 +182,9 @@ trans_preds_selected[, .(n_preds = .N), by = id_trans][order(n_preds)][1:10]
 
 ```{r}
 #| label: covariate-selection-report
-db$reporting_t <- as_reporting_t(data.table::rowwiseDT(
+commit_reporting(db, data.table::rowwiseDT(
   key = , value = ,
-  "covsel_importance_rel_cut", as.character(0.2),
+  "covsel_importance_rel_cut", as.character(importance_rel_cut),
   "covsel_max_preds_per_trans", as.character(max_preds_per_trans),
   "covsel_grrf_gamma", as.character(grrf_gamma),
   "covsel_grrf_lambda", as.character(grrf_lambda),

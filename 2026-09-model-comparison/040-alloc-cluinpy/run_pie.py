@@ -13,7 +13,7 @@ Usage (from the repository root, with CLUinPy's src/ and src/suitability/ on PYT
         <suitability.tif> <maps_dir> <seed_base>
 
 Realisation i draws Python's random module from seed_base + i. Writes <maps_dir>/rNN.tif and
-appends to outputs/timings-cluinpy.csv.
+appends to outputs/timings-cluinpy.csv. Exits with status 3 if a realisation does not converge.
 """
 
 import argparse
@@ -43,6 +43,7 @@ WORK_DIR = WORK_ROOT  # per invocation, set in main()
 TIMINGS = os.path.join(OUT_DIR, "timings-cluinpy.csv")
 VIABLE_ONLY = False  # set in main()
 NO_DATA = -9999
+NOT_CONVERGED = 3  # exit status
 CLASSES = ["Forest", "Built", "Other"]  # PIE codes 1, 2, 3 -> CLUinPy 0, 1, 2
 START_YEAR, END_YEAR = 1999, 1999
 
@@ -256,7 +257,8 @@ def main():
             if result and "error" not in os.path.basename(result[0]):
                 break
         else:
-            raise RuntimeError(f"CLUinPy did not converge for {tag} realisation {i}: {result}")
+            print(f"CLUinPy did not converge for {tag} realisation {i}: {result}", file=sys.stderr)
+            sys.exit(NOT_CONVERGED)
         with rasterio.open(result[0]) as src:
             cov = src.read(1)
         lu = np.where(cov == NO_DATA, 255, cov + 1).astype("uint8")

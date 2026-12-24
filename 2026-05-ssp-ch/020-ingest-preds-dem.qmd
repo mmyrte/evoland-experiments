@@ -138,7 +138,8 @@ for (pred_name in names(pred_specs)) {
   pred_data <- extract_filled(r, domain)
   report_fill(pred_data, pred_name)
 
-  db$add_predictor(
+  add_predictor(
+    db,
     pred_data_raw = pred_data[, .(id_coord, id_period = 0L, value)],
     name = pred_name,
     fill_value = NA,

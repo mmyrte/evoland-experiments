@@ -6,9 +6,8 @@ Ingest the `-gwl` CH2025 projections cached by `021-ingest-preds-ch2025-download
 period- and run-specific overrides of the observed climatology committed by
 `022-ingest-preds-ch2025-etl.qmd`.
 
-The observed climatology sits at `id_period 0` on run `0`, which evoland treats as the
-**static fallback**: `pred_data_wide.sql` reads `id_period in (0, <target period>)` and, since
-the fix in evoland-plus, prefers the period-specific row. So writing a GWL value at
+The observed climatology sits at `id_period 0` on run `0`, which evoland.plus treats as the
+**static fallback**: `pred_wide_v()` prefers a period-specific row to one at `id_period 0`. So writing a GWL value at
 `id_period 5..8` under a *climate* run overrides the baseline for that run and every SSP leaf
 below it, while any predictor left unwritten keeps falling back to the baseline. Nothing needs
 deleting.
@@ -126,6 +125,7 @@ quantiles_to_ingest <- "q50"
 pred_names_override <- NULL
 
 source(file.path("2026-05-ssp-ch", "R", "fill.R"))
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
 domain <- domain_coords(db)
 extent_wide <- db$extent |> terra::extend(1000)
@@ -243,7 +243,7 @@ message(
 
 One raster read per `(indicator, gwl, quantile)`; the extracted column is then written once
 per target `(id_run, id_period)`. We write `pred_data_t` directly rather than via
-`db$add_predictor()` — the predictors already exist in `pred_meta_t` from the `-2-` ETL step,
+`add_predictor()` — the predictors already exist in `pred_meta_t` from the `-2-` ETL step,
 and we must not re-declare their metadata.
 
 ```{r}
@@ -308,7 +308,7 @@ provenance.
 
 ```{r}
 #| label: ch2025-gwl-provenance
-db$reporting_t <- as_reporting_t(data.table::rowwiseDT(
+commit_reporting(db, data.table::rowwiseDT(
   key = , value = ,
   "ch2025_gwl_quantiles", paste(quantiles_to_ingest, collapse = ","),
   "ch2025_gwl_predictors", paste(pred_names, collapse = ","),

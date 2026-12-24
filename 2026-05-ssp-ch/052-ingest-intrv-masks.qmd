@@ -59,13 +59,13 @@ left out are skipped by the interventions with a warning.
 ```{r}
 #| label: masks-params
 library(data.table)
-library(evoland)
+library(evoland.plus)
 
 source(file.path("2026-05-ssp-ch", "R", "interventions.R"))
+source(file.path("2026-05-ssp-ch", "R", "database.R"))
 db <- evoland_db$new(path = "ssp-ch.evolanddb")
-db$id_run <- 0L
-coords_minimal <- db$coords_minimal
-template <- db$lulc_data_as_rast(id_period = max(db$periods_t[is_extrapolated == FALSE, id_period]))
+coords_minimal <- as_coords_t(db$coords_minimal)
+template <- lulc_rast(db, max(db$periods_t[is_extrapolated == FALSE, id_period]))
 
 typology_date <- "01-01-2026" # matches the swissBOUNDARIES3D vintage below
 rural_types <- c(325L, 326L, 327L, 335L, 338L)
@@ -103,7 +103,7 @@ stac_asset_url <- function(collection, asset_pattern) {
 # the cells of the template whose centre falls in a polygon, as (id_coord, value = 1)
 cells_in <- function(polygons) {
   r <- terra::rasterize(polygons, template, field = 1)
-  extract_using_coords_t(r, coords_minimal)[, .(id_coord, value)]
+  terra::extract(r, coords_minimal)[, .(id_coord, value)]
 }
 
 write_mask <- function(name, cells) {
@@ -204,12 +204,12 @@ stopifnot("marginality needs the 020 DEM and swissTLM3D predictors" = nrow(pred_
 layers <- db$get_query(
   "select id_coord, id_pred, value from {pred_read_expr}
    where id_period = 0 and id_pred in ({pred_ids$id_pred*})",
-  pred_read_expr = db$get_read_expr("pred_data_t")
+  pred_read_expr = db$get_read_expr("pred_data_t", id_run = 0L)
 )[pred_ids, on = "id_pred"] |>
   dcast(id_coord ~ name, value.var = "value")
 
 bz_rast <- terra::rasterize(building_zones, template, field = 1)
-dist_bz <- extract_using_coords_t(terra::distance(bz_rast), coords_minimal)[
+dist_bz <- terra::extract(terra::distance(bz_rast), coords_minimal)[
   , .(id_coord, distance_to_bz = value)
 ]
 layers <- layers[dist_bz, on = "id_coord", nomatch = NULL]
@@ -236,7 +236,7 @@ for (name in names(pa_mask_files)) {
   r <- terra::rast(pa_mask_files[[name]])
   if (terra::crs(r) == "") terra::crs(r) <- "EPSG:2056"
   r <- terra::resample(r, template, method = "near")
-  write_mask(name, extract_using_coords_t(r, coords_minimal)[value == 1, .(id_coord, value)])
+  write_mask(name, terra::extract(r, coords_minimal)[value == 1, .(id_coord, value)])
 }
 missing_masks <- setdiff(needed_masks, db$get_query(
   "select distinct mask from {mask_read_expr}",
@@ -258,7 +258,7 @@ db$get_query(
    from {mask_read_expr} group by mask order by mask",
   mask_read_expr = db$get_read_expr(intrv_mask_table)
 )
-db$reporting_t <- as_reporting_t(data.table::rowwiseDT(
+commit_reporting(db, data.table::rowwiseDT(
   key = , value = ,
   "intrv_mask_bz_url", sources_bz[["url"]],
   "intrv_mask_bz_md5sum", sources_bz[["md5sum_actual"]],
