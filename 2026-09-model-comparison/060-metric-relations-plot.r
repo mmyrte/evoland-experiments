@@ -74,7 +74,7 @@ p_relations <-
   scale_shape_manual(values = ALLOCATOR_SHAPES) +
   scale_x_continuous(labels = \(share) paste0(round(share * 100), " pp")) +
   labs(
-    title = "Single-map metrics against allocation bias, PIE 1991 to 1999",
+    title = glue::glue("Single-map metrics against allocation bias, {DATASET} landscape"),
     subtitle = "one point per map, five estimators x six allocators; dashed: an unbiased sampler of the potentials",
     x = "share of change in the top 5 % of the potentials, minus the share an unbiased sampler puts there",
     y = NULL
