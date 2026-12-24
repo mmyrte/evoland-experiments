@@ -68,5 +68,5 @@ Mazy (2022, App. 3.A.2) therefore assumes potentials that vary little over a pat
 Averaged over a neighborhood of 7 × 7 cells, change follows such potentials closely (largest gap below 1 %).
 On potentials that vary smoothly, growth toward the best neighbors shifts change to more probable cells even at that scale (gap 2–7 %).
 
-**The observed map of Fig. 2 is a lucky draw.**
-It follows the true probabilities more closely than nearly every other seed (`010d-observed-fit-seeds`), so the figure must not suggest that observed change usually lies that close to its expectation.
+**The observed map of Fig. 2 is a typical draw.**
+Its fit to the true probabilities lies near the middle of those of 199 other seeds, and over all seeds the test rejects about as often as it should (`010d-observed-fit-seeds`).
