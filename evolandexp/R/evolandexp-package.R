@@ -22,6 +22,7 @@ utils::globalVariables(c(
   "forecast",
   "from",
   "hits",
+  "i.brier",
   "i.p",
   "id_coord",
   "id_lulc_anterior",

@@ -18,7 +18,7 @@
 #'
 #' CLUMondo moves all cells of equal suitability at once. If an estimator gives many cells the same
 #' probability, the class totals jump past the demand and the allocation never converges. Such a
-#' pairing is listed in `outputs/not-converged.csv` and has no maps.
+#' pairing is listed in `results/not-converged.csv` and has no maps.
 
 #| label: run
 library(evolandexp)

@@ -121,7 +121,7 @@ crossing_members <- function() {
 }
 
 # Pairings an external allocator could not solve: no maps, so they are left out of the comparison.
-not_converged_path <- function() file.path(OUTPUTS_DIR, "not-converged.csv")
+not_converged_path <- function() file.path(RESULTS_DIR, "not-converged.csv")
 not_converged <- function() {
   if (file.exists(not_converged_path())) {
     fread(not_converged_path())

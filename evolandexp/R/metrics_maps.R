@@ -6,7 +6,8 @@
 #' transitions with their observed change as weights ([evoland.plus::trans_similarity_v()]), and
 #' the AUC of any change and the multiclass Brier score of the map as a hard forecast
 #' ([evoland.plus::toc_auc_v()], [evoland.plus::brier_score_v()]). The last two are computed over
-#' the cells that can change. Runs in parallel on the mirai daemons, if any are set.
+#' the cells that can change. All but the Brier score run in
+#' parallel on the mirai daemons, if any are set.
 #'
 #' `score_maps()` adds those that `evoland.plus` does not have: [fuzzy_kappa_simulation()] with the
 #' given radii, and the AUC per transition ([auc_transition()]).
@@ -31,9 +32,10 @@ score_runs <- function(
   id_period_anterior = 2L,
   id_period_post = 3L
 ) {
+  in_batches_of <- \(n) split(id_run, ceiling(seq_along(id_run) / n))
   scores <-
-    split(id_run, ceiling(seq_along(id_run) / 20)) |>
     evoland.plus::map_evoland(
+      in_batches_of(20),
       score_chunk,
       parent_db = db,
       id_period_anterior = id_period_anterior,
@@ -41,6 +43,22 @@ score_runs <- function(
       id_run_reference = id_run_reference
     ) |>
     data.table::rbindlist()
+  # not on the daemons: a call needs some 3 GB for 100,000 cells, however few the runs
+  brier <- lapply(in_batches_of(50), function(id_run) {
+    evoland.plus::brier_score_v(
+      db,
+      id_period_anterior = id_period_anterior,
+      id_period_post = id_period_post,
+      id_run_reference = id_run_reference,
+      ensembles = stats::setNames(as.list(id_run), id_run)
+    )
+  }) |>
+    data.table::rbindlist()
+  scores[
+    brier[, .(id_run = as.integer(ensemble), brier)],
+    on = "id_run",
+    brier := i.brier
+  ]
   # outside of [ ], where id_run is the column
   in_order <- match(id_run, scores[["id_run"]])
   scores[in_order]
@@ -64,10 +82,6 @@ score_chunk <- function(item, db, ...) {
     evoland.plus::toc_auc_v(db, ..., ensembles = hard_forecasts)[, .(
       id_run = as.integer(ensemble),
       auc_change = auc
-    )],
-    evoland.plus::brier_score_v(db, ..., ensembles = hard_forecasts)[, .(
-      id_run = as.integer(ensemble),
-      brier
     )]
   ) |>
     Reduce(f = \(x, y) merge(x, y, by = "id_run", all.x = TRUE))

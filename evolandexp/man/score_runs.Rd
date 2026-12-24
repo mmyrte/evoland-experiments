@@ -55,7 +55,8 @@ and accuracies (\code{\link[evoland.plus:figure_of_merit_v]{evoland.plus::figure
 transitions with their observed change as weights (\code{\link[evoland.plus:trans_similarity_v]{evoland.plus::trans_similarity_v()}}), and
 the AUC of any change and the multiclass Brier score of the map as a hard forecast
 (\code{\link[evoland.plus:toc_auc_v]{evoland.plus::toc_auc_v()}}, \code{\link[evoland.plus:brier_score_v]{evoland.plus::brier_score_v()}}). The last two are computed over
-the cells that can change. Runs in parallel on the mirai daemons, if any are set.
+the cells that can change. All but the Brier score run in
+parallel on the mirai daemons, if any are set.
 }
 \details{
 \code{score_maps()} adds those that \code{evoland.plus} does not have: \code{\link[=fuzzy_kappa_simulation]{fuzzy_kappa_simulation()}} with the

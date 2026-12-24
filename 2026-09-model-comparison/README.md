@@ -56,10 +56,10 @@ The `051-` steps read the database, into which `050-compare.r` imports every map
 
 ## Findings
 
-1. **Which choice matters depends on the score.** By the figure of merit, estimator and allocator matter about equally on PIE, and the estimator dominates on the synthetic landscape. By the Brier score, nearly all variance is the allocator's.
+1. **Which choice matters depends on the score.** By the figure of merit, estimator and allocator matter about equally on PIE, and the estimator somewhat more on the synthetic landscape. By the Brier score, nearly all variance is the allocator's.
 2. **The figure of merit and the forecast score rank allocators in opposite order**, as in Fig. 2: concentrating change on probable cells raises the one and lowers the other.
 3. **On PIE there is little to learn.** Every pairing beats random placement, none by much, and no ensemble is clearly a better forecast than the quantities alone.
-4. **The tools' own estimators are their weak part, not their allocators.** Given the random forest's class probabilities, CLUE-S, Ordered and CLUMondo score higher than with the presence models they ship with; CLUE-S's large excess of change disappears.
+4. **The tools' own estimators are their weak part, not their allocators.** Given the class probabilities of the logistic regression, CLUE-S, Ordered and CLUMondo have a higher figure of merit than with the presence models they ship with, on both landscapes; CLUE-S's large excess of change disappears.
 5. **Class-total allocators simulate net change.** They leave out the swaps between classes, and with them the false alarms, which location metrics reward.
 
 ## What it takes to run the other tools
