@@ -37,17 +37,15 @@ draw_percentiles <- function(truth) {
 
 fit_one <- function(seed) {
   set.seed(seed)
-  template <- synthetic_template(N_GRID)
-  drivers <- make_drivers(template)
-  lulc_2 <- make_landscape(template, drivers) |> step_process(drivers)
-  lulc_3 <- step_process(lulc_2, drivers)
-  anterior <- terra::values(lulc_2, mat = FALSE)
-  posterior <- terra::values(lulc_3, mat = FALSE)
+  landscape <- evoland.plus::synthetic_landscape(n_periods = 3L, n_cells = N_GRID)
+  anterior <- terra::values(landscape[["lulc"]][[2]], mat = FALSE)
+  posterior <- terra::values(landscape[["lulc"]][[3]], mat = FALSE)
 
   # the interval of the uniform number of each cell in which it makes each of its transitions
   truth <-
-    true_probs(lulc_2, drivers)[,
-      .(cell, anterior = id_lulc_anterior, class, p = q)
+    landscape[["probabilities"]][
+      id_period == 3L,
+      .(cell, anterior = id_lulc_anterior, class = id_lulc_posterior, p = probability)
     ] |>
     transition_percentiles() |>
     setorder(cell, class) |>

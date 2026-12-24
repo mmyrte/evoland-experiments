@@ -23,7 +23,7 @@ class_probability_raster(p_change, cells, classes, coords)
 class. \code{class_probability_raster()}: a SpatRaster with a layer per class.
 }
 \description{
-\code{probability_matrix()} arranges a forecast for \code{score_forecast()}, \code{class_probability_raster()}
+\code{probability_matrix()} arranges a forecast for \code{\link[=score_forecasts]{score_forecasts()}}, \code{class_probability_raster()}
 for the allocators that read a suitability per class. Persistence takes what the transitions
 leave of each cell's probability.
 }

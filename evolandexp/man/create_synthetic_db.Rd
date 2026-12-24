@@ -5,7 +5,7 @@
 \alias{maps_to_long}
 \alias{declare_predictors}
 \alias{predictor_rows}
-\alias{raster_cells}
+\alias{true_probabilities}
 \alias{keep_modeled_transitions}
 \alias{viable_transitions}
 \title{Backcast Database on a Synthetic Landscape}
@@ -18,7 +18,7 @@ declare_predictors(pred_names, db)
 
 predictor_rows(layers, db, id_period = 0L)
 
-raster_cells(db, template)
+true_probabilities(landscape, db, id_period)
 
 keep_modeled_transitions(db, models)
 
@@ -31,21 +31,25 @@ viable_transitions(db)
 
 \item{n_observed}{Number of observed periods.}
 
-\item{maps}{List of SpatRasters of class codes, one per period.}
+\item{maps}{SpatRaster of class codes, one layer per period.}
 
 \item{db}{The \code{evoland_db}.}
 
 \item{pred_names}{Names of the predictors, whose ids follow this order.}
 
-\item{layers}{Named list of SpatRasters, one per predictor.}
+\item{layers}{SpatRaster with one layer per predictor, named after it.}
 
 \item{id_period}{Period the predictors belong to; 0 for static ones.}
+
+\item{landscape}{Return value of \code{\link[evoland.plus:synthetic_landscape]{evoland.plus::synthetic_landscape()}}.}
 
 \item{models}{The table of fitted models returned by \code{\link[evoland.plus:fit_full_models]{evoland.plus::fit_full_models()}}.}
 }
 \value{
 \code{create_synthetic_db()}: the \code{evoland_db}. \code{maps_to_long()}: a data.table of \code{id_coord},
-\code{id_period} and \code{id_lulc}. \code{predictor_rows()}: the rows for \code{pred_data_t}. \code{raster_cells()}: a data.table of \code{id_coord} and \code{cell}.
+\code{id_period} and \code{id_lulc}. \code{predictor_rows()}: the rows for \code{pred_data_t}.
+\code{true_probabilities()}: a data.table of \code{id_coord}, \code{id_lulc_anterior}, posterior \code{class} and
+probability \code{q}.
 \code{keep_modeled_transitions()} and \code{viable_transitions()}: a data.table of \code{id_trans},
 \code{id_lulc_anterior} and \code{id_lulc_posterior}.
 }
@@ -54,7 +58,8 @@ viable_transitions(db)
 10-year periods of a synthetic landscape. The last period is flagged as extrapolated, so that
 calibration never sees it. \code{declare_predictors()} registers predictors by name.
 \code{maps_to_long()} reads the maps of consecutive periods at the coordinates of the database,
-\code{predictor_rows()} the predictors of one period, and \code{raster_cells()} locates the coordinates in
-the raster. \code{keep_modeled_transitions()} marks the transitions without a fitted model as not viable.
+\code{predictor_rows()} the predictors of one period. \code{true_probabilities()} brings the
+\code{probabilities} of \code{\link[evoland.plus:synthetic_landscape]{evoland.plus::synthetic_landscape()}} for one period to the coordinates of the
+database. \code{keep_modeled_transitions()} marks the transitions without a fitted model as not viable.
 \code{viable_transitions()} returns the viable ones.
 }

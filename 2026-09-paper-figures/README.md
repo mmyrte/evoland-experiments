@@ -10,7 +10,7 @@ Run with `./execute-all.sh --workers 3 '2026-09-paper-figures/0*.r'`; see the re
 
 | Step | Output | Question |
 | --- | --- | --- |
-| [`000-synthetic-process.r`](000-synthetic-process.r) | | Shows the synthetic process of evoland.plus that the `010` steps simulate (`?synthetic_process`) |
+| [`000-synthetic-process.r`](000-synthetic-process.r) | | Shows the synthetic process of evoland.plus that the `010` steps simulate (`?evoland.plus::synthetic_landscape`) |
 | [`010-fig2-ensembles.r`](010-fig2-ensembles.r) | `results/fig2/` | Allocates the ensembles of Fig. 2 on a backcast and scores them |
 | [`010-skill-attribution.r`](010-skill-attribution.r) | `figures/skill-attribution.csv` | Is skill lost in the potentials or in the allocation? |
 | [`010-learner-comparison.r`](010-learner-comparison.r) | `figures/learner-comparison.*` | Which learner and how much data recover the true probabilities? |
@@ -24,7 +24,8 @@ Run with `./execute-all.sh --workers 3 '2026-09-paper-figures/0*.r'`; see the re
 | [`030-fig2-plot.r`](030-fig2-plot.r) | `figures/fig2a-fom.pdf`, `figures/fig2b-ensembles.pdf` | |
 | [`030-metric-relations-plot.r`](030-metric-relations-plot.r) | `figures/metric-*.pdf` | |
 
-The `020` and `030` steps read only `results/`, so the figures can be redrawn on a machine without the allocators.
+The `030` steps read only `results/`, so the figures can be redrawn on a machine without the allocators.
+`020-validation-metrics.r` also reads the database that `010-fig2-ensembles.r` leaves.
 Figures are copied by hand to `figures/` in the paper repository.
 
 ## Design of the Fig. 2 experiment
@@ -32,7 +33,7 @@ Figures are copied by hand to `figures/` in the paper repository.
 - **Landscape.** 90 × 90 cells; accessibility and site quality drive four logistic transitions between forest, arable and urban land, with a small lake that never changes. The process changes cells independently, given their neighborhood.
 - **Backcast.** Models and allocation parameters are calibrated on period 1 → 2, and period 3 is allocated. The observed period 3 sits in a sibling run that no ensemble member can read.
 - **Demand** is the observed quantity of each transition, so the experiment is about *where* change goes, not how much.
-- **Potentials** come from a random forest with large leaves: the best learner of `010-learner-comparison` other than logistic regression, which has a home advantage on a logistic process.
+- **Potentials** come from a random forest with large leaves: with one calibration period, the best learner of `010-learner-comparison` other than logistic regression, which has a home advantage on a logistic process.
 - **Allocators.** All receive the same potentials, 100 realizations each: uSAM and uPAM of `evoland.plus`, Dinamica EGO driven through `evoland.plus`, CLUE-S in lulcc and CLUMondo in CLUinPy. Rank-and-fill is deterministic, one map. CLUE-S and CLUMondo allocate class totals, so they receive class probabilities and the observed class areas.
 - **uPAM appears twice**, with aggregation avoided (the default, as in CLUMPY) and allowed. Avoiding aggregation keeps patch sizes and elongations independent draws from their calibrated distributions, but on a landscape where probable cells lie close together it displaces change to less probable ones.
 - **Skill** is measured against the *uniform forecast*, which knows the quantity of change but not its location: every cell of a class gets the same probability of each transition. It is 0 for a forecast no better than that, and 1 for a perfect one.

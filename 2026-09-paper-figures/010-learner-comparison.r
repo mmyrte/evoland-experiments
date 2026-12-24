@@ -5,8 +5,9 @@
 #' ---
 #'
 #' Scores the transition potentials of seven learners on three feature sets against the true
-#' probabilities of the synthetic process (`?synthetic_process`, `?score_against_truth`), for two
-#' domain sizes, one or two calibration periods and three landscapes. Nothing is allocated.
+#' probabilities of the synthetic process (`?evoland.plus::synthetic_landscape`,
+#' `?score_against_truth`), for two domain sizes, one or two calibration periods and three
+#' landscapes. Nothing is allocated.
 #'
 #' `share_of_attainable` is a configuration's skill over the uniform forecast, divided by the skill
 #' of the true probabilities.
@@ -80,13 +81,13 @@ PRED_NAMES <- union(DRIVERS, PROCESS_FEATURES)
 
 set_predictors <- function(db, drivers, anterior_maps) {
   declare_predictors(PRED_NAMES, db)
-  static <- c(
-    drivers,
-    site_quality_x_inaccessibility = drivers[["site_quality"]] * (1 - drivers[["accessibility"]])
-  )
-  shares <- lapply(seq_along(anterior_maps), function(id_period) {
+  static <-
+    c(drivers, drivers[["site_quality"]] * (1 - drivers[["accessibility"]])) |>
+    setNames(c(names(drivers), "site_quality_x_inaccessibility"))
+  shares <- lapply(seq_len(terra::nlyr(anterior_maps)), function(id_period) {
     list(share_forest_5x5 = 1, share_arable_5x5 = 2, share_urban_5x5 = 3) |>
       lapply(\(class) neighbor_share(anterior_maps[[id_period]], class)) |>
+      terra::rast() |>
       predictor_rows(db, id_period)
   })
   db$pred_data_t <-
@@ -132,28 +133,21 @@ fit_models <- function(db, id_run, learner) {
 run_case <- function(n_grid, landscape_seed, n_calib) {
   # the maps depend on the seed only, so both calibration settings share the target transition
   set.seed(landscape_seed)
-  template <- synthetic_template(n_grid)
-  drivers <- make_drivers(template)
-  maps <-
-    Reduce(
-      \(map, step) step_process(map, drivers),
-      1:3,
-      init = make_landscape(template, drivers),
-      accumulate = TRUE
-    ) |>
-    tail(n_calib + 2L)
-  target <- length(maps)
+  landscape <- synthetic_landscape(n_periods = 4L, n_cells = n_grid)
+  drivers <- landscape[["drivers"]]
+  target <- n_calib + 2L
+  maps <- landscape[["lulc"]][[seq(4L - target + 1L, 4L)]]
 
   db <-
     glue::glue(
       "2026-09-paper-figures/learner-comparison-{n_grid}-{landscape_seed}-{n_calib}.evolanddb"
     ) |>
-    create_synthetic_db(template, n_observed = target - 1L)
+    create_synthetic_db(maps[[1]], n_observed = target - 1L)
   lulc <- maps_to_long(maps, db)
   db$lulc_data_t <-
     lulc[id_period < target, .(id_run = 0L, id_coord, id_period, id_lulc)] |>
     as_lulc_data_t()
-  set_predictors(db, drivers, anterior_maps = maps[-target])
+  set_predictors(db, drivers, anterior_maps = maps[[-target]])
 
   db$trans_meta_t <- derive_trans_meta_t(db)
   db$trans_viability_t <- derive_trans_viability_t(
@@ -180,12 +174,7 @@ run_case <- function(n_grid, landscape_seed, n_calib) {
     as_trans_demand_t()
 
   # scored on all forest and arable cells, whichever transitions are viable
-  truth <-
-    true_probs(maps[[target - 1L]], drivers)[
-      raster_cells(db, template),
-      on = "cell",
-      nomatch = NULL
-    ]
+  truth <- true_probabilities(landscape, db, id_period = 4L)
   eligible <- cells[anterior %in% c(1L, 2L)]
   outcomes <- scored_outcomes(cells, eligible[["id_coord"]], truth)
   score <- \(p) with_persistence(p, eligible) |> score_against_truth(outcomes)

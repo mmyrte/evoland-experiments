@@ -52,18 +52,18 @@ Run with `./execute-all.sh --workers 3 '2026-09-model-comparison/0*.r'`, once pe
 | [`070d-lulcc-moulds2015.r`](070d-lulcc-moulds2015.r) | Reproduces Fig. 8 of Moulds et al. (2015) |
 | [`080-scaling/`](080-scaling/) | Time and memory on PIE tiled up to 4.1 M cells |
 
-From `051-validation-metrics.r` on, the metric and plot steps read only `results*/` and `figures*/`, so they run without the database and the other tools.
+The `051-` steps read the database, into which `050-compare.r` imports every map; the `060-` steps read only `results*/` and `figures*/`.
 
 ## Findings
 
-1. **Which choice matters depends on the score.** By the figure of merit, estimator and allocator matter about equally on PIE, and the estimator dominates on the synthetic landscape. By the Brier score, nearly all variance is the allocator's.
+1. **Which choice matters depends on the score.** By the figure of merit, estimator and allocator matter about equally on PIE, and the estimator somewhat more on the synthetic landscape. By the Brier score, nearly all variance is the allocator's.
 2. **The figure of merit and the forecast score rank allocators in opposite order**, as in Fig. 2: concentrating change on probable cells raises the one and lowers the other.
 3. **On PIE there is little to learn.** Every pairing beats random placement, none by much, and no ensemble is clearly a better forecast than the quantities alone.
-4. **The tools' own estimators are their weak part, not their allocators.** Given the random forest's class probabilities, CLUE-S, Ordered and CLUMondo score higher than with the presence models they ship with; CLUE-S's large excess of change disappears.
+4. **The tools' own estimators are their weak part, not their allocators.** Given the class probabilities of the logistic regression, CLUE-S, Ordered and CLUMondo have a higher figure of merit than with the presence models they ship with, on both landscapes; CLUE-S's large excess of change disappears.
 5. **Class-total allocators simulate net change.** They leave out the swaps between classes, and with them the false alarms, which location metrics reward.
 
 ## What it takes to run the other tools
 
 - **lulcc** runs from R but depends on retired packages, and needs some it only suggests. CLUE-S's tolerances are absolute cell counts, so it stops converging on large domains. Ordered with `stochastic = TRUE` corrupts the map where suitabilities are small, so the matrix uses it deterministically.
-- **CLUinPy** is configured by a text file and positional Excel workbooks, pins no dependencies and cannot be seeded; the driver seeds Python's generator from outside.
+- **CLUinPy** is configured by a text file and positional Excel workbooks, pins no dependencies and cannot be seeded; the driver seeds Python's generator from outside. CLUMondo has no solution where many cells have the same class probability, because it converts them all at once: on the synthetic landscape, naive Bayes saturates on more than a thousand cells, the demand is never met within the tolerance, and Fig. 3 marks the pairing `n/c`.
 - **Dinamica EGO** runs headless from plain-text scripts but is closed source. Its members cannot be replayed: each run draws a new seed. `CalcWOfEProbabilityMap` differs between identical parallel runs, so the Weights of Evidence steps run single-threaded. `AllocateTransitions` depletes the probability map it is given, so probabilities are written by a script that does not allocate.

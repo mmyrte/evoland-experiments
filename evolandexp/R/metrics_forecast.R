@@ -39,94 +39,154 @@ toc_curve <- function(index, target, n_points = 200L) {
   ]
 }
 
-#' Scores of a Probabilistic Forecast
+#' AUC per Transition
 #'
-#' `score_forecast()` scores the class frequencies of an ensemble, or a probability surface, by
-#' `auc_scores()` and `brier_score()`.
+#' The AUC of each transition within its initial class, averaged with the observed change as weights.
 #'
-#' `auc_change` scores the probability of any change over the eligible cells; those of a class
-#' that cannot change would only add certain negatives. `auc_transition` averages the AUC of each
-#' transition within its initial class, weighted by its observed change. The Brier score is
-#' multiclass (Brier 1950), and fair for an ensemble of `n_members` (Ferro 2014,
-#' <https://doi.org/10.1002/qj.2270>).
-#'
-#' @inheritParams score_maps
-#' @param p Numeric matrix of probabilities, cells x classes, whose rows sum to 1.
-#' @param n_members Number of members if `p` holds the frequencies of an ensemble, for the fair
-#'   correction of the Brier score.
-#' @param p_change Numeric vector: probability of each cell to leave its initial class.
-#' @param p_trans data.table of the probabilities that are not 0: index `i` of the cell, `final`
-#'   class and `p`.
-#' @return `score_forecast()` and `auc_scores()`: a data.table with one row. `brier_score()`: a
-#'   number.
+#' @inheritParams score_runs
+#' @param p Matrix of the probability of each class, cells x classes.
+#' @return A number.
 #' @export
-score_forecast <- function(anterior, observed, p, viable, eligible, n_members = NA_integer_) {
-  p_trans <-
-    seq_len(ncol(p)) |>
-    lapply(function(class) {
-      i <- which(p[, class] > 0 & anterior != class)
-      data.table(i = i, final = rep(class, length(i)), p = p[i, class])
-    }) |>
-    data.table::rbindlist()
-  cbind(
-    auc_scores(
-      anterior,
-      observed,
-      p_change = 1 - p[cbind(seq_along(anterior), anterior)],
-      p_trans,
-      viable,
-      eligible
-    ),
-    data.table(brier = brier_score(p, observed, eligible, n_members))
-  )
-}
-
-#' @rdname score_forecast
-#' @export
-auc_scores <- function(anterior, observed, p_change, p_trans, viable, eligible) {
+auc_transition <- function(anterior, observed, p, viable) {
   transition_auc <- function(from, to) {
-    index <- numeric(length(anterior))
-    is_to <- which(p_trans[["final"]] == to)
-    index[p_trans[["i"]][is_to]] <- p_trans[["p"]][is_to]
     in_from <- which(anterior == from)
-    auc(index[in_from], observed[in_from] == to)
+    auc(p[in_from, to], observed[in_from] == to)
   }
-  transitions <- viable[,
+  viable[,
     .(
       auc = transition_auc(from, to),
       n_observed = sum(anterior == from & observed == to)
     ),
     by = .(from, to)
+  ][
+    !is.na(auc),
+    sum(auc * n_observed) / sum(n_observed)
   ]
+}
+
+#' Scores of Probabilistic Forecasts
+#'
+#' `score_ensembles()` scores ensembles of runs with [evoland.plus::toc_auc_v()] and
+#' [evoland.plus::brier_score_v()], whose fair version it returns. `score_forecasts()` computes the
+#' same scores for forecasts that are not runs, such as potentials or the uniform forecast. Both
+#' add the AUC per transition ([auc_transition()]) and score the AUC of any change and the
+#' multiclass Brier score over the cells that can change. The Brier skill is relative to the
+#' uniform forecast.
+#'
+#' `ensemble_frequencies()` returns the share of an ensemble's runs that put each cell in each class
+#' ([evoland.plus::change_frequency_v()]). `toc_curves()` returns the TOC curves of forecasts for
+#' any change.
+#'
+#' @inheritParams score_runs
+#' @param ensembles Named list of integer vectors: the runs of each ensemble.
+#' @param id_coord Identifiers of the cells, in the order of `anterior` and `observed`.
+#' @param frequencies Named list of the `ensemble_frequencies()`, parallel to `ensembles`.
+#' @param forecasts Named list of matrices of the probability of each class, cells x classes.
+#' @param eligible Logical vector: the cells that can change.
+#' @param reference Name of the reference forecast.
+#' @return `ensemble_frequencies()`: a named list of matrices, cells x classes. The others: a
+#'   data.table with the name of the `forecast` in the first column.
+#' @export
+score_ensembles <- function(
+  db,
+  ensembles,
+  frequencies,
+  id_run_reference,
+  anterior,
+  observed,
+  viable,
+  id_period_anterior = 2L,
+  id_period_post = 3L
+) {
+  score <- function(view) {
+    view(
+      db,
+      id_period_anterior = id_period_anterior,
+      id_period_post = id_period_post,
+      id_run_reference = id_run_reference,
+      ensembles = ensembles
+    )[
+      names(ensembles),
+      on = "ensemble"
+    ]
+  }
+  brier <- score(evoland.plus::brier_score_v)
   data.table(
-    auc_change = auc(p_change[eligible], (anterior != observed)[eligible]),
-    auc_transition = transitions[!is.na(auc), sum(auc * n_observed) / sum(n_observed)]
+    forecast = names(ensembles),
+    auc_change = score(evoland.plus::toc_auc_v)[["auc"]],
+    auc_transition = vapply(
+      frequencies[names(ensembles)],
+      \(p) auc_transition(anterior, observed, p, viable),
+      numeric(1)
+    ),
+    brier = brier[["brier_fair"]],
+    brier_skill = brier[["skill_fair"]]
   )
 }
 
-#' @rdname score_forecast
+#' @rdname score_ensembles
 #' @export
-brier_score <- function(p, observed, eligible, n_members = NA_integer_) {
-  p <- p[eligible, , drop = FALSE]
-  outcome <- matrix(0, nrow(p), ncol(p))
-  outcome[cbind(seq_len(nrow(p)), observed[eligible])] <- 1
-  score <- rowSums((p - outcome)^2)
-  if (!is.na(n_members)) {
-    score <- score - rowSums(p * (1 - p)) / (n_members - 1)
-  }
-  mean(score)
+ensemble_frequencies <- function(
+  db,
+  ensembles,
+  id_run_reference,
+  id_coord,
+  n_classes,
+  id_period_anterior = 2L,
+  id_period_post = 3L
+) {
+  # one ensemble at a time, as a long table of all of them would not fit in memory
+  lapply(ensembles, function(id_run) {
+    vapply(
+      seq_len(n_classes),
+      function(class) {
+        shares <- evoland.plus::change_frequency_v(
+          db,
+          id_period_anterior = id_period_anterior,
+          id_period_post = id_period_post,
+          id_run_reference = id_run_reference,
+          ensembles = id_run,
+          id_lulc_posterior = class
+        )
+        shares[["share"]][match(id_coord, shares[["id_coord"]])]
+      },
+      numeric(length(id_coord))
+    )
+  })
 }
 
-#' Class Frequencies of an Ensemble
-#'
-#' @param simulated Integer matrix of class codes with one column per member, or a list of
-#'   vectors.
-#' @param n_classes Largest class code.
-#' @return Numeric matrix, cells x classes.
+#' @rdname score_ensembles
 #' @export
-class_frequencies <- function(simulated, n_classes) {
-  if (is.list(simulated)) {
-    simulated <- do.call(cbind, simulated)
-  }
-  vapply(seq_len(n_classes), \(class) rowMeans(simulated == class), numeric(nrow(simulated)))
+score_forecasts <- function(
+  forecasts,
+  anterior,
+  observed,
+  viable,
+  eligible,
+  reference = "uniform forecast"
+) {
+  lapply(forecasts, function(p) {
+    data.table(
+      auc_change = auc(p_change(p, anterior)[eligible], (anterior != observed)[eligible]),
+      auc_transition = auc_transition(anterior, observed, p, viable),
+      brier = mean(rowSums((p - outer(observed, seq_len(ncol(p)), "=="))^2)[eligible])
+    )
+  }) |>
+    data.table::rbindlist(idcol = "forecast") |>
+    _[, brier_skill := 1 - brier / brier[forecast == reference]][]
+}
+
+#' @rdname score_ensembles
+#' @export
+toc_curves <- function(forecasts, anterior, observed, eligible) {
+  lapply(forecasts, function(p) {
+    toc_curve(p_change(p, anterior)[eligible], (anterior != observed)[eligible])
+  }) |>
+    data.table::rbindlist(idcol = "forecast")
+}
+
+#' Probability of each cell to leave its initial class
+#' @noRd
+p_change <- function(p, anterior) {
+  1 - p[cbind(seq_along(anterior), anterior)]
 }

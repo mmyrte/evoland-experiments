@@ -30,7 +30,7 @@ dependencies = [
     "rmarkdown",
     "writexl",
     "svglite",
-    { name = "evoland.plus", git = "https://github.com/ethzplus/evoland.plus/", commit = "a86139ffd841bacb239aa711914bd6678ea758a6", install_suggestions = true },
+    { name = "evoland.plus", git = "https://github.com/ethzplus/evoland.plus/", commit = "bc815390af6ede0c5fccbe2ad1a0dcf4be409b81", install_suggestions = true },
     "mapview",
     "stars",
     "methods",

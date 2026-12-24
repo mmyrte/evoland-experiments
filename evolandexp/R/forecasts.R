@@ -134,7 +134,7 @@ score_against_truth <- function(forecast, outcomes, n_members = NA_integer_) {
 
 #' Probability of Every Class in Every Cell
 #'
-#' `probability_matrix()` arranges a forecast for `score_forecast()`, `class_probability_raster()`
+#' `probability_matrix()` arranges a forecast for [score_forecasts()], `class_probability_raster()`
 #' for the allocators that read a suitability per class. Persistence takes what the transitions
 #' leave of each cell's probability.
 #'
@@ -166,44 +166,4 @@ class_probability_raster <- function(p_change, cells, classes, coords) {
   ) |>
     evoland.plus::as_ducklake_db_t(key_cols = c("class", "id_coord")) |>
     terra::rast(coords, value_col = "value")
-}
-
-#' Score Several Forecasts
-#'
-#' `score_forecasts()` applies `score_forecast()` to each forecast and adds the Brier skill against
-#' the one named `reference`; `toc_curves()` returns their TOC curves for any change.
-#'
-#' @inheritParams score_forecast
-#' @param forecasts Named list of probability matrices, cells x classes.
-#' @param n_members Integer vector parallel to `forecasts`: the number of members of an ensemble,
-#'   `NA` for other forecasts.
-#' @param reference Name of the reference forecast.
-#' @return A data.table with the name of the `forecast` in the first column.
-#' @export
-score_forecasts <- function(
-  forecasts,
-  n_members,
-  anterior,
-  observed,
-  viable,
-  eligible,
-  reference = "uniform forecast"
-) {
-  Map(
-    \(p, n) score_forecast(anterior, observed, p, viable, eligible, n),
-    forecasts,
-    n_members
-  ) |>
-    data.table::rbindlist(idcol = "forecast") |>
-    _[, brier_skill := 1 - brier / brier[forecast == reference]][]
-}
-
-#' @rdname score_forecasts
-#' @export
-toc_curves <- function(forecasts, anterior, observed, eligible) {
-  lapply(forecasts, function(p) {
-    p_change <- 1 - p[cbind(seq_along(anterior), anterior)]
-    toc_curve(p_change[eligible], (anterior != observed)[eligible])
-  }) |>
-    data.table::rbindlist(idcol = "forecast")
 }

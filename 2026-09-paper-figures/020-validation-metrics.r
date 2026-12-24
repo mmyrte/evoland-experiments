@@ -3,9 +3,10 @@
 #' date: last-modified
 #' ---
 #'
-#' Scores every map of `010-fig2-ensembles.r` with the validation metrics of `evolandexp`
-#' (`?score_maps`), and the ensembles, the potentials, the true probabilities and the uniform
-#' forecast as probabilistic forecasts (`?score_forecast`). Reads `results/fig2/` and writes there:
+#' Scores every map of `010-fig2-ensembles.r` with the validation metrics of `evoland.plus` and
+#' `evolandexp` (`?score_runs`), and the ensembles, the potentials, the true probabilities and the
+#' uniform forecast as probabilistic forecasts (`?score_ensembles`). Reads the database of that step
+#' and `results/fig2/`, and writes there:
 #'
 #' | file | content |
 #' | --- | --- |
@@ -16,12 +17,16 @@
 #| label: setup
 #| output: false
 library(data.table)
+library(evoland.plus)
 library(evolandexp)
 
 RES_DIR <- "2026-09-paper-figures/results/fig2"
 CLASSES <- 1:4
+ID_RUN_OBSERVED <- 1000L
+N_WORKERS <- min(4L, parallel::detectCores())
 read_result <- \(file) arrow::read_parquet(file.path(RES_DIR, file)) |> as.data.table()
 
+db <- evoland_db$new(path = "2026-09-paper-figures/fig2-ensembles.evolanddb", read_only = TRUE)
 cells <- read_result("cells.parquet")
 changes <- read_result("changes.parquet")
 potentials <- read_result("potentials.parquet")
@@ -79,16 +84,21 @@ concentration <- changed[,
 concentration[id_run == 0L]
 
 #| label: per-run
+run_scores <- local({
+  mirai::daemons(N_WORKERS)
+  on.exit(mirai::daemons(0))
+  score_runs(db, runs[["id_run"]], ID_RUN_OBSERVED)
+})
 per_run <-
   cbind(
     runs,
+    run_scores[, !"id_run"],
     score_maps(
       vm_grid(cells[["id_coord"]], cells[["row"]], cells[["col"]]),
       anterior,
       observed,
       simulated,
       viable,
-      is_eligible,
       length(CLASSES)
     ),
     # what an unbiased sampler of the potentials puts in their top 5 %
@@ -137,27 +147,35 @@ uniform <-
   ] |>
   uniform_forecast(cells, rates = _)
 
-forecasts <- c(
-  ensemble_ids |>
-    lapply(\(ids) class_frequencies(simulated[as.character(ids)], length(CLASSES))) |>
-    setNames(paste(names(ensemble_ids), "ensemble")),
+names(ensemble_ids) <- paste(names(ensemble_ids), "ensemble")
+frequencies <- ensemble_frequencies(
+  db,
+  ensemble_ids,
+  ID_RUN_OBSERVED,
+  cells[["id_coord"]],
+  length(CLASSES)
+)
+forecasts <-
   list(
     `adjusted potentials` = potentials,
     `true probabilities` = truth,
     `uniform forecast` = uniform
   ) |>
-    lapply(probability_matrix, cells, CLASSES)
-)
-forecast_scores <- score_forecasts(
-  forecasts,
-  n_members = c(lengths(ensemble_ids), NA, NA, NA),
-  anterior,
-  observed,
-  viable,
-  is_eligible
+  lapply(probability_matrix, cells, CLASSES)
+forecast_scores <- rbind(
+  score_ensembles(
+    db,
+    ensemble_ids,
+    frequencies,
+    ID_RUN_OBSERVED,
+    anterior,
+    observed,
+    viable
+  ),
+  score_forecasts(forecasts, anterior, observed, viable, is_eligible)
 )
 knitr::kable(forecast_scores, digits = 3)
 fwrite(forecast_scores, file.path(RES_DIR, "metrics-forecast.csv"))
 
-toc_curves(forecasts, anterior, observed, is_eligible) |>
+toc_curves(c(frequencies, forecasts), anterior, observed, is_eligible) |>
   fwrite(file.path(RES_DIR, "toc.csv"))
