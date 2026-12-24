@@ -20,6 +20,9 @@ fuzzy_memberships(grid, anterior, final, n_classes, weights = fuzzy_weights())
 \arguments{
 \item{grid}{\code{\link[=vm_grid]{vm_grid()}} of the cells.}
 
+\item{anterior, observed}{Integer vectors of class codes of the cells: the initial and the
+observed final map.}
+
 \item{simulated}{Integer vector of class codes: the simulated final map.}
 
 \item{n_classes}{Largest class code.}
@@ -37,7 +40,7 @@ and the statistic, \code{fks}. \code{fuzzy_memberships()}: a list of the transit
 and their matrix of memberships.
 }
 \description{
-\code{\link[=kappa_simulation]{kappa_simulation()}} with a tolerance for location (van Vliet et al. 2013,
+The Kappa Simulation of \code{\link[evoland.plus:lulc_agreement_v]{evoland.plus::lulc_agreement_v()}} with a tolerance for location (van Vliet et al. 2013,
 \url{https://doi.org/10.1016/j.ecolmodel.2013.03.019}). The agreement of a cell is the two-way fuzzy
 membership of Hagen (2003, \url{https://doi.org/10.1080/13658810210157822}) between the maps of
 transitions: 1 if the transition is the same, else the weight of the nearest cell in the other

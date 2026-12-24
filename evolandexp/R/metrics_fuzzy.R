@@ -48,25 +48,15 @@ vm_membership <- function(grid, x, n_categories, weights) {
 
 #' Neighborhood Weights
 #'
-#' `fuzzy_weights()`: `2^(-d / halving)` within a Euclidean `radius` and 0 beyond. Hagen (2003)
-#' and the Map Comparison Kit default to halving distance 2 and radius 4; radius 0 is the crisp
-#' comparison. `dinamica_weights()`: the square window of Dinamica's and `evoland.plus`'s
-#' similarity of differences, `exp(-d / decay_divisor)`.
+#' `2^(-d / halving)` within a Euclidean `radius` and 0 beyond. Hagen (2003) and the Map Comparison
+#' Kit default to halving distance 2 and radius 4; radius 0 is the crisp comparison.
 #'
 #' @param radius,halving Distances in cells.
-#' @param window_size Odd number of cells.
-#' @param decay_divisor Distance in cells at which the weight is 1 / e.
 #' @return A square matrix centered on the cell.
 #' @export
 fuzzy_weights <- function(radius = 4, halving = 2) {
   distance <- window_distances(floor(radius))
   ifelse(distance > radius, 0, 2^(-distance / halving))
-}
-
-#' @rdname fuzzy_weights
-#' @export
-dinamica_weights <- function(window_size = 11L, decay_divisor = 2) {
-  exp(-window_distances((window_size - 1) / 2) / decay_divisor)
 }
 
 window_distances <- function(half_width) {
@@ -76,7 +66,7 @@ window_distances <- function(half_width) {
 
 #' Fuzzy Kappa Simulation
 #'
-#' [kappa_simulation()] with a tolerance for location (van Vliet et al. 2013,
+#' The Kappa Simulation of [evoland.plus::lulc_agreement_v()] with a tolerance for location (van Vliet et al. 2013,
 #' <https://doi.org/10.1016/j.ecolmodel.2013.03.019>). The agreement of a cell is the two-way fuzzy
 #' membership of Hagen (2003, <https://doi.org/10.1080/13658810210157822>) between the maps of
 #' transitions: 1 if the transition is the same, else the weight of the nearest cell in the other
@@ -168,49 +158,4 @@ expected_min <- function(x, y) {
   }
   p_at_least <- \(sample) 1 - stats::ecdf(sample)(values - 1e-12)
   sum(diff(c(0, values)) * p_at_least(x) * p_at_least(y))
-}
-
-#' Fuzzy Similarity of Differences
-#'
-#' The fuzzy membership of the change of one transition in the other map, averaged over the
-#' changed cells, and the smaller of the two directions (Hagen 2003, as in Dinamica EGO). There
-#' is no correction for chance. Equal to `evoland.plus::calc_transition_similarity()`.
-#'
-#' @inheritParams fuzzy_kappa_simulation
-#' @param from_class,to_class The transition.
-#' @param weights Matrix from [dinamica_weights()].
-#' @param observed_membership Membership of the cells in the observed change, if already known.
-#' @return A data.table with the similarity (`NA` without any change) and the numbers of changed
-#'   cells.
-#' @export
-similarity_of_differences <- function(
-  grid,
-  anterior,
-  observed,
-  simulated,
-  from_class,
-  to_class,
-  weights = dinamica_weights(),
-  observed_membership = change_membership(grid, is_observed, weights)
-) {
-  is_observed <- anterior == from_class & observed == to_class
-  is_simulated <- anterior == from_class & simulated == to_class
-  data.table(
-    similarity = if (any(is_observed) || any(is_simulated)) {
-      min(
-        if (any(is_observed)) {
-          mean(change_membership(grid, is_simulated, weights)[is_observed])
-        },
-        if (any(is_simulated)) mean(observed_membership[is_simulated])
-      )
-    } else {
-      NA_real_
-    },
-    n_observed = sum(is_observed),
-    n_simulated = sum(is_simulated)
-  )
-}
-
-change_membership <- function(grid, is_change, weights) {
-  vm_membership(grid, ifelse(is_change, 1L, 2L), 2L, weights)[, 1]
 }

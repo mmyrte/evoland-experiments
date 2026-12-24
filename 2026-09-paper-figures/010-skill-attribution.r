@@ -6,8 +6,8 @@
 #'
 #' Crosses the source of the potentials (estimated by a random forest, or the true probabilities)
 #' with the allocation (none, CLUMPY on single cells, CLUMPY with the estimated patches) on the
-#' synthetic process (`?synthetic_process`), at two domain sizes, and scores each combination
-#' against the true probabilities (`?score_against_truth`).
+#' synthetic process (`?evoland.plus::synthetic_landscape`), at two domain sizes, and scores each
+#' combination against the true probabilities (`?score_against_truth`).
 #'
 #' Reads nothing. Writes `figures/skill-attribution.csv` and one database per domain size.
 
@@ -158,13 +158,17 @@ score_ensembles <- function(simulated, outcomes) {
   ]
 }
 
-figure_of_merit_range <- function(simulated, cells) {
-  simulated[
-    cells,
-    on = "id_coord"
-  ][,
-    .(fom = figure_of_merit(anterior, observed, simulated)[["figure_of_merit"]]),
-    by = .(potentials, allocator, id_run)
+figure_of_merit_range <- function(db) {
+  figure_of_merit_v(
+    db,
+    id_period_anterior = 2L,
+    id_period_post = 3L,
+    id_run_reference = ID_RUN_OBSERVED,
+    id_run_simulated = members[["id_run"]]
+  )[
+    members,
+    on = "id_run",
+    .(potentials, allocator, fom = figure_of_merit)
   ][,
     .(
       fom_median = median(fom),
@@ -180,21 +184,17 @@ figure_of_merit_range <- function(simulated, cells) {
 #| label: experiment
 run_experiment <- function(n_grid) {
   set.seed(SEED)
-  template <- synthetic_template(n_grid)
+  landscape <- synthetic_landscape(n_periods = 3L, n_cells = n_grid)
   db <-
     glue::glue("2026-09-paper-figures/skill-attribution-{n_grid}.evolanddb") |>
-    create_synthetic_db(template)
+    create_synthetic_db(landscape[["lulc"]])
 
-  drivers <- make_drivers(template)
-  lulc_1 <- make_landscape(template, drivers)
-  lulc_2 <- step_process(lulc_1, drivers)
-  lulc_3 <- step_process(lulc_2, drivers)
-  lulc <- maps_to_long(list(lulc_1, lulc_2, lulc_3), db)
+  lulc <- maps_to_long(landscape[["lulc"]], db)
   db$lulc_data_t <-
     lulc[id_period <= 2L, .(id_run = 0L, id_coord, id_period, id_lulc)] |>
     as_lulc_data_t()
 
-  viable <- calibrate(db, drivers)
+  viable <- calibrate(db, landscape[["drivers"]])
 
   # demand: the observed quantities 2 -> 3 of the viable transitions
   cells <- lulc[id_period == 2L, .(id_coord, anterior = id_lulc)][
@@ -210,7 +210,7 @@ run_experiment <- function(n_grid) {
     rates[, .(id_run = 0L, id_period = 3L, id_trans, rate)] |>
     as_trans_demand_t()
 
-  truth <- true_probs(lulc_2, drivers)[raster_cells(db, template), on = "cell", nomatch = NULL]
+  truth <- true_probabilities(landscape, db, id_period = 3L)
 
   register_runs(db)
   db$lulc_data_t <-
@@ -311,7 +311,7 @@ run_experiment <- function(n_grid) {
     mean_patch_size = round(alloc_params[["mean_patch_size"]], 2) |> toString()
   )
   list(
-    scores = figure_of_merit_range(simulated, cells)[scores, on = .(potentials, stage)],
+    scores = figure_of_merit_range(db)[scores, on = .(potentials, stage)],
     context = context
   )
 }

@@ -2,17 +2,15 @@
 % Please edit documentation in R/synthetic_process.R
 \name{synthetic_process}
 \alias{synthetic_process}
-\alias{synthetic_template}
+\alias{SYNTHETIC_COLORS}
 \alias{make_drivers}
 \alias{make_landscape}
 \alias{step_process}
-\alias{true_probs}
-\alias{neighbor_share}
 \alias{smooth_field}
-\alias{plot_synthetic_maps}
+\alias{neighbor_share}
 \title{Synthetic Land Use Change Process}
 \usage{
-synthetic_template(n_grid)
+SYNTHETIC_COLORS
 
 make_drivers(template)
 
@@ -20,47 +18,33 @@ make_landscape(template, drivers)
 
 step_process(map, drivers)
 
-true_probs(map, drivers)
-
-neighbor_share(map, class)
-
 smooth_field(template, w)
 
-plot_synthetic_maps(maps)
+neighbor_share(map, class)
 }
 \arguments{
-\item{n_grid}{Cells per side.}
-
 \item{template}{SpatRaster that defines the grid.}
 
 \item{drivers}{List of SpatRasters, as returned by \code{make_drivers()}.}
 
 \item{map}{SpatRaster of class codes.}
 
-\item{class}{Class code.}
-
 \item{w}{Side of the moving window in cells.}
 
-\item{maps}{List of SpatRasters of class codes, one per period.}
+\item{class}{Class code.}
 }
 \value{
 \code{make_drivers()}: a list of the SpatRasters \code{accessibility}, \code{site_quality} and
-\code{random_nuisance}, each scaled to [0, 1]. \code{true_probs()}: a data.table of the raster \code{cell},
-\code{id_lulc_anterior}, \code{class} (posterior) and probability \code{q}. The others: a SpatRaster.
+\code{random_nuisance}, each scaled to \[0, 1\]. The others: a SpatRaster.
 }
 \description{
-The process of \code{\link[evoland.plus:synthetic_landscape]{evoland.plus::synthetic_landscape()}}, step by step. That function returns the
-simulated maps; the experiments also need the probabilities the change was drawn from, the
-next period of a given map, and grids that are not square.
+The steps of \code{\link[evoland.plus:synthetic_landscape]{evoland.plus::synthetic_landscape()}}, for landscapes that it cannot make: grids that
+are not square, and maps that are changed between the steps. \code{make_drivers()} makes the drivers,
+\code{make_landscape()} the initial map, \code{step_process()} draws the map of the next period and
+\code{smooth_field()} is a random field in \[0, 1\]. They call internal functions of \code{evoland.plus},
+so they hold for the version pinned in \code{rproject.toml}.
 }
 \details{
-\code{synthetic_template()} makes the square grid of 100 m cells, \code{make_drivers()} the drivers and
-\code{make_landscape()} the initial map. \code{step_process()} draws the map of the next period.
-\code{true_probs()} returns the exact probability of each transition in that draw. The two transitions
-of a class are drawn one after the other, so the second one gets at most what the first leaves.
-\code{neighbor_share()} is the share of a class in the 5 x 5 neighborhood, \code{smooth_field()} a random
-field in [0, 1]. \code{plot_synthetic_maps()} plots the maps of consecutive periods.
-
-All but the probabilities call internal functions of \code{evoland.plus}, so they hold for the version
-pinned in \code{rproject.toml}.
+\code{neighbor_share()} is the share of a class in the 5 x 5 neighborhood, a term of the process.
+\code{SYNTHETIC_COLORS} are the colors of the classes on a map.
 }

@@ -35,7 +35,7 @@ read_lulc_maps <- function(maps, coords, template) {
 
 #' Outcome of Each Cell
 #'
-#' @inheritParams figure_of_merit
+#' @inheritParams score_runs
 #' @return A character vector: `"hit"`, `"wrong hit"` (change to another class than observed),
 #'   `"miss"`, `"false alarm"` or `"persistence"`.
 #' @export

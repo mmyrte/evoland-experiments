@@ -4,14 +4,13 @@
 #' number-sections: true
 #' ---
 #'
-#' A backcast on a synthetic landscape (`?synthetic_process`): calibrates a random forest on the
+#' A backcast on a synthetic landscape (`?evoland.plus::synthetic_landscape`): calibrates a random forest on the
 #' transition from period 1 to 2, allocates period 3 from the observed period 2 with six
 #' stochastic allocators and rank-and-fill on the same potentials and quantities, and scores every
 #' map against the observed period 3.
 #'
-#' Reads nothing. Writes `results/fig2/` (described in the last section), from which
-#' `020-validation-metrics.r`, `020-verify-placement.r` and the `030-` steps continue without the
-#' allocators.
+#' Reads nothing. Writes its database and `results/fig2/` (described in the last section), from
+#' which the `020-` and `030-` steps continue without the allocators.
 #'
 #' Needs Dinamica EGO, lulcc and the repository's uv environment (`?project_python`). Where
 #' Dinamica EGO is not installed, `FIG2_REUSE_DINAMICA=true` imports its maps from the previous
@@ -45,16 +44,14 @@ read_result <- \(file) arrow::read_parquet(file.path(RES_DIR, file)) |> as.data.
 #| label: landscape
 #| fig-asp: 0.3
 set.seed(1337)
-template <- synthetic_template(N_GRID)
-db <- create_synthetic_db("2026-09-paper-figures/fig2-ensembles.evolanddb", template)
+landscape <- synthetic_landscape(n_periods = 3L, n_cells = N_GRID)
+drivers <- landscape[["drivers"]]
+lulc_2 <- landscape[["lulc"]][[2]]
+lulc_3 <- landscape[["lulc"]][[3]]
+terra::plot(landscape[["lulc"]], nc = 3, col = SYNTHETIC_COLORS)
 
-drivers <- make_drivers(template)
-lulc_1 <- make_landscape(template, drivers)
-lulc_2 <- step_process(lulc_1, drivers)
-lulc_3 <- step_process(lulc_2, drivers)
-plot_synthetic_maps(list(lulc_1, lulc_2, lulc_3))
-
-lulc <- maps_to_long(list(lulc_1, lulc_2, lulc_3), db)
+db <- create_synthetic_db("2026-09-paper-figures/fig2-ensembles.evolanddb", lulc_2)
+lulc <- maps_to_long(landscape[["lulc"]], db)
 lulc[, .N, keyby = .(id_period, id_lulc)]
 db$lulc_data_t <-
   lulc[id_period <= 2L, .(id_run = 0L, id_coord, id_period, id_lulc)] |>
@@ -364,7 +361,7 @@ members[
   allocator %in% c("CLUE-S", "CLUMondo"),
   .(id_run, path = map_path(allocator, member))
 ] |>
-  read_lulc_maps(db$coords_t, template) |>
+  read_lulc_maps(db$coords_t, lulc_2) |>
   _[
     cells,
     on = "id_coord",
@@ -395,13 +392,16 @@ changes_deterministic <- cells[
 #' # Figure of merit
 
 #| label: fom
-fom <- figure_of_merit_v(
-  db,
-  id_period_anterior = 2L,
-  id_period_post = 3L,
-  id_run_reference = ID_RUN_OBSERVED,
-  id_run_simulated = members[["id_run"]]
-)[
+figure_of_merit_of <- function(id_run) {
+  figure_of_merit_v(
+    db,
+    id_period_anterior = 2L,
+    id_period_post = 3L,
+    id_run_reference = ID_RUN_OBSERVED,
+    id_run_simulated = id_run
+  )
+}
+fom <- figure_of_merit_of(members[["id_run"]])[
   members[, .(id_run, allocator)],
   on = "id_run"
 ]
@@ -415,7 +415,7 @@ fom_ensemble <- fom[,
 ][,
   figure_of_merit := hits / (hits + wrong_hits + misses + false_alarms)
 ]
-fom_deterministic <- cells[, figure_of_merit(anterior, observed, deterministic)]
+fom_deterministic <- figure_of_merit_of(ID_RUN_DETERMINISTIC)
 
 fom[,
   .(
@@ -442,7 +442,7 @@ fom[,
 #' forecasts by `score_against_truth()`. Skill is relative to the uniform forecast.
 
 #| label: brier
-truth <- true_probs(lulc_2, drivers)[raster_cells(db, template), on = "cell", nomatch = NULL]
+truth <- true_probabilities(landscape, db, id_period = 3L)
 eligible <- cells[anterior %in% viable[["id_lulc_anterior"]]]
 outcomes <- scored_outcomes(cells, eligible[["id_coord"]], truth)
 

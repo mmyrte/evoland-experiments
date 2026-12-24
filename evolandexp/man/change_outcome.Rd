@@ -7,8 +7,10 @@
 change_outcome(anterior, observed, simulated)
 }
 \arguments{
-\item{anterior, observed, simulated}{Integer vectors of class codes of the same cells: the
-initial map, and the observed and simulated final maps.}
+\item{anterior, observed}{Integer vectors of class codes of the cells: the initial and the
+observed final map.}
+
+\item{simulated}{List of integer vectors of class codes, one per simulated map.}
 }
 \value{
 A character vector: \code{"hit"}, \code{"wrong hit"} (change to another class than observed),

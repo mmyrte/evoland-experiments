@@ -13,7 +13,7 @@ Each dated directory is a self-contained experiment with a numbered pipeline, a 
 | dormant | [`2026-07-ssp-rsofun/`](2026-07-ssp-rsofun/) | Process-based predictors of land-use suitability from [rsofun](https://github.com/mmyrte/rsofun); a design record |
 | reference | [`2025-10-valparish/`](2025-10-valparish/) | An early complete pipeline, not expected to run |
 
-Code that several experiments share is the R package [`evolandexp/`](evolandexp/): validation metrics, the mlr3 learners `classif.grrf` and `classif.ekde`, and access to the Python tools.
+Code that several experiments share is the R package [`evolandexp/`](evolandexp/): the validation metrics that `evoland.plus` does not have, the mlr3 learners `classif.grrf` and `classif.ekde`, and access to the Python tools.
 The code follows the style guide in [`AGENTS.md`](AGENTS.md).
 
 ## Setup
